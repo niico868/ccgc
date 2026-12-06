@@ -366,9 +366,15 @@ function Checkout() {
             )}
           </div>
 
+          <div>
+            <div className="text-display text-lg text-leaf-deep">Allergies</div>
+            <textarea rows={2} placeholder="Any allergies or dietary restrictions we should know…" value={form.allergy} onChange={set("allergy")}
+              className="mt-3 w-full rounded-xl border border-border bg-background p-4 text-sm outline-none focus:border-leaf-deep" />
+          </div>
+
           <details open={showOptional} onToggle={(e) => setShowOptional((e.currentTarget as HTMLDetailsElement).open)} className="group rounded-2xl border border-border bg-secondary/30 p-4">
             <summary className="cursor-pointer list-none text-sm font-semibold text-leaf-deep">
-              <span className="group-open:hidden">+ Add allergies, notes or a repeat order (optional)</span>
+              <span className="group-open:hidden">+ Add notes, drop-off details or a repeat order (optional)</span>
               <span className="hidden group-open:inline">− Optional details</span>
             </summary>
             <div className="mt-4 space-y-6">
@@ -418,11 +424,6 @@ function Checkout() {
             )}
           </div>
 
-          <div>
-            <div className="text-sm font-semibold text-leaf-deep">Allergy information</div>
-            <textarea rows={2} placeholder="Any allergies or dietary restrictions we should know…" value={form.allergy} onChange={set("allergy")}
-              className="mt-3 w-full rounded-xl border border-border bg-background p-4 text-sm outline-none focus:border-leaf-deep" />
-          </div>
 
           {fulfillment === "Delivery" && (
             <div>
