@@ -471,21 +471,15 @@ Avoid generic corporate language.
 Avoid long paragraphs.
 Make the food feel fresh, affordable, and convenient.
 
-This project was built with [Lovable](https://lovable.dev).
+## Where things live
 
-**Live app**: https://ccgc.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/6ef1def7-4b2d-4123-a344-685ff58fb823).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- **Live site:** https://cathyscleangreenclassics.com (Cloudflare Worker `ccgc`, deploys automatically from `main`).
+- **Database:** Supabase project `ohlzdaayhrkihjwvwqgs` (set in `.env` and `wrangler.jsonc`).
+- This site is no longer edited in Lovable. Do not reconnect it: Lovable rewrites `.env` to its own database.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Node.js and npm.
 
 ```sh
 git clone <this-repository-url>
