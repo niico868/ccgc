@@ -84,8 +84,8 @@ export function Header() {
             <Link
               key={n.to}
               to={n.to}
-              className="text-sm font-medium text-foreground/80 transition hover:text-leaf-deep"
-              activeProps={{ className: "text-leaf-deep font-semibold" }}
+              className="relative text-sm font-semibold text-leaf-deep transition after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:rounded-full after:bg-leaf-deep after:transition-transform after:duration-300 hover:text-[#123d22] hover:after:scale-x-100"
+              activeProps={{ className: "text-[#123d22] after:scale-x-100" }}
             >
               {n.label}
             </Link>
@@ -155,7 +155,7 @@ export function Header() {
                 key={n.to}
                 to={n.to}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-secondary"
+                className="rounded-lg px-3 py-2.5 text-sm font-semibold text-leaf-deep hover:bg-secondary"
                 activeProps={{ className: "bg-secondary text-leaf-deep font-semibold" }}
               >
                 {n.label}

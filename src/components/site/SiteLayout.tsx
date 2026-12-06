@@ -9,6 +9,7 @@ import { SignupCtaBand } from "./SignupCtaBand";
 import { ChatWidget } from "./ChatWidget";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -16,6 +17,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const hideFooter = pathname === "/contact";
   const hideChat = pathname.startsWith("/admin");
   const hideSignupBand = pathname === "/auth" || pathname === "/account" || signedIn;
+
+  useScrollReveal(pathname);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));

@@ -9,6 +9,7 @@ import { Minus, Plus, ShoppingBasket, ChevronDown } from "lucide-react";
 import { PhotoCarousel } from "./PhotoCarousel";
 import { validateOrderAvailability } from "@/lib/menu-rotation";
 import { Button } from "@/components/ui/button";
+import { FavoriteButton } from "./FavoriteButton";
 
 export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnly?: boolean }) {
   const { add, fulfillmentDate } = useBasket();
@@ -48,18 +49,19 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
   };
 
   return (
-    <article className={orderOnly ? "flex flex-col" : "group flex h-full flex-col overflow-hidden rounded-[26px] border border-leaf-soft/25 bg-[linear-gradient(180deg,#FFFFFF_0%,#FFF8EA_100%)] shadow-[0_18px_35px_rgba(31,90,53,0.14)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_rgba(31,90,53,0.18)]"}>
+    <article className={orderOnly ? "flex flex-col" : "reveal card-lift group flex h-full flex-col overflow-hidden rounded-[26px] border border-leaf-soft/25 bg-[linear-gradient(180deg,#FFFFFF_0%,#FFF8EA_100%)] shadow-[0_18px_35px_rgba(31,90,53,0.14)]"}>
       {!orderOnly && <>
-      <div className="relative aspect-[16/10] overflow-hidden bg-secondary">
+      <div className="img-zoom relative aspect-[16/10] overflow-hidden bg-secondary">
         {item.images && item.images.length > 1 ? <PhotoCarousel images={item.images} name={item.name} /> : <img
           src={item.image}
           srcSet={photoSrcSet(item.image)}
           sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
           alt={item.name}
           loading="lazy"
-          className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+          className="h-full w-full object-cover"
           style={item.category === "juice" ? { objectPosition: "center 70%" } : undefined}
         />}
+        <FavoriteButton itemId={item.id} name={item.name} className="absolute right-3 top-3 z-10" />
       </div>
       <div className="flex h-1 w-full bg-[linear-gradient(90deg,#F6E96B_0%,#A9D95A_55%,#2F7D32_100%)]" />
       </>}
@@ -200,7 +202,7 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
           </div>
           <button
             onClick={onAdd}
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-leaf-deep text-sm font-semibold text-cream shadow-[0_10px_24px_rgba(31,90,53,0.25)] transition duration-200 hover:-translate-y-0.5 hover:bg-[color-mix(in_oklab,var(--leaf-deep)_88%,white)] hover:shadow-[0_14px_28px_rgba(31,90,53,0.3)] active:scale-[0.98]"
+            className="btn-glow inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-leaf-deep text-sm font-semibold text-white"
           >
             <ShoppingBasket className="h-4 w-4" /> Add to Basket
           </button>

@@ -5,6 +5,7 @@ import { ChevronRight, Clock, MapPin, Truck } from "lucide-react";
 import { Section } from "@/components/site/Section";
 import { MenuCard, DishTags } from "@/components/site/MenuCard";
 import { PhotoCarousel } from "@/components/site/PhotoCarousel";
+import { FavoriteButton } from "@/components/site/FavoriteButton";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
 import { ReviewCheckoutBar } from "@/components/site/ReviewCheckoutBar";
 import {
@@ -216,7 +217,7 @@ function DishPage() {
       <Section className="pt-5 pb-10">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
           <div className="min-w-0">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[26px] bg-secondary shadow-[0_18px_35px_rgba(31,90,53,0.14)]">
+            <div className="img-zoom relative aspect-[4/3] overflow-hidden rounded-[26px] bg-secondary shadow-[0_18px_35px_rgba(31,90,53,0.14)]">
               {item.images && item.images.length > 1 ? (
                 <PhotoCarousel images={item.images} name={item.name} />
               ) : (
@@ -229,6 +230,7 @@ function DishPage() {
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               )}
+              <FavoriteButton itemId={item.id} name={item.name} className="absolute right-4 top-4 z-10" />
             </div>
           </div>
 
@@ -314,16 +316,16 @@ function DishPage() {
             <li key={r.id}>
               <Link
                 to={dishPath(r)}
-                className="group block overflow-hidden rounded-2xl border border-border bg-card transition hover:-translate-y-0.5 hover:shadow-card"
+                className="card-lift group block overflow-hidden rounded-2xl border border-border bg-card"
               >
-                <img
+                <div className="img-zoom"><img
                   src={r.image}
           srcSet={photoSrcSet(r.image)}
           sizes="(min-width: 640px) 33vw, 100vw"
                   alt={r.name}
                   loading="lazy"
                   className="aspect-[16/10] w-full object-cover"
-                />
+                /></div>
                 <div className="p-3">
                   <div className="text-display text-base leading-tight text-leaf-deep group-hover:underline">
                     {r.name}

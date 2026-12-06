@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { activeMeals } from "@/lib/menu-rotation";
 import { HomeMenuSlideshow } from "@/components/site/HomeMenuSlideshow";
-import { ArrowRight, Clock, Truck } from "lucide-react";
+import { ArrowRight, Check, Clock, HeartHandshake, Truck } from "lucide-react";
+import { FeaturedThisWeek } from "@/components/site/FeaturedThisWeek";
 import hero from "@/assets/hero-salad.webp";
 import heroSmall from "@/assets/hero-salad-800.webp";
 import { SALADS, JUICES } from "@/lib/menu-data";
@@ -40,30 +41,37 @@ function Home() {
   return (
     <>
       <section className="relative isolate overflow-hidden">
-        <img src={hero} srcSet={`${heroSmall} 800w, ${hero} 1600w`} sizes="100vw" alt="Fresh grilled chicken salad bowl on a wooden counter" width={1600} height={835} fetchPriority="high" decoding="async" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(31,90,53,0.82)_0%,rgba(31,90,53,0.56)_42%,rgba(31,90,53,0.15)_100%)]" />
-        <div className="absolute left-[10%] top-[16%] -z-10 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(246,233,107,0.45)_0%,rgba(169,217,90,0.16)_58%,transparent_76%)] blur-2xl" />
+        <img src={hero} srcSet={`${heroSmall} 800w, ${hero} 1600w`} sizes="100vw" alt="Fresh grilled chicken salad bowl on a wooden counter" width={1600} height={835} fetchPriority="high" decoding="async" className="hero-drift absolute inset-0 -z-10 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(18,61,34,0.9)_0%,rgba(31,90,53,0.66)_45%,rgba(31,90,53,0.12)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-[linear-gradient(180deg,transparent,rgba(18,61,34,0.35))]" />
+        <div className="absolute left-[8%] top-[12%] -z-10 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(246,233,107,0.4)_0%,rgba(169,217,90,0.14)_58%,transparent_76%)] blur-2xl" />
 
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-24 pt-16 text-cream lg:grid-cols-[1.15fr_0.85fr] lg:pb-28 lg:pt-24 lg:px-8">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/45 bg-[rgba(255,248,234,0.78)] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-leaf-deep shadow-[0_12px_30px_rgba(31,90,53,0.12)] backdrop-blur-[14px]">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-24 pt-16 text-white lg:grid-cols-[1.15fr_0.85fr] lg:pb-32 lg:pt-28 lg:px-8">
+          <div className="hero-in max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white bg-white px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-leaf-deep shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
+              <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6FAF6B] opacity-75 motion-reduce:hidden" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#2F8C57]" /></span>
               MON, WED &amp; FRI ORDERS CLOSE AT 8 AM · DELIVERY 11 AM – ABOUT 2 PM
             </div>
-            <h1 className="mt-5 text-display text-4xl leading-[1.02] text-cream drop-shadow-sm lg:text-6xl">
-              Make a healthy start to your day.
+            <h1 className="mt-6 text-display text-[2.6rem] leading-[1.02] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.25)] lg:text-7xl">
+              Make a healthy start <span className="italic text-[#D9F99D]">to your day.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-cream/95 lg:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white lg:text-lg">
               Hearty salads and meals with diabetic-friendly cold-pressed juices, properly made, packed with care, and ready for your next order.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/salads" className="inline-flex h-12 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#E76F51,#D84A2B)] px-8 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(231,111,81,0.25)] transition hover:-translate-y-0.5">
+              <Link to="/salads" className="btn-glow btn-glow-warm inline-flex h-12 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#E76F51,#D84A2B)] px-8 text-sm font-semibold text-white">
                 Start Your Order <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/contact" className="inline-flex h-12 items-center rounded-full border border-white/45 bg-white/12 px-7 text-sm font-semibold text-cream backdrop-blur hover:bg-white/20">
+              <Link to="/contact" className="btn-glow btn-glow-light inline-flex h-12 items-center rounded-full border border-white bg-white px-7 text-sm font-semibold text-leaf-deep">
                 Catering Request
               </Link>
-              <WhatsAppButton href={waLink("Hi! I'd like to ask about today's menu.")}>WhatsApp</WhatsAppButton>
+              <WhatsAppButton className="btn-glow" href={waLink("Hi! I'd like to ask about today's menu.")}>WhatsApp</WhatsAppButton>
             </div>
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-white">
+              {["Made fresh to order", "Diabetic-friendly juices*", "Delivery & pickup"].map((t) => (
+                <li key={t} className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-[#D9F99D]" /> {t}</li>
+              ))}
+            </ul>
           </div>
           <div className="flex items-end justify-center lg:justify-end">
             <StickyNote className="rotate-[4deg] self-end">
@@ -81,19 +89,29 @@ function Home() {
         </div>
       </div>
 
+      <Section className="pt-14 lg:pt-20">
+        <FeaturedThisWeek meals={meals} />
+      </Section>
+
       <Section className="py-12 lg:py-16">
-        <div className="mx-auto max-w-3xl rounded-3xl border border-leaf-soft/30 bg-cream/80 px-6 py-7 text-center shadow-card backdrop-blur lg:px-10 lg:py-9">
-          <div className="text-xs font-semibold uppercase tracking-[0.22em] text-leaf-soft">Catering to shut-ins</div>
-          <h2 className="mt-2 text-display text-2xl text-leaf-deep lg:text-3xl">Meal prep &amp; delivery for those at home</h2>
-          <p className="mt-3 text-sm leading-relaxed text-foreground/80 lg:text-base">
+        <div className="reveal relative mx-auto max-w-3xl overflow-hidden rounded-3xl border-2 border-leaf-deep/25 bg-white px-6 py-8 text-center shadow-[0_20px_50px_-20px_rgba(31,90,53,0.35)] lg:px-12 lg:py-10">
+          <div className="absolute inset-x-0 top-0 h-1.5 bg-[linear-gradient(90deg,#1F5A35,#6FAF6B,#A7D948)]" />
+          <div className="inline-flex items-center gap-2 rounded-full bg-leaf-deep px-4 py-1.5 text-xs font-bold uppercase tracking-[0.22em] text-white shadow-md">
+            <HeartHandshake className="h-4 w-4" /> Catering to shut-ins
+          </div>
+          <h2 className="mt-4 text-display text-3xl text-[#123d22] lg:text-4xl">Meal prep &amp; delivery for those at home</h2>
+          <p className="mt-3 text-sm leading-relaxed text-foreground lg:text-base">
             We cater to shut-ins, the elderly and health-challenged with a steady meal-prep and delivery service so a proper, homestyle plate is never far away.
           </p>
+          <Link to="/contact" className="btn-glow mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-leaf-deep px-6 text-sm font-semibold text-white">
+            Ask about a meal plan <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </Section>
 
       <Section className="py-16 lg:py-20">
-        <div className="mb-10 text-center">
-          <div className="text-xs font-semibold uppercase tracking-[0.22em] text-leaf-soft">On the menu</div>
+        <div className="reveal mb-10 text-center">
+          <div className="text-xs font-bold uppercase tracking-[0.22em] text-leaf-deep">On the menu</div>
           <h2 className="mt-2 text-display text-3xl text-leaf-deep lg:text-4xl">Clean Green Classics</h2>
           <p className="mx-auto mt-3 max-w-xl text-brown">Real food, beautifully made.</p>
         </div>
@@ -105,8 +123,8 @@ function Home() {
       </Section>
 
       <Section className="pb-16 lg:pb-20">
-        <div className="mb-8 text-center">
-          <div className="text-xs font-semibold uppercase tracking-[0.22em] text-leaf-soft">Loved by regulars</div>
+        <div className="reveal mb-8 text-center">
+          <div className="text-xs font-bold uppercase tracking-[0.22em] text-leaf-deep">Loved by regulars</div>
           <h2 className="mt-2 text-display text-3xl text-leaf-deep lg:text-4xl">What our community is saying</h2>
         </div>
         <Reviews />

@@ -409,6 +409,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      favorite_counts: {
+        Args: never
+        Returns: { item_id: string; favorites: number }[]
+      }
+      set_favorite: {
+        Args: { _item_id: string; _device_id: string; _on: boolean }
+        Returns: number
+      }
+      top_items_this_week: {
+        Args: never
+        Returns: { product_id: string; quantity: number }[]
+      }
       get_order_status: {
         Args: { _order_ref: string; _phone_last4: string }
         Returns: {
