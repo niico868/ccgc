@@ -18,6 +18,7 @@ export type SubmitOrderItem = {
 };
 
 export type SubmitOrderInput = {
+  attemptKey?: string;
   idempotencyKey: string;
   bearer?: string | null;
   customerName: string;
@@ -50,6 +51,7 @@ export const submitOrder = createServerFn({ method: "POST" })
   .validator((data: SubmitOrderInput) => {
     if (!data || typeof data !== "object") throw new Error("Invalid payload");
     if (!UUID_RE.test(String(data.idempotencyKey ?? ""))) throw new Error("Invalid idempotency key");
+    if (data.attemptKey && !UUID_RE.test(data.attemptKey)) throw new Error("Invalid attempt key");
     if (!data.customerName?.trim()) throw new Error("Name is required");
     if (!data.phone?.trim()) throw new Error("Phone number is required");
     const normalizedPhone = normalizePhone(data.phone);
@@ -73,8 +75,8 @@ export const submitOrder = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     validateOrderAvailability(data.items, data.requiredFulfillmentDate ?? "");
     if (data.fulfillment === "Pickup" && !PICKUP_LOCATIONS.some((p) => p === data.pickupLocation)) throw new Error("Choose Trincity or St. Clair for pickup.");
-    const url = process.env.SUPABASE_URL!;
-    const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
+    const url = process.env['SUPABASE_URL']!;
+    const key = process.env['SUPABASE_PUBLISHABLE_KEY']!;
     const client = createClient<Database>(url, key, {
       auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
       global: {
@@ -89,6 +91,7 @@ export const submitOrder = createServerFn({ method: "POST" })
     });
 
     const payload = {
+      attempt_key: data.attemptKey ?? "",
       customer_name: data.customerName,
       phone: data.phone,
       email: data.email ?? "",

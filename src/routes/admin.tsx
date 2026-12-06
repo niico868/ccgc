@@ -1,13 +1,17 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Section } from "@/components/site/Section";
 import { supabase } from "@/integrations/supabase/client";
 import { fmt } from "@/lib/menu-data";
 import { customerWaLink } from "@/lib/whatsapp";
 import { privatePageHead } from "@/lib/private-page-head";
+import { Button } from "@/components/ui/button";
+import { UnfinishedOrders, type CheckoutAttempt } from "@/components/site/UnfinishedOrders";
+import { useVisibleRefresh } from "@/hooks/use-visible-refresh";
+import { isOverduePending, isNewOrder } from "@/lib/order-reliability";
 import {
-  Phone, MessageCircle, Copy, Mail, ChevronDown, ChevronUp,
+  Phone, MessageCircle, Copy, Mail, ChevronDown, ChevronUp, RefreshCw,
   Search, LogOut, ClipboardList, CheckSquare, CalendarDays, Inbox, Settings as SettingsIcon,
 } from "lucide-react";
 
@@ -63,7 +67,7 @@ type Order = {
   created_at: string;
 };
 
-type Tab = "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings";
+type Tab = "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -71,6 +75,24 @@ function AdminPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [tab, setTab] = useState<Tab>("all");
   const [userEmail, setUserEmail] = useState<string>("");
+  const [attempts, setAttempts] = useState<CheckoutAttempt[]>([]);
+  const [attemptsLoading, setAttemptsLoading] = useState(true);
+  const loadAttempts = useCallback(async () => {
+    try {
+      const list: CheckoutAttempt[] = [];
+      const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      for (let offset = 0; ; offset += 500) {
+        const { data, error } = await supabase.from("checkout_attempts").select("*").neq("stage", "submitted").gte("updated_at", cutoff).order("updated_at", { ascending: false }).order("id").range(offset, offset + 499);
+        if (error) throw error;
+        list.push(...(data ?? []));
+        if (!data || data.length < 500) break;
+      }
+      setAttempts(list);
+    } catch { toast.error("Could not refresh unfinished orders. Please try again."); }
+    finally { setAttemptsLoading(false); }
+  }, []);
+  useVisibleRefresh(loadAttempts, isAdmin);
+  const unfinishedCount = attempts.filter((a) => (a.stage === "failed" || a.stage === "submit_clicked") && !a.contacted_at).length;
 
   useEffect(() => {
     (async () => {
@@ -119,6 +141,7 @@ function AdminPage() {
             <NavBtn active={tab === "monday"} onClick={() => setTab("monday")} icon={<CalendarDays className="h-5 w-5" />} label="Monday" />
             <NavBtn active={tab === "wednesday"} onClick={() => setTab("wednesday")} icon={<CalendarDays className="h-5 w-5" />} label="Wednesday" />
             <NavBtn active={tab === "friday"} onClick={() => setTab("friday")} icon={<CalendarDays className="h-5 w-5" />} label="Friday" />
+            <NavBtn active={tab === "unfinished"} onClick={() => setTab("unfinished")} icon={<Inbox className="h-5 w-5" />} label="Unfinished" count={unfinishedCount} />
             <NavBtn active={tab === "messages"} onClick={() => setTab("messages")} icon={<Inbox className="h-5 w-5" />} label="Messages" />
             <NavBtn active={tab === "settings"} onClick={() => setTab("settings")} icon={<SettingsIcon className="h-5 w-5" />} label="Settings" />
             <button
@@ -132,13 +155,13 @@ function AdminPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6">
-        {tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : <OrdersView mode={tab} />}
+        {tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : <OrdersView mode={tab} />}
       </main>
     </div>
   );
 }
 
-function NavBtn({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
+function NavBtn({ active, onClick, icon, label, count = 0 }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count?: number }) {
   return (
     <button
       onClick={onClick}
@@ -146,7 +169,7 @@ function NavBtn({ active, onClick, icon, label }: { active: boolean; onClick: ()
         active ? "border-leaf-deep bg-leaf-deep text-cream" : "border-border bg-white text-leaf-deep hover:bg-secondary"
       }`}
     >
-      {icon} {label}
+      {icon} {label}{count > 0 && <span className="rounded-full bg-coral px-2 py-0.5 text-xs font-bold text-cream">{count}</span>}
     </button>
   );
 }
@@ -164,30 +187,35 @@ function OrdersView({ mode }: { mode: ViewMode }) {
   const [search, setSearch] = useState("");
   const [confirmDone, setConfirmDone] = useState<Order | null>(null);
 
-  const load = async () => {
-    setLoading(true);
-    const query = supabase.from("orders").select("*").limit(500);
-    const { data: os, error } = isCompleted
-      ? await query.in("simple_status" as never, ["done", "cancelled"] as never).order("created_at", { ascending: false })
-      : await query.eq("simple_status" as never, "pending" as never).order("created_at", { ascending: false });
-    if (error) { toast.error(error.message); setLoading(false); return; }
-    const list = (os ?? []) as unknown as Order[];
-    setOrders(list);
-    if (list.length > 0) {
-      const ids = list.map((o) => o.id);
-      const { data: its } = await supabase.from("order_items").select("*").in("order_id", ids);
+  const load = useCallback(async () => {
+    try {
+      const list: Order[] = [];
+      for (let offset = 0; ; offset += 500) {
+        const query = supabase.from("orders").select("*").order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
+        const { data, error } = isCompleted
+          ? await query.in("simple_status", ["done", "cancelled"])
+          : await query.eq("simple_status", "pending");
+        if (error) throw error;
+        list.push(...((data ?? []) as unknown as Order[]));
+        if (!data || data.length < 500) break;
+      }
       const grouped: Record<string, OrderItemRow[]> = {};
-      ((its ?? []) as unknown as OrderItemRow[]).forEach((r) => {
-        (grouped[r.order_id] ||= []).push(r);
-      });
+      for (let start = 0; start < list.length; start += 100) {
+        const ids = list.slice(start, start + 100).map((o) => o.id);
+        for (let offset = 0; ; offset += 500) {
+          const { data, error } = await supabase.from("order_items").select("*").in("order_id", ids).order("id").range(offset, offset + 499);
+          if (error) throw error;
+          ((data ?? []) as unknown as OrderItemRow[]).forEach((r) => { (grouped[r.order_id] ||= []).push(r); });
+          if (!data || data.length < 500) break;
+        }
+      }
+      setOrders(list);
       setItemsByOrder(grouped);
-    } else {
-      setItemsByOrder({});
-    }
-    setLoading(false);
-  };
+    } catch { toast.error("Could not refresh orders. Please try again."); }
+    finally { setLoading(false); }
+  }, [isCompleted]);
 
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [mode]);
+  useVisibleRefresh(load);
 
   const todayISO = ttDateISO(new Date());
   const nextMondayISO = nextWeekdayISO(1);
@@ -198,7 +226,6 @@ function OrdersView({ mode }: { mode: ViewMode }) {
     const s = search.trim().toLowerCase();
     return orders.filter((o) => {
       const date = o.required_fulfillment_date;
-      if (mode === "all" && date && date < todayISO) return false;
       if (mode === "monday" && date !== nextMondayISO) return false;
       if (mode === "wednesday" && date !== nextWednesdayISO) return false;
       if (mode === "friday" && date !== nextFridayISO) return false;
@@ -217,15 +244,16 @@ function OrdersView({ mode }: { mode: ViewMode }) {
       return isCompleted ? b.created_at.localeCompare(a.created_at) : ad.localeCompare(bd);
     });
     if (mode !== "all") return [{ heading: "", orders: sorted }];
-    const out: { heading: string; orders: Order[] }[] = [];
-    sorted.forEach((o) => {
+    const overdue = sorted.filter((o) => isOverduePending(o, todayISO));
+    const out: { heading: string; orders: Order[] }[] = overdue.length ? [{ heading: "Overdue: date has passed, still not marked done", orders: overdue }] : [];
+    sorted.filter((o) => !isOverduePending(o, todayISO)).forEach((o) => {
       const heading = o.required_fulfillment_date ? monthHeading(o.required_fulfillment_date) : "No date set";
       const last = out[out.length - 1];
       if (last && last.heading === heading) last.orders.push(o);
       else out.push({ heading, orders: [o] });
     });
     return out;
-  }, [filtered, mode, isCompleted]);
+  }, [filtered, mode, isCompleted, todayISO]);
 
   const pendingCount = filtered.length;
   const totalFood = filtered.reduce((s, o) => s + (itemsByOrder[o.id] ?? []).filter((i) => i.category !== "juice").reduce((a, b) => a + b.quantity, 0), 0);
@@ -280,9 +308,9 @@ function OrdersView({ mode }: { mode: ViewMode }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-display text-3xl text-leaf-deep lg:text-4xl">{VIEW_TITLES[mode]}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-display text-3xl text-leaf-deep lg:text-4xl">{VIEW_TITLES[mode]}</h1><Button variant="outline" onClick={() => void load()}><RefreshCw /> Refresh</Button></div>
         <p className="mt-1 text-base text-brown">
-          {mode === "all" && "All upcoming orders, grouped by month."}
+          {mode === "all" && "All pending orders, including overdue orders, grouped by month."}
           {mode === "monday" && `Orders for the coming Monday, ${shortDateISO(nextMondayISO)}.`}
           {mode === "wednesday" && `Orders for the coming Wednesday, ${shortDateISO(nextWednesdayISO)}.`}
           {mode === "friday" && `Orders for the coming Friday, ${shortDateISO(nextFridayISO)}.`}
@@ -316,7 +344,7 @@ function OrdersView({ mode }: { mode: ViewMode }) {
         </div>
       ) : (
         groups.map((g) => (
-          <div key={g.heading || "single"} className="space-y-3">
+          <div key={g.heading || "single"} className={`space-y-3 ${g.heading.startsWith("Overdue:") ? "rounded-xl border-2 border-coral/40 bg-coral/5 p-4" : ""}`}>
             {g.heading && (
               <h2 className="pt-2 text-display text-2xl text-leaf-deep">{g.heading}</h2>
             )}
@@ -338,6 +366,7 @@ function OrdersView({ mode }: { mode: ViewMode }) {
                         <div>
                           <div className="text-lg font-semibold text-leaf-deep">{o.customer_name || "—"}</div>
                           <div className="text-xs text-brown font-mono">{o.order_ref}</div>
+                          {isNewOrder(o.created_at) && <span className="mt-1 inline-block rounded-full bg-leaf-soft/25 px-2 py-0.5 text-xs font-semibold text-leaf-deep">New today</span>}
                           {o.recurring_frequency && o.recurring_frequency !== "none" && (
                             <div className="mt-1 inline-block rounded-full bg-leaf-soft/25 px-2 py-0.5 text-[11px] font-semibold text-leaf-deep">
                               Repeats {o.recurring_frequency}
@@ -417,7 +446,7 @@ function OrdersView({ mode }: { mode: ViewMode }) {
 }
 
 const VIEW_TITLES: Record<ViewMode, string> = {
-  all: "All Upcoming Orders",
+  all: "All Pending Orders",
   monday: "Monday Orders",
   wednesday: "Wednesday Orders",
   friday: "Friday Orders",
@@ -476,13 +505,13 @@ function ExpandedOrder({
                   <MessageCircle className="h-5 w-5" /> Open WhatsApp
                 </span>
               )}
-              <button onClick={() => copy(order.phone!, "Phone number")} className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-white px-4 py-3 text-base font-semibold text-leaf-deep hover:bg-secondary">
+              <button onClick={() => copy(order.phone ?? "", "Phone number")} className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-white px-4 py-3 text-base font-semibold text-leaf-deep hover:bg-secondary">
                 <Copy className="h-5 w-5" /> Copy Number
               </button>
             </>
           )}
           {order.email && (
-            <button onClick={() => copy(order.email!, "Email")} className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-white px-4 py-3 text-base font-semibold text-leaf-deep hover:bg-secondary">
+            <button onClick={() => copy(order.email ?? "", "Email")} className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-white px-4 py-3 text-base font-semibold text-leaf-deep hover:bg-secondary">
               <Mail className="h-5 w-5" /> Copy Email
             </button>
           )}

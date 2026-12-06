@@ -1,4 +1,8 @@
 # Requested changes
+- [x] Reliability: pickup minimum fix and private checkout recovery migration applied
+- [ ] Reliability: persistent attempt capture, submission timeout and visible failure fallback
+- [ ] Reliability: unfinished admin view, overdue pending visibility and refresh
+- [ ] Reliability: confirmation verification and targeted end-to-end checks
 - [ ] Website chat assistant (Workers AI, WhatsApp handoff): built, awaiting preview test and publishing
 - [x] Google search logo and local salads/healthy eating SEO (verified in preview; awaiting publishing and Google's recrawl)
 - [ ] Friday schedule, delivery window, pickup and vegetarian copy throughout site

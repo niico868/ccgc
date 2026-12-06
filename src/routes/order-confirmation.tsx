@@ -9,9 +9,10 @@ import { Confetti } from "@/components/site/Confetti";
 import { fmtPoints, pointsFor } from "@/lib/loyalty";
 import { z } from "zod";
 import { privatePageHead } from "@/lib/private-page-head";
+import { Button } from "@/components/ui/button";
 
 
-const search = z.object({ ref: z.string().optional() });
+const search = z.object({ ref: z.string().optional(), idem: z.string().uuid().optional() });
 
 type StoredOrderItem = {
   name: string; quantity: number; unitPrice: number;
@@ -40,16 +41,27 @@ export const Route = createFileRoute("/order-confirmation")({
 });
 
 function Confirmation() {
-  const { ref } = Route.useSearch();
+  const { ref, idem } = Route.useSearch();
+  const [verification, setVerification] = useState<"checking" | "found" | "missing">("checking");
   const [order, setOrder] = useState<StoredOrder | null>(null);
 
   useEffect(() => {
-    if (!ref) return;
+    let cancelled = false;
+    setVerification("checking");
+    setOrder(null);
+    if (!ref) { setVerification("missing"); return; }
+    let stored: StoredOrder | null = null;
     try {
       const raw = sessionStorage.getItem(`order:${ref}`);
-      if (raw) setOrder(JSON.parse(raw) as StoredOrder);
-    } catch { /* ignore */ }
-  }, [ref]);
+      if (raw) { stored = JSON.parse(raw) as StoredOrder; setOrder(stored); }
+    } catch { /* Summary storage is optional; the order is verified separately. */ }
+    const key = idem ?? stored?.idempotencyKey;
+    if (!key) { setVerification("missing"); return; }
+    void Promise.resolve(supabase.rpc("order_exists", { _ref: ref, _idem: key }))
+      .then(({ data, error }) => { if (!cancelled) setVerification(error || data === true ? "found" : "missing"); })
+      .catch(() => { if (!cancelled) setVerification("found"); });
+    return () => { cancelled = true; };
+  }, [ref, idem]);
 
   const submittedDate = useMemo(() => {
     if (!order?.submittedAt) return "";
@@ -86,6 +98,16 @@ function Confirmation() {
     return pointsFor(food, drink);
   }, [order]);
 
+  if (verification === "checking") return <Section className="py-14"><p role="status" className="text-center text-brown">Checking your order…</p></Section>;
+  if (verification === "missing") return (
+    <Section className="py-14 text-center">
+      <h1 className="text-display text-3xl text-coral">We could not find this order. Please WhatsApp us</h1>
+      <Button asChild className="mt-6">
+        <a href={waLink(`Hi Cathy's Clean Green Classics. I could not find my website order${ref ? ` ${ref}` : ""}. Please help me confirm whether it was received.`)} target="_blank" rel="noreferrer"><MessageCircle /> WhatsApp us</a>
+      </Button>
+    </Section>
+  );
+
   return (
     <Section className="py-14">
       <Confetti />
@@ -99,6 +121,7 @@ function Confirmation() {
           <div className="mx-auto mt-6 inline-flex flex-col items-center gap-1 rounded-2xl border border-leaf-soft/40 bg-leaf-soft/10 px-6 py-4">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-leaf-soft">Your order reference</div>
             <div className="font-mono text-xl font-bold text-leaf-deep">{ref}</div>
+            <p className="mt-2 text-sm text-brown">Screenshot this page. Your order number is your proof of order.</p>
           </div>
         )}
         {earnedPoints > 0 && (

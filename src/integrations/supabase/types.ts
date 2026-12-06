@@ -14,6 +14,85 @@ export type Database = {
   }
   public: {
     Tables: {
+      checkout_attempts: {
+        Row: {
+          attempt_key: string
+          contacted_at: string | null
+          created_at: string | null
+          customer_name: string | null
+          delivery_address: string | null
+          email: string | null
+          error_count: number | null
+          fulfillment: string | null
+          id: string
+          item_count: number | null
+          items: NonNullable<Json>
+          last_error: string | null
+          order_ref: string | null
+          page_host: string | null
+          phone: string | null
+          pickup_location: string | null
+          required_fulfillment_date: string | null
+          stage: string
+          subtotal: number | null
+          total: number | null
+          updated_at: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_key: string
+          contacted_at?: string | null
+          created_at?: string | null
+          customer_name?: string | null
+          delivery_address?: string | null
+          email?: string | null
+          error_count?: number | null
+          fulfillment?: string | null
+          id?: string
+          item_count?: number | null
+          items?: NonNullable<Json>
+          last_error?: string | null
+          order_ref?: string | null
+          page_host?: string | null
+          phone?: string | null
+          pickup_location?: string | null
+          required_fulfillment_date?: string | null
+          stage: string
+          subtotal?: number | null
+          total?: number | null
+          updated_at?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          attempt_key?: string
+          contacted_at?: string | null
+          created_at?: string | null
+          customer_name?: string | null
+          delivery_address?: string | null
+          email?: string | null
+          error_count?: number | null
+          fulfillment?: string | null
+          id?: string
+          item_count?: number | null
+          items?: NonNullable<Json>
+          last_error?: string | null
+          order_ref?: string | null
+          page_host?: string | null
+          phone?: string | null
+          pickup_location?: string | null
+          required_fulfillment_date?: string | null
+          stage?: string
+          subtotal?: number | null
+          total?: number | null
+          updated_at?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       discount_codes: {
         Row: {
           code: string
@@ -361,12 +440,17 @@ export type Database = {
         Returns: boolean
       }
       normalize_phone: { Args: { _raw: string }; Returns: string }
+      order_exists: { Args: { _idem: string; _ref: string }; Returns: boolean }
       submit_order: {
         Args: { _idem: string; _payload: Json }
         Returns: {
           is_new: boolean
           order_ref: string
         }[]
+      }
+      upsert_checkout_attempt: {
+        Args: { _key: string; _payload: Json }
+        Returns: undefined
       }
     }
     Enums: {

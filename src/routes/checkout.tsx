@@ -12,8 +12,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
 import { PICKUP_LOCATIONS, validateOrderAvailability } from "@/lib/menu-rotation";
 import { submitOrder } from "@/lib/order-submit.functions";
-import { normalizePhone, PHONE_HELP, PHONE_ERROR } from "@/lib/whatsapp";
+import { waLink, normalizePhone, PHONE_HELP, PHONE_ERROR } from "@/lib/whatsapp";
 import { privatePageHead } from "@/lib/private-page-head";
+import { Button } from "@/components/ui/button";
+import { saveCheckoutAttempt, type AttemptStage } from "@/lib/checkout-attempts";
+import { withOrderTimeout } from "@/lib/order-reliability";
 
 
 export const Route = createFileRoute("/checkout")({
@@ -22,13 +25,14 @@ export const Route = createFileRoute("/checkout")({
 });
 
 function Checkout() {
-  const { lines, subtotal, clear, minMet, foodOk, drinkOk, foodCount, drinkCount, fulfillmentDate, fulfillment, setFulfillment, unavailableLines } = useBasket();
+  const { attemptKey, lines, subtotal, clear, minMet, foodOk, drinkOk, foodCount, drinkCount, fulfillmentDate, fulfillment, setFulfillment, unavailableLines } = useBasket();
   const navigate = useNavigate();
   const runSubmit = useServerFn(submitOrder);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [phoneTouched, setPhoneTouched] = useState(false);
-  const idemRef = useRef<string>(crypto.randomUUID());
+  const errorRef = useRef<HTMLDivElement>(null);
+  const startedAttempt = useRef("");
   const saladDays = useMemo(() => saladDaysAhead(6), []);
   const sameDay = useMemo(() => sameDayOpen(), []);
   const [form, setForm] = useState({
@@ -80,6 +84,26 @@ function Checkout() {
     : 0;
   const discountAmount = 0;
   const total = Math.max(0, subtotal + deliveryFee);
+  const recordAttempt = (stage: AttemptStage, lastError?: string) => saveCheckoutAttempt(attemptKey, {
+    stage, customer_name: form.name.trim(), phone: normalizedPhone ?? form.phone,
+    email: form.email.trim(), fulfillment, pickup_location: form.pickup,
+    delivery_address: form.address.trim(), required_fulfillment_date: fulfillmentDate,
+    items: lines, item_count: lines.reduce((s, l) => s + l.quantity, 0), subtotal, total,
+    ...(lastError ? { last_error: lastError } : {}),
+  });
+
+  useEffect(() => {
+    if (!attemptKey || startedAttempt.current === attemptKey || lines.length === 0) return;
+    startedAttempt.current = attemptKey;
+    recordAttempt("checkout_started");
+  }, [attemptKey, lines.length]);
+
+  useEffect(() => {
+    if (submitError) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [submitError]);
+
+  const fallbackMessage = `Hi Cathy's Clean Green Classics. My website order did not get confirmed. Please help me place it. Name: ${form.name}. Phone: ${normalizedPhone ?? form.phone}. Email: ${form.email}. Items: ${lines.map((l) => `${l.quantity} × ${l.name}${l.protein ? ` (${l.protein})` : ""}${l.size ? ` (${l.size})` : ""}${l.preferences ? `, exclusions: ${l.preferences}` : ""}${l.notes ? `, notes: ${l.notes}` : ""}, ${fmt(l.unitPrice * l.quantity)}`).join("; ")}. Fulfilment: ${fulfillment}${fulfillment === "Pickup" ? ` at ${form.pickup}` : ` to ${form.address}, ${form.deliveryZone}`}. Date: ${fulfillmentDate}. Subtotal: ${fmt(subtotal)}. Delivery: ${fmt(deliveryFee)}. Total: ${fmt(total)}. Payment: ${form.payment}. Notes: ${form.notes}. Allergies: ${form.allergy}. Drop off: ${form.dropOff}. Submission key: ${attemptKey}. Please check for an existing website order before creating another.`;
+
   const input = "h-11 w-full rounded-xl border border-border bg-background px-4 text-sm outline-none focus:border-leaf-deep transition";
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -101,8 +125,6 @@ function Checkout() {
     setSubmitting(true);
     setSubmitError(null);
 
-    const { data: { session } } = await supabase.auth.getSession();
-
     const selectedDay = saladDays.find((d) => d.value === fulfillmentDate);
     const notesCombined = [
       form.notes?.trim(),
@@ -116,12 +138,16 @@ function Checkout() {
       const fulfillmentWindow = fulfillment === "Pickup"
         ? (form.pickup === PICKUP_LOCATIONS[0] ? "2 PM to 5 PM" : "11 AM to 1 PM")
         : "11 AM – about 2 PM";
-      const result = await runSubmit({
+      recordAttempt("submit_clicked");
+      const { result, session } = await withOrderTimeout((async () => {
+        const { data: { session } } = await supabase.auth.getSession();
+        const result = await runSubmit({
         data: {
-          idempotencyKey: idemRef.current,
+          idempotencyKey: attemptKey,
+          attemptKey,
           bearer: session?.access_token ?? null,
           customerName: form.name.trim(),
-          phone: normalizedPhone!,
+          phone: normalizedPhone,
           email: form.email.trim() || undefined,
           fulfillment,
           pickupLocation: fulfillment === "Pickup" ? form.pickup : undefined,
@@ -153,7 +179,9 @@ function Checkout() {
           discountAmount,
           total,
         },
-      });
+        });
+        return { result, session };
+      })());
 
       // Save/refresh profile defaults for signed-in customers, so future
       // checkouts auto-fill their details. Fields remain editable.
@@ -163,7 +191,7 @@ function Checkout() {
           first_name: firstName || "",
           last_name: rest.join(" "),
           email: form.email.trim() || session.user.email || "",
-          phone: normalizedPhone!,
+          phone: normalizedPhone,
           default_address: fulfillment === "Delivery" ? form.address.trim() : undefined,
           default_delivery_zone: fulfillment === "Delivery" ? form.deliveryZone : undefined,
           default_payment_method: form.payment,
@@ -171,7 +199,7 @@ function Checkout() {
         Object.keys(profileUpdate).forEach((k) => {
           if ((profileUpdate as Record<string, unknown>)[k] === undefined) delete (profileUpdate as Record<string, unknown>)[k];
         });
-        await supabase.from("profiles").update(profileUpdate as never).eq("id", session.user.id);
+        void Promise.resolve(supabase.from("profiles").update(profileUpdate as never).eq("id", session.user.id)).catch(() => {});
       }
 
 
@@ -180,10 +208,11 @@ function Checkout() {
           `order:${result.orderRef}`,
           JSON.stringify({
             orderRef: result.orderRef,
-            idempotencyKey: idemRef.current,
+            idempotencyKey: attemptKey,
+          attemptKey,
 
             customerName: form.name.trim(),
-            phone: normalizedPhone!,
+            phone: normalizedPhone,
             email: form.email.trim(),
             fulfillment,
             pickupLocation: fulfillment === "Pickup" ? form.pickup : "",
@@ -208,10 +237,11 @@ function Checkout() {
       } catch { /* ignore quota */ }
 
       clear();
-      navigate({ to: "/order-confirmation", search: { ref: result.orderRef } });
+      navigate({ to: "/order-confirmation", search: { ref: result.orderRef, idem: attemptKey } });
 
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Order submission failed";
+      recordAttempt("failed", msg);
       setSubmitError(msg);
       toast.error("Your order could not be submitted. Nothing has been removed from your basket. Please try again.");
       setSubmitting(false);
@@ -221,7 +251,7 @@ function Checkout() {
   return (
     <Section className="py-12">
       <h1 className="text-display text-3xl text-leaf-deep lg:text-4xl">Checkout</h1>
-      <OrderDatePicker />
+      <fieldset disabled={submitting} className="min-w-0"><OrderDatePicker /></fieldset>
       <p className="mt-2 text-sm text-muted-foreground">Confirm your details and we'll send you back a confirmation with your order reference. Cathy's team will then follow up to confirm the final total and next steps.</p>
 
       <div className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${sameDay ? "border-leaf-soft/40 bg-leaf-soft/10 text-leaf-deep" : "border-brown/30 bg-brown/5 text-brown"}`}>
@@ -258,12 +288,13 @@ function Checkout() {
         </div>
       )}
 
-      <form onSubmit={submit} className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
+      <form onSubmit={submit} className="mt-8">
+        <fieldset disabled={submitting} className="grid min-w-0 gap-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6 rounded-3xl border border-border bg-card p-7 shadow-card">
           <div>
             <div className="text-display text-lg text-leaf-deep">Your details</div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <input required placeholder="Full name" value={form.name} onChange={set("name")} className={input} />
+              <input required placeholder="Full name" aria-label="Full name" onBlur={() => recordAttempt("details_entered")} value={form.name} onChange={set("name")} className={input} />
               <div>
                 <input
                   required
@@ -271,7 +302,7 @@ function Checkout() {
                   type="tel"
                   value={form.phone}
                   onChange={set("phone")}
-                  onBlur={() => setPhoneTouched(true)}
+                  onBlur={() => { setPhoneTouched(true); recordAttempt("details_entered"); }}
                   aria-invalid={phoneTouched && phoneInvalid}
                   aria-describedby="phone-help phone-error"
                   className={`${input} ${phoneTouched && phoneInvalid ? "border-coral" : ""}`}
@@ -298,7 +329,7 @@ function Checkout() {
                   {PICKUP_LOCATIONS.map((p) => <option key={p}>{p}</option>)}
                 </select>
               ) : (
-                <input required placeholder="Delivery address" value={form.address} onChange={set("address")} className={`${input} sm:col-span-2`} />
+                <input required placeholder="Delivery address" onBlur={() => recordAttempt("details_entered")} value={form.address} onChange={set("address")} className={`${input} sm:col-span-2`} />
               )}
               {fulfillment === "Delivery" && (
                 <select value={form.deliveryZone} onChange={set("deliveryZone")} className={`${input} sm:col-span-2`}>
@@ -337,6 +368,7 @@ function Checkout() {
             </select>
             {form.payment === "Bank Transfer" && (
               <div className="mt-3 rounded-xl border border-leaf-soft/40 bg-leaf-soft/10 p-4 text-sm text-leaf-deep animate-fade-in">
+                <p className="mb-2 font-semibold">Pay only after Cathy's team confirms your order.</p>
                 <div className="font-semibold">Bank transfer details</div>
                 <ul className="mt-2 space-y-1 text-xs text-foreground/80">
                   <li><b>Bank:</b> Republic Bank</li>
@@ -401,7 +433,7 @@ function Checkout() {
         </div>
 
         <aside className="h-fit space-y-4 rounded-3xl border border-border bg-card p-6 shadow-card">
-          <div className="text-display text-lg text-leaf-deep">Order summary</div>
+          <div className="text-display text-lg text-leaf-deep">Your basket (not yet submitted)</div>
           <ul className="space-y-2 text-sm">
             {lines.map((l) => (
               <li key={l.lineId} className="flex justify-between gap-3">
@@ -423,7 +455,16 @@ function Checkout() {
             <div className="flex justify-between"><span className="text-muted-foreground">Delivery</span><span>{fulfillment === "Delivery" ? fmt(deliveryFee) : "included at pickup"}</span></div>
             <div className="mt-2 flex justify-between text-base font-bold text-leaf-deep"><span>Total</span><span>{fmt(total)}</span></div>
           </div>
-          <button
+          {submitError && (
+            <div ref={errorRef} role="alert" className="space-y-3 rounded-xl border border-coral/40 bg-coral/10 p-4 text-sm text-coral">
+              <p className="font-semibold">Your order has not been confirmed. Nothing has been removed from your basket.</p>
+              <p>{submitError}</p>
+              <Button asChild variant="outline" className="h-auto w-full whitespace-normal text-center">
+                <a href={waLink(fallbackMessage)} target="_blank" rel="noreferrer" onClick={() => recordAttempt("failed", "customer used WhatsApp fallback")}>Send this order on WhatsApp instead</a>
+              </Button>
+            </div>
+          )}
+          <Button
             type="submit"
             disabled={!minMet || submitting || phoneInvalid}
             className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition ${
@@ -433,10 +474,11 @@ function Checkout() {
             {submitting ? (
               <><Loader2 className="h-4 w-4 animate-spin" /> Submitting Order…</>
             ) : !minMet ? (unavailableLines.length ? "Meals unavailable for this week" : "Minimum not met") : phoneInvalid ? "Enter a valid phone number" : "Submit Order"}
-          </button>
-          <p className="text-[11px] text-muted-foreground">Your order is saved as <b>Submitted, awaiting confirmation</b>. We'll message you back to confirm the final total and next steps.</p>
+          </Button>
+          <p className="text-[11px] text-muted-foreground">After you tap Submit Order you will see a green confirmation page with an order number like CCGC-123. If you do not see an order number, your order was not received. Please try again or WhatsApp us.</p>
           <p className="text-[11px] text-muted-foreground">By submitting, you agree to our <a href="/terms" target="_blank" rel="noreferrer" className="underline">Terms &amp; Conditions</a> and <a href="/privacy" target="_blank" rel="noreferrer" className="underline">Privacy Policy</a>.</p>
         </aside>
+        </fieldset>
       </form>
 
       <div className="mt-10"><FirstTimerCard /></div>

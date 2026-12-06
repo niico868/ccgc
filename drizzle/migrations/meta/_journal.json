@@ -15,6 +15,20 @@
       "when": 1792912390493,
       "tag": "0001_phone_validation_in_submit_order",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796534012807,
+      "tag": "0002_checkout_reliability_and_pickup_minimums",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796534199741,
+      "tag": "0003_restrict_checkout_attempt_grants",
+      "breakpoints": true
     }
   ]
 }

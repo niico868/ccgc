@@ -8,3 +8,5 @@
 - Derive the public square favicon from the existing brand logo and declare it in the root head; Google search icons need a stable crawlable icon URL.
 - Use shared private-page metadata for account, order and administrator screens; keep searchable food content separate from non-indexed customer flows.
 - Keep brand knowledge in words (voice, rules, policies, FAQ, story) in src/brain markdown files and hard facts (prices, days, times, menu) in site-facts.ts and menu-data.ts; the chat assistant combines them per request and must never keep its own copy of hard facts.
+- Keep a persistent basket attempt UUID as the submission idempotency key; recovery writes are nonblocking, successful order/recovery updates are atomic, and public confirmation requires both reference and key to avoid duplicates and false success.
+- Restrict checkout recovery records to admin reads and contacted-at updates; customer recovery writes use a capped security-definer RPC, never direct table access.
