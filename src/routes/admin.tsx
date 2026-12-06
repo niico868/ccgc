@@ -13,7 +13,10 @@ import { isOverduePending, isNewOrder } from "@/lib/order-reliability";
 import {
   Phone, MessageCircle, Copy, Mail, ChevronDown, ChevronUp, RefreshCw,
   Search, LogOut, ClipboardList, CheckSquare, CalendarDays, Inbox, Settings as SettingsIcon,
+  Download, Trash2,
 } from "lucide-react";
+import { ordersToCsv, downloadCsv } from "@/lib/orders-csv";
+import { AdminUpdateBanner } from "@/components/site/AdminUpdateBanner";
 
 export const Route = createFileRoute("/admin")({
   head: () => privatePageHead("Order Book | Cathy's Clean Green Classics", "Cathy's Clean Green Classics administrator order book."),
@@ -155,6 +158,7 @@ function AdminPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6">
+        <AdminUpdateBanner />
         {tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : <OrdersView mode={tab} />}
       </main>
     </div>
@@ -186,6 +190,9 @@ function OrdersView({ mode }: { mode: ViewMode }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [confirmDone, setConfirmDone] = useState<Order | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -236,6 +243,85 @@ function OrdersView({ mode }: { mode: ViewMode }) {
       return true;
     });
   }, [orders, search, mode, todayISO, nextMondayISO, nextWednesdayISO, nextFridayISO]);
+
+  // Keep the selection limited to orders still visible in this view.
+  useEffect(() => {
+    setSelected((prev) => {
+      const visible = new Set(filtered.map((o) => o.id));
+      const next = new Set([...prev].filter((id) => visible.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [filtered]);
+
+  const selectedOrders = filtered.filter((o) => selected.has(o.id));
+  const allSelected = filtered.length > 0 && selectedOrders.length === filtered.length;
+  const toggleOne = (id: string) => setSelected((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const toggleAll = () => setSelected(allSelected ? new Set() : new Set(filtered.map((o) => o.id)));
+
+  const exportCsv = () => {
+    const list = selectedOrders.length ? selectedOrders : filtered;
+    if (!list.length) { toast.error("No orders to download."); return; }
+    const stamp = ttDateISO(new Date());
+    downloadCsv(`ccgc-orders-${mode}-${stamp}.csv`, ordersToCsv(list, itemsByOrder));
+    toast.success(`Downloaded ${list.length} order${list.length === 1 ? "" : "s"}`);
+  };
+
+  const bulkUpdate = async (patch: Record<string, unknown>, label: string) => {
+    const ids = selectedOrders.map((o) => o.id);
+    if (!ids.length) return;
+    setBulkBusy(true);
+    const { data, error } = await supabase.from("orders").update(patch as never).in("id", ids).select("id");
+    setBulkBusy(false);
+    if (error) { toast.error(error.message); return; }
+    const changed = data?.length ?? 0;
+    if (changed < ids.length) toast.error(`Only ${changed} of ${ids.length} orders changed. You may not have permission for this.`);
+    else toast.success(`${changed} order${changed === 1 ? "" : "s"} ${label}`);
+    setSelected(new Set());
+    load();
+  };
+
+  const bulkMarkDone = () => bulkUpdate({ simple_status: "done", status: "completed", completed_at: new Date().toISOString() }, "marked done");
+  const bulkMarkPaid = async () => {
+    // Each order records its own total as the amount received.
+    const ids = selectedOrders.map((o) => o.id);
+    if (!ids.length) return;
+    setBulkBusy(true);
+    const now = new Date().toISOString();
+    const results = await Promise.all(selectedOrders.map((o) =>
+      supabase.from("orders").update({ payment_received: true, payment_received_at: now, amount_received: Number(o.total) } as never).eq("id", o.id).select("id"),
+    ));
+    setBulkBusy(false);
+    const changed = results.reduce((n, r) => n + (r.data?.length ?? 0), 0);
+    const firstError = results.find((r) => r.error)?.error;
+    if (firstError) toast.error(firstError.message);
+    else if (changed < ids.length) toast.error(`Only ${changed} of ${ids.length} orders changed. You may not have permission for this.`);
+    else toast.success(`${changed} order${changed === 1 ? "" : "s"} marked paid`);
+    setSelected(new Set());
+    load();
+  };
+  const bulkCancel = () => bulkUpdate({ simple_status: "cancelled", status: "cancelled", completed_at: new Date().toISOString() }, "cancelled");
+  const bulkMoveBack = () => bulkUpdate({ simple_status: "pending", status: "received", completed_at: null }, "moved back to Pending");
+
+  const bulkDelete = async () => {
+    const ids = selectedOrders.map((o) => o.id);
+    setConfirmDelete(false);
+    if (!ids.length) return;
+    setBulkBusy(true);
+    const { data, error } = await supabase.from("orders").delete().in("id", ids).select("id");
+    setBulkBusy(false);
+    if (error) { toast.error(error.message); return; }
+    const removed = data?.length ?? 0;
+    if (removed < ids.length) toast.error(removed === 0
+      ? "Nothing was deleted. Deleting is not switched on for this database yet. Use Cancel instead."
+      : `Only ${removed} of ${ids.length} orders were deleted.`);
+    else toast.success(`${removed} order${removed === 1 ? "" : "s"} deleted`);
+    setSelected(new Set());
+    load();
+  };
 
   const groups = useMemo(() => {
     const sorted = [...filtered].sort((a, b) => {
@@ -336,6 +422,33 @@ function OrdersView({ mode }: { mode: ViewMode }) {
         </div>
       )}
 
+      {!loading && filtered.length > 0 && (
+        <div className="sticky top-2 z-20 flex flex-wrap items-center gap-2 rounded-2xl border-2 border-border bg-white/95 p-3 shadow-sm backdrop-blur">
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 text-base font-semibold text-leaf-deep">
+            <input type="checkbox" className="h-6 w-6 accent-leaf-deep" checked={allSelected} onChange={toggleAll} aria-label="Select all orders in this view" />
+            {selectedOrders.length ? `${selectedOrders.length} selected` : "Select all"}
+          </label>
+          {selectedOrders.length > 0 && (
+            <>
+              {!isCompleted ? (
+                <>
+                  <Button variant="outline" disabled={bulkBusy} onClick={() => void bulkMarkDone()}>Mark done</Button>
+                  <Button variant="outline" disabled={bulkBusy} onClick={() => void bulkMarkPaid()}>Mark paid</Button>
+                  <Button variant="outline" disabled={bulkBusy} onClick={() => void bulkCancel()}>Cancel</Button>
+                </>
+              ) : (
+                <Button variant="outline" disabled={bulkBusy} onClick={() => void bulkMoveBack()}>Move back to Pending</Button>
+              )}
+              <Button variant="outline" disabled={bulkBusy} onClick={() => setConfirmDelete(true)} className="border-coral text-coral hover:bg-coral/10"><Trash2 /> Delete</Button>
+              <Button variant="ghost" disabled={bulkBusy} onClick={() => setSelected(new Set())}>Clear</Button>
+            </>
+          )}
+          <Button variant="outline" className="ml-auto" onClick={exportCsv}>
+            <Download /> {selectedOrders.length ? `Download ${selectedOrders.length} (CSV)` : `Download all ${filtered.length} (CSV)`}
+          </Button>
+        </div>
+      )}
+
       {loading ? (
         <p className="py-10 text-center text-base text-brown">Loading orders…</p>
       ) : filtered.length === 0 ? (
@@ -357,6 +470,14 @@ function OrdersView({ mode }: { mode: ViewMode }) {
                 return (
                   <li key={o.id} className="overflow-hidden rounded-2xl border-2 border-border bg-white shadow-sm">
                     <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-[1.4fr_0.6fr_0.8fr_0.9fr_auto] sm:items-center">
+                      <div className="flex items-start gap-3">
+                      <input
+                        type="checkbox"
+                        className="mt-1 h-6 w-6 shrink-0 cursor-pointer accent-leaf-deep"
+                        checked={selected.has(o.id)}
+                        onChange={() => toggleOne(o.id)}
+                        aria-label={`Select order ${o.order_ref}`}
+                      />
                       <button
                         type="button"
                         onClick={() => setExpanded(isOpen ? null : o.id)}
@@ -375,6 +496,7 @@ function OrdersView({ mode }: { mode: ViewMode }) {
                         </div>
                         {isOpen ? <ChevronUp className="h-5 w-5 text-leaf-deep" /> : <ChevronDown className="h-5 w-5 text-leaf-deep" />}
                       </button>
+                      </div>
                       <div className="text-base">
                         <span className="font-semibold text-leaf-deep">{totalQty}</span>{" "}
                         <span className="text-brown">items</span>
@@ -432,6 +554,22 @@ function OrdersView({ mode }: { mode: ViewMode }) {
             </ul>
           </div>
         ))
+      )}
+
+      {confirmDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="bulk-delete-title">
+          <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+            <h2 id="bulk-delete-title" className="text-display text-2xl text-leaf-deep">Delete {selectedOrders.length} order{selectedOrders.length === 1 ? "" : "s"}?</h2>
+            <p className="text-base text-brown">This removes them for good and cannot be undone. To keep a record, use <strong>Cancel</strong> instead, or download them first.</p>
+            <ul className="max-h-40 overflow-auto rounded-xl bg-cream/40 p-3 text-sm text-leaf-deep">
+              {selectedOrders.map((o) => <li key={o.id}><span className="font-mono">{o.order_ref}</span> {o.customer_name}</li>)}
+            </ul>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" onClick={() => setConfirmDelete(false)}>Keep them</Button>
+              <Button onClick={() => void bulkDelete()} className="bg-coral text-white hover:bg-coral/90"><Trash2 /> Delete for good</Button>
+            </div>
+          </div>
+        </div>
       )}
 
       {confirmDone && (
