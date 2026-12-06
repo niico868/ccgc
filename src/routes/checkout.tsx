@@ -31,6 +31,7 @@ function Checkout() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [phoneTouched, setPhoneTouched] = useState(false);
+  const [showOptional, setShowOptional] = useState(false);
   const errorRef = useRef<HTMLDivElement>(null);
   const startedAttempt = useRef("");
   const saladDays = useMemo(() => saladDaysAhead(6), []);
@@ -342,22 +343,6 @@ function Checkout() {
             <p className="mt-2 text-xs text-muted-foreground">Order cutoff is 8:00 AM Trinidad time on Mon, Wed &amp; Fri. Delivery 11 AM – about 2 PM along the east west corridor. Pickup: Trincity 2–5 PM · St. Clair 11 AM–1 PM. Curepe to Arima $30. Trincity and environs $20. Minimums apply to delivery only; pickup has no minimum.</p>
 
 
-            <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-secondary/40 p-3">
-              <input type="checkbox" checked={form.splitDelivery} onChange={set("splitDelivery")} className="mt-1 h-4 w-4 accent-[var(--leaf-deep)]" />
-              <div className="flex-1">
-                <div className="text-sm font-semibold text-leaf-deep">Split this bundle for freshness</div>
-                <div className="text-xs text-muted-foreground">Take part of the order now and the rest on a later day. <span className="italic">Delivery rate will apply each time.</span></div>
-                {form.splitDelivery && (
-                  <textarea
-                    value={form.splitNotes}
-                    onChange={set("splitNotes")}
-                    rows={2}
-                    placeholder="Tell us how to split, e.g. 3 salads Monday, 2 meals Wednesday"
-                    className="mt-2 w-full rounded-lg border border-border bg-background p-2 text-xs outline-none focus:border-leaf-deep"
-                  />
-                )}
-              </div>
-            </label>
           </div>
 
           <div>
@@ -381,8 +366,30 @@ function Checkout() {
             )}
           </div>
 
+          <details open={showOptional} onToggle={(e) => setShowOptional((e.currentTarget as HTMLDetailsElement).open)} className="group rounded-2xl border border-border bg-secondary/30 p-4">
+            <summary className="cursor-pointer list-none text-sm font-semibold text-leaf-deep">
+              <span className="group-open:hidden">+ Add allergies, notes or a repeat order (optional)</span>
+              <span className="hidden group-open:inline">− Optional details</span>
+            </summary>
+            <div className="mt-4 space-y-6">
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-secondary/40 p-3">
+              <input type="checkbox" checked={form.splitDelivery} onChange={set("splitDelivery")} className="mt-1 h-4 w-4 accent-[var(--leaf-deep)]" />
+              <div className="flex-1">
+                <div className="text-sm font-semibold text-leaf-deep">Split this bundle for freshness</div>
+                <div className="text-xs text-muted-foreground">Take part of the order now and the rest on a later day. <span className="italic">Delivery rate will apply each time.</span></div>
+                {form.splitDelivery && (
+                  <textarea
+                    value={form.splitNotes}
+                    onChange={set("splitNotes")}
+                    rows={2}
+                    placeholder="Tell us how to split, e.g. 3 salads Monday, 2 meals Wednesday"
+                    className="mt-2 w-full rounded-lg border border-border bg-background p-2 text-xs outline-none focus:border-leaf-deep"
+                  />
+                )}
+              </div>
+            </label>
           <div>
-            <div className="text-display text-lg text-leaf-deep">Make this a recurring order</div>
+            <div className="text-sm font-semibold text-leaf-deep">Make this a recurring order</div>
             <p className="mt-1 text-xs text-muted-foreground">Optional. Ask us to repeat this same order on a schedule. You are only billed for the order you are placing today. We contact you before each repeat to confirm it.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
               {([
@@ -412,24 +419,27 @@ function Checkout() {
           </div>
 
           <div>
-            <div className="text-display text-lg text-leaf-deep">Allergy information</div>
+            <div className="text-sm font-semibold text-leaf-deep">Allergy information</div>
             <textarea rows={2} placeholder="Any allergies or dietary restrictions we should know…" value={form.allergy} onChange={set("allergy")}
               className="mt-3 w-full rounded-xl border border-border bg-background p-4 text-sm outline-none focus:border-leaf-deep" />
           </div>
 
           {fulfillment === "Delivery" && (
             <div>
-              <div className="text-display text-lg text-leaf-deep">Drop-off instructions</div>
+              <div className="text-sm font-semibold text-leaf-deep">Drop-off instructions</div>
               <textarea rows={2} placeholder="Gate code, landmarks, where to leave the order…" value={form.dropOff} onChange={set("dropOff")}
                 className="mt-3 w-full rounded-xl border border-border bg-background p-4 text-sm outline-none focus:border-leaf-deep" />
             </div>
           )}
 
           <div>
-            <div className="text-display text-lg text-leaf-deep">Order notes</div>
+            <div className="text-sm font-semibold text-leaf-deep">Order notes</div>
             <textarea rows={3} placeholder="Anything else we should know…" value={form.notes} onChange={set("notes")}
               className="mt-3 w-full rounded-xl border border-border bg-background p-4 text-sm outline-none focus:border-leaf-deep" />
           </div>
+            </div>
+          </details>
+
         </div>
 
         <aside className="h-fit space-y-4 rounded-3xl border border-border bg-card p-6 shadow-card">
