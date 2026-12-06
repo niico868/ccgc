@@ -10,15 +10,15 @@
   "ai": { "binding": "AI" },
   // Public values only. Secrets such as SUPABASE_SERVICE_ROLE_KEY stay in Cloudflare.
   "vars": {
-    "SUPABASE_URL": "https://fwouebfehoyaudsimyfh.supabase.co",
-    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_KchjX4Vu19lOxlYrQnGTnw_7R6ISsdz"
+    "SUPABASE_URL": "https://ohlzdaayhrkihjwvwqgs.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_Z8v34IPwXLIFZnfDIzHqFQ_QozMUm3z"
   },
   // Required by `wrangler preview` (used for pull-request preview builds).
   // Public values only. These point previews at the same Supabase project as production.
   "previews": {
     "vars": {
-      "SUPABASE_URL": "https://fwouebfehoyaudsimyfh.supabase.co",
-      "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_KchjX4Vu19lOxlYrQnGTnw_7R6ISsdz"
+      "SUPABASE_URL": "https://ohlzdaayhrkihjwvwqgs.supabase.co",
+      "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_Z8v34IPwXLIFZnfDIzHqFQ_QozMUm3z"
     },
     // Bindings are not inherited by previews, so the chat assistant's AI is declared here too.
     "ai": { "binding": "AI" }
