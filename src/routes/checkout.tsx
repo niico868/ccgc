@@ -13,6 +13,7 @@ import { OrderDatePicker } from "@/components/site/OrderDatePicker";
 import { PICKUP_LOCATIONS, validateOrderAvailability } from "@/lib/menu-rotation";
 import { submitOrder } from "@/lib/order-submit.functions";
 import { waLink, normalizePhone, PHONE_HELP, PHONE_ERROR } from "@/lib/whatsapp";
+import { readEarlyContact } from "@/lib/early-contact";
 import { privatePageHead } from "@/lib/private-page-head";
 import { Button } from "@/components/ui/button";
 import { saveCheckoutAttempt, type AttemptStage } from "@/lib/checkout-attempts";
@@ -50,6 +51,12 @@ function Checkout() {
     dropOff: "",
   });
 
+  // Prefill the name and number given on the basket page.
+  useEffect(() => {
+    const c = readEarlyContact();
+    if (c.name || c.phone) setForm((f) => ({ ...f, name: f.name || c.name, phone: f.phone || c.phone }));
+  }, []);
+
   useEffect(() => {
     if (lines.length === 0 && !submitting) navigate({ to: "/basket" });
   }, [lines.length, submitting, navigate]);
@@ -86,9 +93,10 @@ function Checkout() {
   const discountAmount = 0;
   const total = Math.max(0, subtotal + deliveryFee);
   const recordAttempt = (stage: AttemptStage, lastError?: string) => saveCheckoutAttempt(attemptKey, {
-    stage, customer_name: form.name.trim(), phone: normalizedPhone ?? form.phone,
-    email: form.email.trim(), fulfillment, pickup_location: form.pickup,
-    delivery_address: form.address.trim(), required_fulfillment_date: fulfillmentDate,
+    // Empty fields are left out so they never wipe a name or number saved earlier.
+    stage, customer_name: form.name.trim() || undefined, phone: normalizedPhone ?? (form.phone.trim() || undefined),
+    email: form.email.trim() || undefined, fulfillment, pickup_location: form.pickup || undefined,
+    delivery_address: form.address.trim() || undefined, required_fulfillment_date: fulfillmentDate,
     items: lines, item_count: lines.reduce((s, l) => s + l.quantity, 0), subtotal, total,
     ...(lastError ? { last_error: lastError } : {}),
   });

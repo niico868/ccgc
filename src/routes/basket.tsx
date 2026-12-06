@@ -1,10 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Section } from "@/components/site/Section";
 import { useBasket } from "@/lib/basket";
 import { FOOD_MIN, DRINK_MIN, fmt } from "@/lib/menu-data";
 import { Minus, Plus, Trash2, ShoppingBasket, AlertCircle } from "lucide-react";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
 import { privatePageHead } from "@/lib/private-page-head";
+import { normalizePhone, PHONE_ERROR } from "@/lib/whatsapp";
+import { saveCheckoutAttempt } from "@/lib/checkout-attempts";
+import { readEarlyContact, writeEarlyContact } from "@/lib/early-contact";
 
 export const Route = createFileRoute("/basket")({
   head: () => privatePageHead("Your Basket | Cathy's Clean Green Classics", "Review your selected salads, healthy meals and drinks before checkout."),
@@ -12,7 +16,27 @@ export const Route = createFileRoute("/basket")({
 });
 
 function Basket() {
-  const { lines, setQty, remove, subtotal, foodCount, drinkCount, foodOk, drinkOk, minMet, unavailableLines, fulfillment, setFulfillment } = useBasket();
+  const { lines, setQty, remove, subtotal, foodCount, drinkCount, foodOk, drinkOk, minMet, unavailableLines, fulfillment, setFulfillment, attemptKey, fulfillmentDate } = useBasket();
+  const navigate = useNavigate();
+  const [contact, setContact] = useState({ name: "", phone: "" });
+  const [contactTried, setContactTried] = useState(false);
+  useEffect(() => { setContact(readEarlyContact()); }, []);
+  const contactPhone = normalizePhone(contact.phone);
+  const contactOk = contact.name.trim().length >= 2 && Boolean(contactPhone);
+
+  const continueToCheckout = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!minMet) return;
+    setContactTried(true);
+    if (!contactOk) return;
+    writeEarlyContact({ name: contact.name.trim(), phone: contact.phone.trim() });
+    saveCheckoutAttempt(attemptKey, {
+      stage: "details_entered", customer_name: contact.name.trim(), phone: contactPhone,
+      items: lines, item_count: lines.reduce((n, l) => n + l.quantity, 0), subtotal, total: subtotal,
+      fulfillment, required_fulfillment_date: fulfillmentDate,
+    });
+    navigate({ to: "/checkout" });
+  };
 
   if (lines.length === 0) {
     return (
@@ -124,7 +148,7 @@ function Basket() {
           {(() => {
             const foodShort = foodCount > 0 && !foodOk ? FOOD_MIN - foodCount : 0;
             const drinkShort = drinkCount > 0 && !drinkOk ? DRINK_MIN - drinkCount : 0;
-            let label = "Submit Order";
+            let label = "Continue to checkout";
             if (unavailableLines.length) label = "Remove unavailable meals or change date";
             if (!minMet) {
               if (foodShort > 0 && drinkShort === 0) label = `Add ${foodShort} more food items to complete order`;
@@ -132,10 +156,41 @@ function Basket() {
               else if (foodShort > 0 && drinkShort > 0) label = `Add ${foodShort} food + ${drinkShort} drinks to complete order`;
               else if (!unavailableLines.length) label = "Choose an available date";
             }
+            const field = "h-11 w-full rounded-xl border border-border bg-background px-4 text-sm outline-none focus:border-leaf-deep transition";
             return (
+              <>
+              {minMet && (
+                <div className="mt-5 space-y-3 rounded-xl border border-border bg-cream/40 p-4">
+                  <p className="text-sm font-semibold text-leaf-deep">Who is this order for?</p>
+                  <p className="text-xs text-muted-foreground">We only use this to confirm your order on WhatsApp, or to help if something goes wrong.</p>
+                  <input
+                    placeholder="Your name"
+                    aria-label="Your name"
+                    autoComplete="name"
+                    value={contact.name}
+                    onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))}
+                    className={field}
+                  />
+                  <input
+                    placeholder="WhatsApp number, e.g. 777 1234"
+                    aria-label="WhatsApp number"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    value={contact.phone}
+                    onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))}
+                    className={field}
+                  />
+                  {contactTried && !contactOk && (
+                    <p role="alert" className="text-xs font-semibold text-coral">
+                      {contact.name.trim().length < 2 ? "Please add your name." : PHONE_ERROR}
+                    </p>
+                  )}
+                </div>
+              )}
               <Link
                 to={minMet ? "/checkout" : "/basket"}
-                onClick={(e) => { if (!minMet) e.preventDefault(); }}
+                onClick={continueToCheckout}
                 aria-disabled={!minMet}
                 className={`mt-5 inline-flex h-12 w-full items-center justify-center rounded-xl px-3 text-center text-sm font-semibold transition ${
                   minMet ? "bg-leaf-deep text-cream hover:opacity-90" : "cursor-not-allowed bg-muted-foreground/30 text-muted-foreground"
@@ -143,6 +198,8 @@ function Basket() {
               >
                 {label}
               </Link>
+              {minMet && <p className="mt-2 text-center text-xs text-muted-foreground">Your order is not sent yet. You will review and submit it on the next page.</p>}
+              </>
             );
           })()}
           <Link to="/salads" className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-xl border border-border text-sm font-semibold hover:border-leaf-deep hover:text-leaf-deep">
