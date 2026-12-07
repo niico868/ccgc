@@ -32,7 +32,7 @@ function Privacy() {
         <h1 className="text-display text-3xl text-leaf-deep lg:text-4xl">Privacy Policy</h1>
         <p className="mt-2 text-xs text-brown">Last updated: 7 December 2026</p>
         <p className="mt-4">
-          This policy explains what information Fine Time for Cathy's Clean Green Classics ("we", "us", "our") collects when you use cathyscleangreenclassics.com (the "site"), including when you sign in with Google, how we use it, who we share it with, how long we keep it, and how you can have it deleted. We are a small food business in Trinidad &amp; Tobago, and you can reach us any time using the details at the end of this page.
+          This policy explains what information Cathy's Clean Green Classics ("we", "us", "our") collects when you use cathyscleangreenclassics.com (the "site"), including when you sign in with Google, how we use it, who we share it with, how long we keep it, and how you can have it deleted. We are a small food business in Trinidad &amp; Tobago, and you can reach us any time using the details at the end of this page.
         </p>
 
         <Heading>1. Information we collect</Heading>
@@ -135,7 +135,7 @@ function Privacy() {
 
         <Heading>11. Contact us</Heading>
         <p className="mt-2">
-          Fine Time for Cathy's Clean Green Classics, Trinidad &amp; Tobago.<br />
+          Cathy's Clean Green Classics, Trinidad &amp; Tobago.<br />
           Email <a href="mailto:dfinetimerestaurant@gmail.com" className={a}>dfinetimerestaurant@gmail.com</a> or call +1 868-488-4248. See also our <Link to="/terms" className={a}>Terms &amp; Conditions</Link>.
         </p>
       </div>

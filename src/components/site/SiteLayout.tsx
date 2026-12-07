@@ -17,6 +17,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const hideFooter = pathname === "/contact";
   const hideChat = pathname.startsWith("/admin");
   const hideSignupBand = pathname === "/auth" || pathname === "/account" || signedIn;
+  // Google OAuth verification: the home page and legal pages must be readable without a sign-in prompt covering them.
+  const hidePromoPopup = ["/", "/privacy", "/terms", "/auth"].includes(pathname);
 
   useScrollReveal(pathname);
 
@@ -32,7 +34,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
       {!hideSignupBand && <SignupCtaBand />}
       {!hideFooter && <Footer />}
-      <PromoPopup />
+      {!hidePromoPopup && <PromoPopup />}
       <ThemePlayer />
       {!hideChat && <ChatWidget />}
       <Toaster richColors position="top-center" />

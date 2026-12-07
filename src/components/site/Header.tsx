@@ -71,7 +71,7 @@ export function Header() {
       <div className="mx-auto flex h-24 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-3" onClick={() => setOpen(false)}>
           <div className="relative flex items-center justify-center rounded-[28px] bg-[radial-gradient(circle_at_center,rgba(246,233,107,0.55)_0%,rgba(183,232,91,0.2)_45%,transparent_75%)] px-1 py-0.5">
-            <img src={logoAsset.url} alt="Fine Time for Cathy's Clean Green Classics" className="h-16 w-auto object-contain sm:h-18 lg:h-20" />
+            <img src={logoAsset.url} alt="Cathy's Clean Green Classics" className="h-16 w-auto object-contain sm:h-18 lg:h-20" />
           </div>
           <div className="hidden min-w-0 leading-none sm:block">
             <div className="text-sm font-semibold uppercase tracking-[0.18em] text-leaf-deep/85">REAL FOOD. READY WHEN YOU ARE.</div>

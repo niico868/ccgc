@@ -15,7 +15,6 @@ export function Footer() {
       <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-3 lg:px-8">
         <div>
           <div className="space-y-1 text-2xl leading-tight text-white">
-            <div>Fine Time for</div>
             <div>Cathy's Clean Green Classics</div>
             <div>fresh homemade food from</div>
             <div>Trinidad &amp; Tobago.</div>
@@ -45,7 +44,7 @@ export function Footer() {
         </div>
       </div>
       <div className="relative border-t border-white/10 py-4 text-center text-xs text-cream/70">
-        © {new Date().getFullYear()} Fine Time for Cathy's Clean Green Classics.
+        © {new Date().getFullYear()} Cathy's Clean Green Classics.
         <span className="mx-2">·</span>
         <Link to="/privacy" className="underline hover:text-white">Privacy Policy</Link>
         <span className="mx-2">·</span>

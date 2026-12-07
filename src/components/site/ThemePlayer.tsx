@@ -172,7 +172,7 @@ export function ThemePlayer() {
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-2">
               <div className="truncate text-[11px] font-bold uppercase tracking-wider text-leaf-deep">
-                Fine Time Theme
+                Clean Green Classics Theme
               </div>
               <div className="text-[10px] tabular-nums text-brown">
                 {fmt(progress)} / {fmt(duration)}

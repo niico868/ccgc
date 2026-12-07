@@ -6,7 +6,7 @@ export const SITE_URL = "https://cathyscleangreenclassics.com";
 
 export const FACTS = {
   name: "Cathy's Clean Green Classics",
-  legalName: "Fine Time for Cathy's Clean Green Classics",
+  legalName: "Cathy's Clean Green Classics",
   summary:
     "A Trinidad and Tobago kitchen making fresh custom salads, healthy homestyle meals and diabetic-friendly cold-pressed juices with no added sugar, for delivery and pickup.",
   country: "Trinidad and Tobago",

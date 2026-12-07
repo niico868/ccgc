@@ -31,7 +31,7 @@ function Terms() {
         <h1 className="text-display text-3xl text-leaf-deep lg:text-4xl">Terms &amp; Conditions</h1>
         <p className="mt-2 text-xs text-brown">Last updated: 7 December 2026</p>
         <p className="mt-4">
-          These terms apply when you order from Fine Time for Cathy's Clean Green Classics ("we", "us") through cathyscleangreenclassics.com. By placing an order, you agree to them.
+          These terms apply when you order from Cathy's Clean Green Classics ("we", "us") through cathyscleangreenclassics.com. By placing an order, you agree to them.
         </p>
 
         <Heading>Orders</Heading>
