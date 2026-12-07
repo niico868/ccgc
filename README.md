@@ -2,7 +2,7 @@
 
 logo attached:
 web builder prompt:
-Build a clean, premium, warm food-ordering website for Fine Time for Cathy’s Clean Green Classics.
+Build a clean, premium, warm food-ordering website for Cathy’s Clean Green Classics.
 
 The brand sells customizable salads, healthy meals, cold-pressed juices, wellness shots, catering, and meal prep subscription plans. The visual direction should feel fresh, crisp, regal, light, sun-kissed, clean, and premium, using greens, yellows, white space, fresh salad imagery, natural food textures, stainless steel prep counters, and warm family-style kitchen energy.
 
@@ -249,7 +249,7 @@ Use this WhatsApp number:
 
 WhatsApp pre-filled message format:
 
-Hi, I’d like to confirm my order from Fine Time for Cathy’s Clean Green Classics.
+Hi, I’d like to confirm my order from Cathy’s Clean Green Classics.
 
 Name:
 Phone:

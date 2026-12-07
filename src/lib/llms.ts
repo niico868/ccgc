@@ -17,7 +17,7 @@ const line = (i: MenuItem) =>
 
 const factsBlock = () =>
   [
-    `- Business: ${FACTS.legalName} (also "${FACTS.name}"), ${FACTS.country}.`,
+    `- Business: ${FACTS.name}, ${FACTS.country}.`,
     `- What: fresh custom salads, healthy homestyle meals, diabetic-friendly cold-pressed juices and ginger shots (no added sugar), and meal-prep for shut-ins and the elderly.`,
     `- Order days: ${FACTS.orderDays}. Cutoff ${FACTS.cutoff}. Book ${FACTS.bookAhead}.`,
     `- Delivery: ${FACTS.delivery}. Fees: ${FACTS.deliveryFees}.`,

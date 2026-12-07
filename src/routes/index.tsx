@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { activeMeals } from "@/lib/menu-rotation";
 import { HomeMenuSlideshow } from "@/components/site/HomeMenuSlideshow";
-import { ArrowRight, Check, Clock, HeartHandshake, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Clock, HeartHandshake, Info, Salad, ShieldCheck, Truck } from "lucide-react";
 import { FeaturedThisWeek } from "@/components/site/FeaturedThisWeek";
 import hero from "@/assets/hero-salad.webp";
 import heroSmall from "@/assets/hero-salad-800.webp";
@@ -92,36 +92,24 @@ function Home() {
         </div>
       </div>
 
-      <Section className="pt-14 lg:pt-20">
-        <div id="about-this-website" className="mx-auto max-w-4xl rounded-3xl border border-leaf-deep/15 bg-white px-6 py-8 shadow-[0_20px_50px_-28px_rgba(31,90,53,0.35)] lg:px-10 lg:py-10">
-          <div className="text-xs font-bold uppercase tracking-[0.22em] text-leaf-deep">About this website</div>
-          <h2 className="mt-2 text-display text-3xl text-[#123d22] lg:text-4xl">What Cathy's Clean Green Classics does</h2>
-          <p className="mt-4 text-sm leading-relaxed text-foreground lg:text-base">
-            Cathy's Clean Green Classics is the online ordering website for our healthy food kitchen in Trinidad and Tobago. On this site you can:
-          </p>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-foreground lg:text-base">
-            {[
-              "Browse our weekly menu of made-to-order salads, healthy meals and diabetic-friendly cold-pressed juices.",
-              "Place an order for delivery or pickup on Mondays, Wednesdays and Fridays, or book a date up to six months ahead.",
-              "Request catering, meal plans for people at home, or ask us a question on WhatsApp.",
-              "Optionally create an account to save your details, see your order history and order faster next time.",
-            ].map((t) => (
-              <li key={t} className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-leaf-deep" /> <span>{t}</span></li>
-            ))}
-          </ul>
-          <div className="mt-6 rounded-2xl bg-[#F3F9EC] px-5 py-5">
-            <h3 className="inline-flex items-center gap-2 text-base font-semibold text-[#123d22]"><ShieldCheck className="h-5 w-5 text-leaf-deep" /> Signing in is optional, including with Google</h3>
-            <p className="mt-2 text-sm leading-relaxed text-foreground">
-              You can view the full menu and check out as a guest without an account. If you choose "Continue with Google", Google shares only your name, email address, profile picture and account ID with us. We use them only to create your account and sign you in, show your name and email on your account and pre-fill your order details, and contact you about orders you place. We never sell this data or use it for advertising.
-            </p>
-            <p className="mt-3 text-sm font-medium">
-              <Link to="/privacy" className="text-leaf-deep underline underline-offset-2">Privacy Policy</Link>
-              <span className="mx-2 text-brown">·</span>
-              <Link to="/terms" className="text-leaf-deep underline underline-offset-2">Terms &amp; Conditions</Link>
-            </p>
-          </div>
+      <section aria-label="How ordering works" className="border-b border-border bg-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 lg:grid-cols-4 lg:px-8">
+          {[
+            { icon: Salad, title: "Pick your bowls", text: "Salads, meals & cold-pressed juices" },
+            { icon: CalendarDays, title: "Choose your day", text: "Mon, Wed or Fri, up to 6 months ahead" },
+            { icon: Truck, title: "Delivery or pickup", text: "St. James to Arouca, or collect" },
+          ].map(({ icon: Icon, title, text }) => (
+            <div key={title} className="flex items-start gap-3">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F9EC] text-leaf-deep"><Icon className="h-5 w-5" /></span>
+              <span><span className="block text-sm font-semibold text-[#123d22]">{title}</span><span className="block text-xs leading-snug text-brown">{text}</span></span>
+            </div>
+          ))}
+          <a href="#about-this-website" className="group flex items-start gap-3">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf-deep text-white"><Info className="h-5 w-5" /></span>
+            <span><span className="block text-sm font-semibold text-leaf-deep underline-offset-2 group-hover:underline">About this site</span><span className="block text-xs leading-snug text-brown">What we do &amp; how we use your data</span></span>
+          </a>
         </div>
-      </Section>
+      </section>
 
       <Section className="pt-14 lg:pt-20">
         <FeaturedThisWeek meals={meals} />
@@ -162,6 +150,37 @@ function Home() {
           <h2 className="mt-2 text-display text-3xl text-leaf-deep lg:text-4xl">What our community is saying</h2>
         </div>
         <Reviews />
+      </Section>
+
+      <Section className="pb-16 lg:pb-20">
+        <div id="about-this-website" className="mx-auto scroll-mt-28 max-w-4xl rounded-3xl border border-leaf-deep/15 bg-white px-6 py-8 shadow-[0_20px_50px_-28px_rgba(31,90,53,0.35)] lg:px-10 lg:py-10">
+          <div className="text-xs font-bold uppercase tracking-[0.22em] text-leaf-deep">About this website</div>
+          <h2 className="mt-2 text-display text-3xl text-[#123d22] lg:text-4xl">What Cathy's Clean Green Classics does</h2>
+          <p className="mt-4 text-sm leading-relaxed text-foreground lg:text-base">
+            Cathy's Clean Green Classics is the online ordering website for our healthy food kitchen in Trinidad and Tobago. On this site you can:
+          </p>
+          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-foreground lg:text-base">
+            {[
+              "Browse our weekly menu of made-to-order salads, healthy meals and diabetic-friendly cold-pressed juices.",
+              "Place an order for delivery or pickup on Mondays, Wednesdays and Fridays, or book a date up to six months ahead.",
+              "Request catering, meal plans for people at home, or ask us a question on WhatsApp.",
+              "Optionally create an account to save your details, see your order history and order faster next time.",
+            ].map((t) => (
+              <li key={t} className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-leaf-deep" /> <span>{t}</span></li>
+            ))}
+          </ul>
+          <div className="mt-6 rounded-2xl bg-[#F3F9EC] px-5 py-5">
+            <h3 className="inline-flex items-center gap-2 text-base font-semibold text-[#123d22]"><ShieldCheck className="h-5 w-5 text-leaf-deep" /> Signing in is optional, including with Google</h3>
+            <p className="mt-2 text-sm leading-relaxed text-foreground">
+              You can view the full menu and check out as a guest without an account. If you choose "Continue with Google", Google shares only your name, email address, profile picture and account ID with us. We use them only to create your account and sign you in, show your name and email on your account and pre-fill your order details, and contact you about orders you place. We never sell this data or use it for advertising.
+            </p>
+            <p className="mt-3 text-sm font-medium">
+              <Link to="/privacy" className="text-leaf-deep underline underline-offset-2">Privacy Policy</Link>
+              <span className="mx-2 text-brown">·</span>
+              <Link to="/terms" className="text-leaf-deep underline underline-offset-2">Terms &amp; Conditions</Link>
+            </p>
+          </div>
+        </div>
       </Section>
     </>
   );
