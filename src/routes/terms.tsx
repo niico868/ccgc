@@ -29,7 +29,7 @@ function Terms() {
     <Section className="py-12">
       <div className="mx-auto max-w-2xl text-sm leading-relaxed text-foreground/85">
         <h1 className="text-display text-3xl text-leaf-deep lg:text-4xl">Terms &amp; Conditions</h1>
-        <p className="mt-2 text-xs text-brown">Last updated: 2 November 2026</p>
+        <p className="mt-2 text-xs text-brown">Last updated: 7 December 2026</p>
         <p className="mt-4">
           These terms apply when you order from Fine Time for Cathy's Clean Green Classics ("we", "us") through cathyscleangreenclassics.com. By placing an order, you agree to them.
         </p>
@@ -63,7 +63,7 @@ function Terms() {
         <p className="mt-2">Keep everything refrigerated. Salads and meals last up to 5 days. Juices are best within 3 days.</p>
 
         <Heading>Accounts and Green Points</Heading>
-        <p className="mt-2">An account is optional. Please keep your login details safe and your information accurate. Green Points are a loyalty benefit with no cash value.</p>
+        <p className="mt-2">An account is optional. You can create one with your email or sign in with Google. Please keep your login details safe and your information accurate. Green Points are a loyalty benefit with no cash value.</p>
 
         <Heading>Reviews</Heading>
         <p className="mt-2">Reviews should be honest and respectful. We approve reviews before they appear and may decline or remove them.</p>
