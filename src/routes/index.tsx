@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { activeMeals } from "@/lib/menu-rotation";
 import { HomeMenuSlideshow } from "@/components/site/HomeMenuSlideshow";
-import { ArrowRight, Check, Clock, HeartHandshake, Truck } from "lucide-react";
+import { ArrowRight, Check, Clock, HeartHandshake, ShieldCheck, Truck } from "lucide-react";
 import { FeaturedThisWeek } from "@/components/site/FeaturedThisWeek";
 import hero from "@/assets/hero-salad.webp";
 import heroSmall from "@/assets/hero-salad-800.webp";
@@ -52,7 +52,10 @@ function Home() {
               <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6FAF6B] opacity-75 motion-reduce:hidden" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#2F8C57]" /></span>
               MON, WED &amp; FRI ORDERS CLOSE AT 8 AM · DELIVERY 11 AM – ABOUT 2 PM
             </div>
-            <h1 className="mt-6 text-display text-[2.6rem] leading-[1.02] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.25)] lg:text-7xl">
+            <p className="mt-6 text-lg font-semibold tracking-wide text-[#D9F99D] drop-shadow-[0_2px_10px_rgba(0,0,0,0.25)] lg:text-xl">
+              Cathy's Clean Green Classics
+            </p>
+            <h1 className="mt-2 text-display text-[2.6rem] leading-[1.02] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.25)] lg:text-7xl">
               Make a healthy start <span className="italic text-[#D9F99D]">to your day.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white lg:text-lg">
@@ -88,6 +91,37 @@ function Home() {
           <span className="inline-flex items-center gap-2"><Truck className="h-4 w-4 text-citrus" /> Delivery 11 AM – about 2 PM. Pickup: Trincity 2–5 PM · St. Clair 11 AM–1 PM.</span>
         </div>
       </div>
+
+      <Section className="pt-14 lg:pt-20">
+        <div id="about-this-website" className="mx-auto max-w-4xl rounded-3xl border border-leaf-deep/15 bg-white px-6 py-8 shadow-[0_20px_50px_-28px_rgba(31,90,53,0.35)] lg:px-10 lg:py-10">
+          <div className="text-xs font-bold uppercase tracking-[0.22em] text-leaf-deep">About this website</div>
+          <h2 className="mt-2 text-display text-3xl text-[#123d22] lg:text-4xl">What Cathy's Clean Green Classics does</h2>
+          <p className="mt-4 text-sm leading-relaxed text-foreground lg:text-base">
+            Cathy's Clean Green Classics is the online ordering website for our healthy food kitchen in Trinidad and Tobago. On this site you can:
+          </p>
+          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-foreground lg:text-base">
+            {[
+              "Browse our weekly menu of made-to-order salads, healthy meals and diabetic-friendly cold-pressed juices.",
+              "Place an order for delivery or pickup on Mondays, Wednesdays and Fridays, or book a date up to six months ahead.",
+              "Request catering, meal plans for people at home, or ask us a question on WhatsApp.",
+              "Optionally create an account to save your details, see your order history and order faster next time.",
+            ].map((t) => (
+              <li key={t} className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-leaf-deep" /> <span>{t}</span></li>
+            ))}
+          </ul>
+          <div className="mt-6 rounded-2xl bg-[#F3F9EC] px-5 py-5">
+            <h3 className="inline-flex items-center gap-2 text-base font-semibold text-[#123d22]"><ShieldCheck className="h-5 w-5 text-leaf-deep" /> Signing in is optional, including with Google</h3>
+            <p className="mt-2 text-sm leading-relaxed text-foreground">
+              You can view the full menu and check out as a guest without an account. If you choose "Continue with Google", Google shares only your name, email address, profile picture and account ID with us. We use them only to create your account and sign you in, show your name and email on your account and pre-fill your order details, and contact you about orders you place. We never sell this data or use it for advertising.
+            </p>
+            <p className="mt-3 text-sm font-medium">
+              <Link to="/privacy" className="text-leaf-deep underline underline-offset-2">Privacy Policy</Link>
+              <span className="mx-2 text-brown">·</span>
+              <Link to="/terms" className="text-leaf-deep underline underline-offset-2">Terms &amp; Conditions</Link>
+            </p>
+          </div>
+        </div>
+      </Section>
 
       <Section className="pt-14 lg:pt-20">
         <FeaturedThisWeek meals={meals} />
