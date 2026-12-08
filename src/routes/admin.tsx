@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { ordersToCsv, downloadCsv } from "@/lib/orders-csv";
 import { AdminUpdateBanner } from "@/components/site/AdminUpdateBanner";
+import { DailyQuoteBanner } from "@/components/site/DailyQuoteBanner";
 
 export const Route = createFileRoute("/admin")({
   head: () => privatePageHead("Order Book | Cathy's Clean Green Classics", "Cathy's Clean Green Classics administrator order book."),
@@ -159,6 +160,7 @@ function AdminPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-6">
         <AdminUpdateBanner />
+        {tab !== "unfinished" && tab !== "settings" && tab !== "messages" && <DailyQuoteBanner />}
         {tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : <OrdersView mode={tab} />}
       </main>
     </div>
