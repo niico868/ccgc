@@ -39,8 +39,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** YYYY-MM-DD in Trinidad time. */
 export function ttDay(d: Date | string): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: TT_TZ, year: "numeric", month: "2-digit", day: "2-digit" })
-    .format(typeof d === "string" ? new Date(d) : d);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: TT_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(typeof d === "string" ? new Date(d) : d);
 }
 
 function num(v: number | string | null | undefined): number {
@@ -69,7 +73,10 @@ export type SalesStats = {
 };
 
 function sum(list: StatsOrder[]): PeriodStats {
-  return { orders: list.length, revenue: Math.round(list.reduce((t, o) => t + num(o.total), 0) * 100) / 100 };
+  return {
+    orders: list.length,
+    revenue: Math.round(list.reduce((t, o) => t + num(o.total), 0) * 100) / 100,
+  };
 }
 
 /** Monday (YYYY-MM-DD) of the Trinidad-time week containing `day`. */
@@ -81,12 +88,18 @@ export function weekStart(day: string): string {
   return dt.toISOString().slice(0, 10);
 }
 
-export function computeSalesStats(orders: StatsOrder[], items: StatsItem[], now = new Date(), weeks = 8): SalesStats {
+export function computeSalesStats(
+  orders: StatsOrder[],
+  items: StatsItem[],
+  now = new Date(),
+  weeks = 8,
+): SalesStats {
   const live = orders.filter(counts);
   const today = ttDay(now);
   const month = today.slice(0, 7);
   const t = now.getTime();
-  const since = (days: number) => live.filter((o) => t - new Date(o.created_at).getTime() < days * DAY_MS);
+  const since = (days: number) =>
+    live.filter((o) => t - new Date(o.created_at).getTime() < days * DAY_MS);
 
   const last30Orders = since(30);
   const last30Ids = new Set(last30Orders.map((o) => o.id));
@@ -117,7 +130,9 @@ export function computeSalesStats(orders: StatsOrder[], items: StatsItem[], now 
     weekly[idx]!.revenue += num(o.total);
     weekly[idx]!.orders += 1;
   }
-  weekly.forEach((w) => { w.revenue = Math.round(w.revenue * 100) / 100; });
+  weekly.forEach((w) => {
+    w.revenue = Math.round(w.revenue * 100) / 100;
+  });
 
   const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const dayCounts = new Map<string, number>();
@@ -143,7 +158,9 @@ export function computeSalesStats(orders: StatsOrder[], items: StatsItem[], now 
     pendingOrders: live.filter((o) => o.simple_status === "pending").length,
     unpaidAmount: sum(unpaid).revenue,
     unpaidOrders: unpaid.length,
-    cancelledLast30: orders.filter((o) => o.simple_status === "cancelled" && t - new Date(o.created_at).getTime() < 30 * DAY_MS).length,
+    cancelledLast30: orders.filter(
+      (o) => o.simple_status === "cancelled" && t - new Date(o.created_at).getTime() < 30 * DAY_MS,
+    ).length,
     topItems,
     weekly,
     byFulfillmentDay,
@@ -156,10 +173,26 @@ export type Segment = "all" | "new" | "regular" | "lapsed" | "unfinished" | "has
 
 export const SEGMENTS: { id: Segment; label: string; help: string }[] = [
   { id: "all", label: "Everyone", help: "Every customer who has ordered or started a checkout." },
-  { id: "new", label: "New (1 order)", help: "Ordered once. A good time for a thank-you and a reason to come back." },
-  { id: "regular", label: "Regulars (3+ orders)", help: "Your loyal customers. Good for early access and thank-yous." },
-  { id: "lapsed", label: "Haven't ordered in 30+ days", help: "Ordered before but not in the last 30 days. Good for a 'we miss you'." },
-  { id: "unfinished", label: "Unfinished checkout", help: "Started a checkout in the last 30 days and has not ordered since." },
+  {
+    id: "new",
+    label: "New (1 order)",
+    help: "Ordered once. A good time for a thank-you and a reason to come back.",
+  },
+  {
+    id: "regular",
+    label: "Regulars (3+ orders)",
+    help: "Your loyal customers. Good for early access and thank-yous.",
+  },
+  {
+    id: "lapsed",
+    label: "Haven't ordered in 30+ days",
+    help: "Ordered before but not in the last 30 days. Good for a 'we miss you'.",
+  },
+  {
+    id: "unfinished",
+    label: "Unfinished checkout",
+    help: "Started a checkout in the last 30 days and has not ordered since.",
+  },
   { id: "has_email", label: "Has an email", help: "Customers you can reach by email." },
 ];
 
@@ -178,7 +211,11 @@ export type Customer = {
   segments: Segment[];
 };
 
-function customerKey(phone: string | null, email: string | null, name: string | null): string | null {
+function customerKey(
+  phone: string | null,
+  email: string | null,
+  name: string | null,
+): string | null {
   const p = normalizePhone(phone);
   if (p) return `p:${p}`;
   const e = email?.trim().toLowerCase();
@@ -197,14 +234,37 @@ function later(a: string | null, b: string | null): string | null {
  * One row per customer, matched by WhatsApp number first, then email, then name.
  * Cancelled orders do not count toward orders or spend.
  */
-export function buildCustomers(orders: StatsOrder[], attempts: StatsAttempt[], now = new Date()): Customer[] {
+export function buildCustomers(
+  orders: StatsOrder[],
+  attempts: StatsAttempt[],
+  now = new Date(),
+): Customer[] {
   const map = new Map<string, Customer>();
   const emailToKey = new Map<string, string>();
 
-  const touch = (key: string, name: string | null, phone: string | null, email: string | null, at: string) => {
+  const touch = (
+    key: string,
+    name: string | null,
+    phone: string | null,
+    email: string | null,
+    at: string,
+  ) => {
     let c = map.get(key);
     if (!c) {
-      c = { key, name: "", phone: null, email: null, orders: 0, spent: 0, firstOrder: null, lastOrder: null, lastActivity: at, unfinishedAt: null, unfinishedTotal: 0, segments: [] };
+      c = {
+        key,
+        name: "",
+        phone: null,
+        email: null,
+        orders: 0,
+        spent: 0,
+        firstOrder: null,
+        lastOrder: null,
+        lastActivity: at,
+        unfinishedAt: null,
+        unfinishedTotal: 0,
+        segments: [],
+      };
       map.set(key, c);
     }
     // Newest details win, but never replace a value with an empty one.
@@ -242,7 +302,10 @@ export function buildCustomers(orders: StatsOrder[], attempts: StatsAttempt[], n
     const e = a.email?.trim().toLowerCase();
     if (e && emailToKey.has(e)) key = emailToKey.get(e)!;
     const c = touch(key, a.customer_name, a.phone, a.email, a.updated_at);
-    if (new Date(a.updated_at).getTime() >= cutoff && (!c.lastOrder || new Date(c.lastOrder) < new Date(a.updated_at))) {
+    if (
+      new Date(a.updated_at).getTime() >= cutoff &&
+      (!c.lastOrder || new Date(c.lastOrder) < new Date(a.updated_at))
+    ) {
       if (!c.unfinishedAt || a.updated_at > c.unfinishedAt) {
         c.unfinishedAt = a.updated_at;
         c.unfinishedTotal = num(a.total);
@@ -255,7 +318,8 @@ export function buildCustomers(orders: StatsOrder[], attempts: StatsAttempt[], n
     c.spent = Math.round(c.spent * 100) / 100;
     if (!c.name) c.name = "Customer";
     // An order placed after the attempt clears it.
-    if (c.unfinishedAt && c.lastOrder && new Date(c.lastOrder) >= new Date(c.unfinishedAt)) c.unfinishedAt = null;
+    if (c.unfinishedAt && c.lastOrder && new Date(c.lastOrder) >= new Date(c.unfinishedAt))
+      c.unfinishedAt = null;
     const segs: Segment[] = ["all"];
     if (c.orders === 1) segs.push("new");
     if (c.orders >= 3) segs.push("regular");
@@ -269,31 +333,47 @@ export function buildCustomers(orders: StatsOrder[], attempts: StatsAttempt[], n
 
 /* ───────────────────────────── Messages ───────────────────────────── */
 
-export type MessageTemplate = { id: string; label: string; segment: Segment; subject: string; body: string };
+export type MessageTemplate = {
+  id: string;
+  label: string;
+  segment: Segment;
+  subject: string;
+  body: string;
+};
 
 export const MESSAGE_TEMPLATES: MessageTemplate[] = [
   {
-    id: "thank_you", label: "Thank you for ordering", segment: "new",
+    id: "thank_you",
+    label: "Thank you for ordering",
+    segment: "new",
     subject: "Thank you from Cathy's Clean Green Classics",
     body: "Hi {first_name}, thank you so much for ordering from Cathy's Clean Green Classics! We hope you enjoyed it. This week's menu is up at cathyscleangreenclassics.com whenever you're ready for more. 💚",
   },
   {
-    id: "unfinished", label: "Finish your order", segment: "unfinished",
+    id: "unfinished",
+    label: "Finish your order",
+    segment: "unfinished",
     subject: "Your order is waiting",
     body: "Hi {first_name}, this is Cathy's Clean Green Classics. We noticed your order didn't go through. Would you like us to help you finish it? Just reply here and we'll sort it out. 💚",
   },
   {
-    id: "miss_you", label: "We miss you", segment: "lapsed",
+    id: "miss_you",
+    label: "We miss you",
+    segment: "lapsed",
     subject: "We miss you at Cathy's",
     body: "Hi {first_name}, it's been a while! We've got fresh meals, salads and juices on the menu this week at cathyscleangreenclassics.com. We'd love to feed you again. 💚",
   },
   {
-    id: "new_menu", label: "New menu this week", segment: "all",
+    id: "new_menu",
+    label: "New menu this week",
+    segment: "all",
     subject: "This week's menu is out",
     body: "Hi {first_name}, this week's menu at Cathy's Clean Green Classics is out! Order by the cutoff at cathyscleangreenclassics.com. 💚",
   },
   {
-    id: "regulars", label: "Thank you, regulars", segment: "regular",
+    id: "regulars",
+    label: "Thank you, regulars",
+    segment: "regular",
     subject: "Thank you for being a regular",
     body: "Hi {first_name}, thank you for being one of our regulars at Cathy's Clean Green Classics! We really appreciate you. 💚",
   },
@@ -319,11 +399,29 @@ function csvCell(v: string | number | null): string {
 }
 
 export function customersToCsv(list: Customer[]): string {
-  const head = ["Name", "WhatsApp", "Email", "Orders", "Total spent (TTD)", "First order", "Last order", "Groups"];
-  const rows = list.map((c) => [
-    c.name, c.phone, c.email, c.orders, c.spent.toFixed(2),
-    c.firstOrder ? ttDay(c.firstOrder) : "", c.lastOrder ? ttDay(c.lastOrder) : "",
-    c.segments.filter((s) => s !== "all").join(" "),
-  ].map(csvCell).join(","));
+  const head = [
+    "Name",
+    "WhatsApp",
+    "Email",
+    "Orders",
+    "Total spent (TTD)",
+    "First order",
+    "Last order",
+    "Groups",
+  ];
+  const rows = list.map((c) =>
+    [
+      c.name,
+      c.phone,
+      c.email,
+      c.orders,
+      c.spent.toFixed(2),
+      c.firstOrder ? ttDay(c.firstOrder) : "",
+      c.lastOrder ? ttDay(c.lastOrder) : "",
+      c.segments.filter((s) => s !== "all").join(" "),
+    ]
+      .map(csvCell)
+      .join(","),
+  );
   return [head.join(","), ...rows].join("\r\n");
 }

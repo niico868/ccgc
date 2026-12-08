@@ -19,6 +19,7 @@ import { ordersToCsv, downloadCsv } from "@/lib/orders-csv";
 import { AdminUpdateBanner } from "@/components/site/AdminUpdateBanner";
 import { BusinessDashboard } from "@/components/site/admin/BusinessDashboard";
 import { CustomersView } from "@/components/site/admin/CustomersView";
+import { EmailAutomations } from "@/components/site/admin/EmailAutomations";
 import type { Segment } from "@/lib/business-stats";
 
 export const Route = createFileRoute("/admin")({
@@ -73,7 +74,7 @@ type Order = {
   created_at: string;
 };
 
-type Tab = "dashboard" | "customers" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished";
+type Tab = "dashboard" | "customers" | "emails" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -146,6 +147,7 @@ function AdminPage() {
           <nav className="flex flex-wrap gap-2" aria-label="Admin sections">
             <NavBtn active={tab === "dashboard"} onClick={() => setTab("dashboard")} icon={<BarChart3 className="h-5 w-5" />} label="Dashboard" />
             <NavBtn active={tab === "customers"} onClick={() => setTab("customers")} icon={<Users className="h-5 w-5" />} label="Customers" />
+            <NavBtn active={tab === "emails"} onClick={() => setTab("emails")} icon={<Mail className="h-5 w-5" />} label="Emails" />
             <NavBtn active={tab === "completed"} onClick={() => setTab("completed")} icon={<CheckSquare className="h-5 w-5" />} label="Completed" />
             <NavBtn active={tab === "all"} onClick={() => setTab("all")} icon={<ClipboardList className="h-5 w-5" />} label="All" />
             <NavBtn active={tab === "monday"} onClick={() => setTab("monday")} icon={<CalendarDays className="h-5 w-5" />} label="Monday" />
@@ -166,7 +168,7 @@ function AdminPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-6">
         <AdminUpdateBanner />
-        {tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : <OrdersView mode={tab} />}
+        {tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} /> : tab === "emails" ? <EmailAutomations adminEmail={userEmail} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : <OrdersView mode={tab} />}
       </main>
     </div>
   );

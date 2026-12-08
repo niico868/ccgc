@@ -49,6 +49,7 @@ function Checkout() {
     notes: "",
     allergy: "",
     dropOff: "",
+    marketingOptIn: false,
   });
 
   // Prefill the name and number given on the basket page.
@@ -245,6 +246,10 @@ function Checkout() {
         );
       } catch { /* ignore quota */ }
 
+      if (form.email.trim()) {
+        // Non-blocking: a failure here must never affect the confirmed order.
+        void Promise.resolve(supabase.rpc("set_marketing_consent" as never, { _ref: result.orderRef, _idem: attemptKey, _opt_in: form.marketingOptIn } as never)).catch(() => {});
+      }
       clear();
       navigate({ to: "/order-confirmation", search: { ref: result.orderRef, idem: attemptKey } });
 
@@ -322,6 +327,12 @@ function Checkout() {
                 )}
               </div>
               <input placeholder="Email (optional)" type="email" value={form.email} onChange={set("email")} className={`${input} sm:col-span-2`} />
+              {form.email.trim() && (
+                <label className="flex cursor-pointer items-start gap-3 text-sm text-brown sm:col-span-2">
+                  <input type="checkbox" checked={form.marketingOptIn} onChange={set("marketingOptIn")} className="mt-0.5 h-4 w-4 accent-[var(--leaf-deep)]" />
+                  <span>Email me new menus and offers. You can unsubscribe at any time.</span>
+                </label>
+              )}
             </div>
           </div>
 
