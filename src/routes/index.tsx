@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { activeMeals } from "@/lib/menu-rotation";
 import { HomeMenuSlideshow } from "@/components/site/HomeMenuSlideshow";
-import { ArrowRight, CalendarDays, Check, Clock, HeartHandshake, Info, Salad, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Clock, HeartHandshake, Info, Salad, ShieldCheck, Star, Truck } from "lucide-react";
 import { FeaturedThisWeek } from "@/components/site/FeaturedThisWeek";
 import hero from "@/assets/hero-salad.webp";
 import heroSmall from "@/assets/hero-salad-800.webp";
@@ -12,6 +12,7 @@ import { Section } from "@/components/site/Section";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { StickyNote } from "@/components/site/StickyNote";
 import { Reviews } from "@/components/site/Reviews";
+import { OrderCloseBanner } from "@/components/site/OrderCloseBanner";
 
 const TITLE = "Fresh Salads, Meals & Cold-Pressed Juices in Trinidad | Cathy's Clean Green Classics";
 const DESC = "Order made-to-order salads, hearty homestyle meals and diabetic-friendly cold-pressed juices. Fresh from Trinidad and Tobago, with delivery and pickup.";
@@ -40,6 +41,8 @@ function Home() {
   useEffect(() => { setMeals(activeMeals()); const timer = setInterval(() => setMeals(activeMeals()), 30000); return () => clearInterval(timer); }, []);
   return (
     <>
+      <OrderCloseBanner />
+
       <section className="relative isolate overflow-hidden">
         <img src={hero} srcSet={`${heroSmall} 800w, ${hero} 1600w`} sizes="100vw" alt="Fresh grilled chicken salad bowl on a wooden counter" width={1600} height={835} fetchPriority="high" decoding="async" className="hero-drift absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(18,61,34,0.9)_0%,rgba(31,90,53,0.66)_45%,rgba(31,90,53,0.12)_100%)]" />
@@ -148,6 +151,9 @@ function Home() {
         <div className="reveal mb-8 text-center">
           <div className="text-xs font-bold uppercase tracking-[0.22em] text-leaf-deep">Loved by regulars</div>
           <h2 className="mt-2 text-display text-3xl text-leaf-deep lg:text-4xl">What our community is saying</h2>
+          <a href="#leave-a-review" className="btn-glow mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-citrus px-6 text-sm font-semibold text-leaf-deep shadow-md">
+            <Star className="h-4 w-4 fill-current" /> Leave a review
+          </a>
         </div>
         <Reviews />
       </Section>

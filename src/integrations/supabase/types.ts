@@ -357,7 +357,8 @@ export type Database = {
           rating: number
           status: string
           updated_at: string
-          user_id: string
+          user_id: string | null
+          ip_hash: string | null
         }
         ComputedFields: never
         Insert: {
@@ -368,7 +369,8 @@ export type Database = {
           rating: number
           status?: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
+          ip_hash?: string | null
         }
         Update: {
           author_name?: string
@@ -378,8 +380,16 @@ export type Database = {
           rating?: number
           status?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
+          ip_hash?: string | null
         }
+        Relationships: []
+      }
+      site_settings: {
+        Row: { key: string; value: Json; updated_at: string }
+        ComputedFields: never
+        Insert: { key: string; value?: Json; updated_at?: string }
+        Update: { key?: string; value?: Json; updated_at?: string }
         Relationships: []
       }
       user_roles: {
@@ -409,6 +419,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      submit_review: {
+        Args: { _name: string; _rating: number; _body: string; _website?: string }
+        Returns: string
+      }
       favorite_counts: {
         Args: never
         Returns: { item_id: string; favorites: number }[]

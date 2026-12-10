@@ -13,13 +13,15 @@ import { isOverduePending, isNewOrder } from "@/lib/order-reliability";
 import {
   Phone, MessageCircle, Copy, Mail, ChevronDown, ChevronUp, RefreshCw,
   Search, LogOut, ClipboardList, CheckSquare, CalendarDays, Inbox, Settings as SettingsIcon,
-  Download, Trash2, BarChart3, Users,
+  Download, Trash2, BarChart3, Users, Star,
 } from "lucide-react";
 import { ordersToCsv, downloadCsv } from "@/lib/orders-csv";
 import { AdminUpdateBanner } from "@/components/site/AdminUpdateBanner";
 import { BusinessDashboard } from "@/components/site/admin/BusinessDashboard";
 import { CustomersView } from "@/components/site/admin/CustomersView";
 import { EmailAutomations } from "@/components/site/admin/EmailAutomations";
+import { ReviewsAdmin } from "@/components/site/admin/ReviewsAdmin";
+import { OrderBannerSettings } from "@/components/site/admin/OrderBannerSettings";
 import type { Segment } from "@/lib/business-stats";
 
 export const Route = createFileRoute("/admin")({
@@ -74,7 +76,7 @@ type Order = {
   created_at: string;
 };
 
-type Tab = "dashboard" | "customers" | "emails" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished";
+type Tab = "dashboard" | "customers" | "emails" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished" | "reviews";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -101,6 +103,11 @@ function AdminPage() {
     finally { setAttemptsLoading(false); }
   }, []);
   useVisibleRefresh(loadAttempts, isAdmin);
+  const [pendingReviews, setPendingReviews] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    void Promise.resolve(supabase.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")).then(({ count }) => setPendingReviews(count ?? 0));
+  }, [isAdmin]);
   const unfinishedCount = attempts.filter((a) => (a.stage === "failed" || a.stage === "submit_clicked") && !a.contacted_at).length;
 
   useEffect(() => {
@@ -155,6 +162,7 @@ function AdminPage() {
             <NavBtn active={tab === "friday"} onClick={() => setTab("friday")} icon={<CalendarDays className="h-5 w-5" />} label="Friday" />
             <NavBtn active={tab === "unfinished"} onClick={() => setTab("unfinished")} icon={<Inbox className="h-5 w-5" />} label="Unfinished" count={unfinishedCount} />
             <NavBtn active={tab === "messages"} onClick={() => setTab("messages")} icon={<Inbox className="h-5 w-5" />} label="Messages" />
+            <NavBtn active={tab === "reviews"} onClick={() => setTab("reviews")} icon={<Star className="h-5 w-5" />} label="Reviews" count={pendingReviews} />
             <NavBtn active={tab === "settings"} onClick={() => setTab("settings")} icon={<SettingsIcon className="h-5 w-5" />} label="Settings" />
             <button
               onClick={signOut}
@@ -168,7 +176,7 @@ function AdminPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-6">
         <AdminUpdateBanner />
-        {tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} /> : tab === "emails" ? <EmailAutomations adminEmail={userEmail} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : <OrdersView mode={tab} />}
+        {tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} /> : tab === "emails" ? <EmailAutomations adminEmail={userEmail} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "reviews" ? <ReviewsAdmin onPendingCount={setPendingReviews} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : <OrdersView mode={tab} />}
       </main>
     </div>
   );
@@ -916,6 +924,7 @@ function SettingsView({ email }: { email: string }) {
         <h1 className="text-display text-3xl text-leaf-deep">Settings</h1>
         <p className="mt-1 text-base text-brown">Your account and dashboard information.</p>
       </div>
+      <OrderBannerSettings />
       <div className="rounded-2xl border-2 border-border bg-white p-5">
         <div className="text-sm font-semibold uppercase tracking-wider text-brown">Signed in as</div>
         <div className="mt-1 text-lg text-leaf-deep">{email || "—"}</div>

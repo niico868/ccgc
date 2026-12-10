@@ -208,6 +208,7 @@
   .hero-in > *:nth-child(4) { animation-delay: 0.3s; }
   .hero-in > *:nth-child(5) { animation-delay: 0.4s; }
   .hero-drift { animation: hero-drift 24s ease-in-out infinite alternate; }
+  .banner-in { animation: hero-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
   /* Scroll reveal: only hides content once JavaScript is ready to show it again. */
   .js-reveal .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -220,7 +221,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .btn-glow, .btn-glow::after, .img-zoom img, .card-lift, .fav-btn { transition: none !important; }
-  .fav-pop, .hero-in > *, .hero-drift { animation: none !important; }
+  .fav-pop, .hero-in > *, .hero-drift, .banner-in { animation: none !important; }
   .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
   .img-zoom:hover img, .group:hover .img-zoom img { transform: none; }
 }

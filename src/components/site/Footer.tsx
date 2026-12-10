@@ -27,6 +27,7 @@ export function Footer() {
             <li><Link to="/meals" className="hover:text-white">Healthy Meals</Link></li>
             <li><Link to="/juices" className="hover:text-white">Diabetic-Friendly Juices</Link></li>
             <li><Link to="/about" className="hover:text-white">About &amp; Quick Facts</Link></li>
+            <li><Link to="/" hash="leave-a-review" className="font-semibold text-citrus hover:text-white">★ Leave a review</Link></li>
             <li><Link to="/account" className="hover:text-white">My Account</Link></li>
           </ul>
         </div>
