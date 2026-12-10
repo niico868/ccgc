@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { ordersToCsv, downloadCsv } from "@/lib/orders-csv";
 import { AdminUpdateBanner } from "@/components/site/AdminUpdateBanner";
+import { DailyQuoteBanner } from "@/components/site/DailyQuoteBanner";
 import { BusinessDashboard } from "@/components/site/admin/BusinessDashboard";
 import { CustomersView } from "@/components/site/admin/CustomersView";
 import { EmailAutomations } from "@/components/site/admin/EmailAutomations";
@@ -149,26 +150,30 @@ function AdminPage() {
   return (
     <div className="min-h-screen bg-cream/40">
       <header className="sticky top-0 z-30 border-b-2 border-leaf-deep/15 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="text-display text-2xl text-leaf-deep">Cathy's Dashboard</div>
-          <nav className="flex flex-wrap gap-2" aria-label="Admin sections">
-            <NavBtn active={tab === "dashboard"} onClick={() => setTab("dashboard")} icon={<BarChart3 className="h-5 w-5" />} label="Dashboard" />
-            <NavBtn active={tab === "customers"} onClick={() => setTab("customers")} icon={<Users className="h-5 w-5" />} label="Customers" />
-            <NavBtn active={tab === "emails"} onClick={() => setTab("emails")} icon={<Mail className="h-5 w-5" />} label="Emails" />
-            <NavBtn active={tab === "completed"} onClick={() => setTab("completed")} icon={<CheckSquare className="h-5 w-5" />} label="Completed" />
-            <NavBtn active={tab === "all"} onClick={() => setTab("all")} icon={<ClipboardList className="h-5 w-5" />} label="All" />
-            <NavBtn active={tab === "monday"} onClick={() => setTab("monday")} icon={<CalendarDays className="h-5 w-5" />} label="Monday" />
-            <NavBtn active={tab === "wednesday"} onClick={() => setTab("wednesday")} icon={<CalendarDays className="h-5 w-5" />} label="Wednesday" />
-            <NavBtn active={tab === "friday"} onClick={() => setTab("friday")} icon={<CalendarDays className="h-5 w-5" />} label="Friday" />
-            <NavBtn active={tab === "unfinished"} onClick={() => setTab("unfinished")} icon={<Inbox className="h-5 w-5" />} label="Unfinished" count={unfinishedCount} />
-            <NavBtn active={tab === "messages"} onClick={() => setTab("messages")} icon={<Inbox className="h-5 w-5" />} label="Messages" />
-            <NavBtn active={tab === "reviews"} onClick={() => setTab("reviews")} icon={<Star className="h-5 w-5" />} label="Reviews" count={pendingReviews} />
-            <NavBtn active={tab === "settings"} onClick={() => setTab("settings")} icon={<SettingsIcon className="h-5 w-5" />} label="Settings" />
+        <div className="mx-auto max-w-6xl space-y-2 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-display text-2xl text-leaf-deep">Cathy's Dashboard</div>
+            <nav className="flex flex-wrap gap-2" aria-label="Orders">
+              <NavBtn active={tab === "dashboard"} onClick={() => setTab("dashboard")} icon={<BarChart3 className="h-5 w-5" />} label="Dashboard" />
+              <NavBtn active={tab === "all"} onClick={() => setTab("all")} icon={<ClipboardList className="h-5 w-5" />} label="All" />
+              <NavBtn active={tab === "monday"} onClick={() => setTab("monday")} icon={<CalendarDays className="h-5 w-5" />} label="Monday" />
+              <NavBtn active={tab === "wednesday"} onClick={() => setTab("wednesday")} icon={<CalendarDays className="h-5 w-5" />} label="Wednesday" />
+              <NavBtn active={tab === "friday"} onClick={() => setTab("friday")} icon={<CalendarDays className="h-5 w-5" />} label="Friday" />
+            </nav>
+          </div>
+          <nav className="flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-2" aria-label="More admin sections">
+            <NavBtn small active={tab === "unfinished"} onClick={() => setTab("unfinished")} icon={<Inbox className="h-4 w-4" />} label="Unfinished" count={unfinishedCount} />
+            <NavBtn small active={tab === "completed"} onClick={() => setTab("completed")} icon={<CheckSquare className="h-4 w-4" />} label="Completed" />
+            <NavBtn small active={tab === "customers"} onClick={() => setTab("customers")} icon={<Users className="h-4 w-4" />} label="Customers" />
+            <NavBtn small active={tab === "emails"} onClick={() => setTab("emails")} icon={<Mail className="h-4 w-4" />} label="Emails" />
+            <NavBtn small active={tab === "reviews"} onClick={() => setTab("reviews")} icon={<Star className="h-4 w-4" />} label="Reviews" count={pendingReviews} />
+            <NavBtn small active={tab === "messages"} onClick={() => setTab("messages")} icon={<Inbox className="h-4 w-4" />} label="Messages" />
+            <NavBtn small active={tab === "settings"} onClick={() => setTab("settings")} icon={<SettingsIcon className="h-4 w-4" />} label="Settings" />
             <button
               onClick={signOut}
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-white px-4 py-2 text-base font-semibold text-leaf-deep hover:bg-secondary"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-brown hover:bg-secondary"
             >
-              <LogOut className="h-5 w-5" /> Sign Out
+              <LogOut className="h-4 w-4" /> Sign out
             </button>
           </nav>
         </div>
@@ -176,17 +181,20 @@ function AdminPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-6">
         <AdminUpdateBanner />
+        {(["dashboard", "all", "monday", "wednesday", "friday", "completed"] as Tab[]).includes(tab) && <DailyQuoteBanner />}
         {tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} /> : tab === "emails" ? <EmailAutomations adminEmail={userEmail} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "reviews" ? <ReviewsAdmin onPendingCount={setPendingReviews} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : <OrdersView mode={tab} />}
       </main>
     </div>
   );
 }
 
-function NavBtn({ active, onClick, icon, label, count = 0 }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count?: number }) {
+function NavBtn({ active, onClick, icon, label, count = 0, small = false }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count?: number; small?: boolean }) {
+  const size = small ? "gap-1.5 rounded-lg border px-3 py-1.5 text-sm" : "gap-2 rounded-xl border-2 px-4 py-2 text-base";
   return (
     <button
       onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-base font-semibold transition ${
+      aria-current={active ? "page" : undefined}
+      className={`inline-flex items-center font-semibold transition ${size} ${
         active ? "border-leaf-deep bg-leaf-deep text-cream" : "border-border bg-white text-leaf-deep hover:bg-secondary"
       }`}
     >
