@@ -260,8 +260,8 @@ export function CustomersView({
         </div>
       </div>
       <p className="text-brown">
-        Built from orders, checkouts, website accounts, the old site and people you add, matched by WhatsApp number then email. Only message
-        people who'd expect to hear from you.
+        Built from orders, checkouts, website accounts, the old site and people you add, matched by
+        WhatsApp number then email. Only message people who'd expect to hear from you.
       </p>
 
       {!contactsReady && (
