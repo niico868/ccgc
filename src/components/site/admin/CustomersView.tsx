@@ -9,10 +9,10 @@ import {
   Search,
   Check,
   RotateCcw,
-  ChevronDown,
-  ChevronUp,
   UserPlus,
   Trash2,
+  UserX,
+  UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,7 +29,8 @@ import {
 import { customerWaLink, normalizePhone, PHONE_ERROR } from "@/lib/whatsapp";
 import { downloadCsv } from "@/lib/orders-csv";
 import { useBusinessData, useCustomerContacts } from "./useBusinessData";
-import { CustomerHistory } from "./CustomerHistory";
+import { useCustomerProfiles } from "./useCustomerProfiles";
+import { BulkBar } from "./BulkBar";
 import { supabase } from "@/integrations/supabase/client";
 
 // customer_contacts comes from customer-management-setup.sql and is not in the generated types yet.
@@ -73,16 +74,29 @@ export function CustomersView({
   attempts,
   segment,
   onSegment,
+  onOpenProfile,
 }: {
   attempts: StatsAttempt[];
   segment: Segment;
   onSegment: (s: Segment) => void;
+  onOpenProfile: (key: string) => void;
 }) {
   const { orders, loading, reload } = useBusinessData();
   const { extras, consent, contactsReady, reloadContacts } = useCustomerContacts();
-  const customers = useMemo(
+  const everyone = useMemo(
     () => buildCustomers(orders, attempts, new Date(), extras, consent),
     [orders, attempts, extras, consent],
+  );
+  const { profiles, profilesReady, setHidden } = useCustomerProfiles();
+  const [showRemoved, setShowRemoved] = useState(false);
+  const removed = useMemo(
+    () => everyone.filter((c) => profiles[c.key]?.hidden),
+    [everyone, profiles],
+  );
+  // People taken off the list stay out of every group (and every message) until restored.
+  const customers = useMemo(
+    () => everyone.filter((c) => !profiles[c.key]?.hidden),
+    [everyone, profiles],
   );
   const [adding, setAdding] = useState(false);
   const [newContact, setNewContact] = useState({ name: "", phone: "", email: "", note: "" });
@@ -149,6 +163,7 @@ export function CustomersView({
     setSubject(t.subject);
   };
   const pickSegment = (s: Segment) => {
+    setShowRemoved(false);
     onSegment(s);
     const t = MESSAGE_TEMPLATES.find((x) => x.segment === s);
     if (t) pickTemplate(t.id);
@@ -176,16 +191,33 @@ export function CustomersView({
 
   const visible = useMemo(() => {
     const s = search.trim().toLowerCase();
-    return customers.filter(
+    return (showRemoved ? removed : customers).filter(
       (c) =>
-        c.segments.includes(segment) &&
+        (showRemoved || c.segments.includes(segment)) &&
         (!s || `${c.name} ${c.phone ?? ""} ${c.email ?? ""}`.toLowerCase().includes(s)),
     );
-  }, [customers, segment, search]);
+  }, [customers, removed, showRemoved, segment, search]);
   // Ticked customers, if any, are the audience; otherwise the whole group on screen.
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [openKey, setOpenKey] = useState<string | null>(null);
-  const pickedList = useMemo(() => customers.filter((c) => picked.has(c.key)), [customers, picked]);
+  const pickedList = useMemo(() => everyone.filter((c) => picked.has(c.key)), [everyone, picked]);
+  const [busy, setBusy] = useState(false);
+  const hideOrRestore = async (hidden: boolean) => {
+    setBusy(true);
+    const ok = await setHidden(
+      pickedList.map((c) => ({ key: c.key, name: c.name })),
+      hidden,
+    );
+    setBusy(false);
+    if (!ok) return;
+    toast.success(
+      hidden
+        ? `${pickedList.length} taken off your customer list. Their orders are kept. Find them under "Removed".`
+        : `${pickedList.length} back on your customer list.`,
+    );
+    setPicked(new Set());
+  };
+  const downloadPicked = () =>
+    downloadCsv(`ccgc-customers-selected-${ttDay(new Date())}.csv`, customersToCsv(pickedList));
   const targets = picked.size ? pickedList : visible;
   const togglePick = (key: string) =>
     setPicked((prev) => {
@@ -351,8 +383,30 @@ export function CustomersView({
             </button>
           );
         })}
+        {removed.length > 0 && (
+          <button
+            onClick={() => {
+              setShowRemoved(true);
+              setPicked(new Set());
+            }}
+            title="People you took off the list. Their orders are kept."
+            className={`rounded-full border-2 px-4 py-1.5 text-sm font-semibold transition ${showRemoved ? "border-coral bg-coral text-white" : "border-dashed border-coral/60 bg-white text-coral hover:bg-coral/10"}`}
+          >
+            Removed <span className="opacity-75">({removed.length})</span>
+          </button>
+        )}
       </div>
-      <p className="text-sm text-brown">{SEGMENTS.find((s) => s.id === segment)?.help}</p>
+      <p className="text-sm text-brown">
+        {showRemoved
+          ? 'People you took off the list. They get no messages. Their orders are kept. Select them and press "Put back" to restore.'
+          : SEGMENTS.find((s) => s.id === segment)?.help}
+      </p>
+      {!profilesReady && (
+        <p className="rounded-xl border-2 border-coral/50 bg-white p-3 text-sm text-brown">
+          To remove people from the list or save notes on their profile, run{" "}
+          <b>customer-profiles-setup.sql</b> in the Supabase SQL Editor.
+        </p>
+      )}
 
       <section className="rounded-2xl border-2 border-leaf-soft/50 bg-white p-5 shadow-sm">
         <h2 className="text-xl font-bold text-leaf-deep">
@@ -464,20 +518,37 @@ export function CustomersView({
             Select all {visible.length} shown
           </label>
           {picked.size > 0 && (
-            <>
-              <span className="text-brown">
-                {picked.size} selected. Messages, emails and downloads go to these people only.
-              </span>
-              <button
-                onClick={() => setPicked(new Set())}
-                className="font-semibold text-coral underline"
-              >
-                Clear selection
-              </button>
-            </>
+            <span className="text-brown">
+              Messages and emails above go to the selected people only.
+            </span>
           )}
         </div>
       )}
+      <BulkBar
+        count={picked.size}
+        noun="customer"
+        busy={busy}
+        onClear={() => setPicked(new Set())}
+        actions={[
+          { label: "Download", icon: <Download />, onRun: downloadPicked },
+          ...(showRemoved
+            ? [
+                {
+                  label: "Put back on list",
+                  icon: <RotateCcw />,
+                  onRun: () => hideOrRestore(false),
+                },
+              ]
+            : [
+                {
+                  label: "Remove from list",
+                  icon: <UserX />,
+                  onRun: () => hideOrRestore(true),
+                  danger: `Take ${picked.size} off your customer list? They won't get messages. Their orders are kept and you can put them back.`,
+                },
+              ]),
+        ]}
+      />
 
       {visible.length === 0 ? (
         <p className="text-brown">No customers in this group yet.</p>
@@ -503,17 +574,11 @@ export function CustomersView({
                     <div>
                       <div className="text-lg font-bold text-leaf-deep">
                         <button
-                          onClick={() => setOpenKey(openKey === c.key ? null : c.key)}
-                          aria-expanded={openKey === c.key}
-                          title="Show order history"
+                          onClick={() => onOpenProfile(c.key)}
+                          title="Open profile"
                           className="inline-flex items-center gap-1 text-left underline decoration-leaf-soft decoration-2 underline-offset-4 hover:decoration-leaf-deep"
                         >
                           {c.name}
-                          {openKey === c.key ? (
-                            <ChevronUp className="h-4 w-4" />
-                          ) : (
-                            <ChevronDown className="h-4 w-4" />
-                          )}
                         </button>
                         {c.sources
                           .filter((x) => x !== "order")
@@ -571,6 +636,9 @@ export function CustomersView({
                         </a>
                       </Button>
                     )}
+                    <Button size="sm" variant="outline" onClick={() => onOpenProfile(c.key)}>
+                      <UserRound /> Profile
+                    </Button>
                     {c.manualIds.length > 0 && (
                       <Button
                         size="sm"
@@ -583,7 +651,6 @@ export function CustomersView({
                     )}
                   </div>
                 </div>
-                {openKey === c.key && <CustomerHistory customer={c} orders={orders} />}
               </li>
             );
           })}
