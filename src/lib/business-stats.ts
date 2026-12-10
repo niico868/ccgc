@@ -169,10 +169,23 @@ export function computeSalesStats(
 
 /* ───────────────────────────── Customers ───────────────────────────── */
 
-export type Segment = "all" | "new" | "regular" | "lapsed" | "unfinished" | "has_email";
+export type Segment =
+  | "all"
+  | "new"
+  | "regular"
+  | "lapsed"
+  | "unfinished"
+  | "has_email"
+  | "opted_in"
+  | "accounts"
+  | "old_site";
 
 export const SEGMENTS: { id: Segment; label: string; help: string }[] = [
-  { id: "all", label: "Everyone", help: "Every customer who has ordered or started a checkout." },
+  {
+    id: "all",
+    label: "Everyone",
+    help: "Everyone you know about: orders, checkouts, accounts, the old site and people you added.",
+  },
   {
     id: "new",
     label: "New (1 order)",
@@ -194,7 +207,36 @@ export const SEGMENTS: { id: Segment; label: string; help: string }[] = [
     help: "Started a checkout in the last 30 days and has not ordered since.",
   },
   { id: "has_email", label: "Has an email", help: "Customers you can reach by email." },
+  {
+    id: "opted_in",
+    label: "Agreed to offers",
+    help: "Ticked 'email me offers' at checkout or sign-up. Group emails only go to these people.",
+  },
+  { id: "accounts", label: "Has an account", help: "Signed up for an account on the website." },
+  {
+    id: "old_site",
+    label: "From the old site",
+    help: "Ordered on the old website before 6 December. Their past orders are counted here.",
+  },
 ];
+
+/** A customer known from somewhere other than this site's orders: an account, the old site, or added by hand. */
+export type ExtraContact = {
+  source: "account" | "old_site" | "manual";
+  id?: string;
+  name: string | null;
+  phone: string | null;
+  email: string | null;
+  at: string;
+  pastOrders?: number;
+  pastSpent?: number;
+  firstOrderAt?: string | null;
+  lastOrderAt?: string | null;
+  optIn?: boolean | null;
+  note?: string | null;
+};
+
+export type Consent = { email: string; opted_in: boolean };
 
 export type Customer = {
   key: string;
@@ -208,6 +250,10 @@ export type Customer = {
   lastActivity: string;
   unfinishedAt: string | null;
   unfinishedTotal: number;
+  sources: ("order" | "account" | "old_site" | "manual")[];
+  optIn: boolean | null;
+  notes: string[];
+  manualIds: string[];
   segments: Segment[];
 };
 
@@ -238,6 +284,8 @@ export function buildCustomers(
   orders: StatsOrder[],
   attempts: StatsAttempt[],
   now = new Date(),
+  extras: ExtraContact[] = [],
+  consent: Consent[] = [],
 ): Customer[] {
   const map = new Map<string, Customer>();
   const emailToKey = new Map<string, string>();
@@ -263,6 +311,10 @@ export function buildCustomers(
         lastActivity: at,
         unfinishedAt: null,
         unfinishedTotal: 0,
+        sources: [],
+        optIn: null,
+        notes: [],
+        manualIds: [],
         segments: [],
       };
       map.set(key, c);
@@ -287,6 +339,7 @@ export function buildCustomers(
     if (e && emailToKey.has(e)) key = emailToKey.get(e)!;
     if (e) emailToKey.set(e, key);
     const c = touch(key, o.customer_name, o.phone, o.email, o.created_at);
+    if (!c.sources.includes("order")) c.sources.push("order");
     if (o.simple_status === "cancelled") continue;
     c.orders += 1;
     c.spent += num(o.total);
@@ -313,8 +366,33 @@ export function buildCustomers(
     }
   }
 
+  for (const x of extras) {
+    let key = customerKey(x.phone, x.email, x.name);
+    if (!key) continue;
+    const e = x.email?.trim().toLowerCase();
+    if (e && emailToKey.has(e)) key = emailToKey.get(e)!;
+    if (e && !emailToKey.has(e)) emailToKey.set(e, key);
+    const c = touch(key, x.name, x.phone, x.email, x.lastOrderAt ?? x.at);
+    if (!c.sources.includes(x.source)) c.sources.push(x.source);
+    if (x.source === "old_site" && x.pastOrders) {
+      c.orders += x.pastOrders;
+      c.spent += num(x.pastSpent);
+      if (x.firstOrderAt && (!c.firstOrder || x.firstOrderAt < c.firstOrder))
+        c.firstOrder = x.firstOrderAt;
+      c.lastOrder = later(c.lastOrder, x.lastOrderAt ?? null);
+    }
+    if (x.source === "account" && x.optIn) c.optIn = true;
+    if (x.note?.trim()) c.notes.push(x.note.trim());
+    if (x.source === "manual" && x.id) c.manualIds.push(x.id);
+  }
+
+  // A choice made at checkout is the newest word on offers, so it wins over the account setting.
+  const consentByEmail = new Map(consent.map((r) => [r.email.trim().toLowerCase(), r.opted_in]));
+
   const list = [...map.values()];
   for (const c of list) {
+    const ce = c.email?.trim().toLowerCase();
+    if (ce && consentByEmail.has(ce)) c.optIn = consentByEmail.get(ce)!;
     c.spent = Math.round(c.spent * 100) / 100;
     if (!c.name) c.name = "Customer";
     // An order placed after the attempt clears it.
@@ -326,6 +404,9 @@ export function buildCustomers(
     if (c.lastOrder && new Date(c.lastOrder).getTime() < cutoff) segs.push("lapsed");
     if (c.unfinishedAt) segs.push("unfinished");
     if (c.email) segs.push("has_email");
+    if (c.optIn && c.email) segs.push("opted_in");
+    if (c.sources.includes("account")) segs.push("accounts");
+    if (c.sources.includes("old_site")) segs.push("old_site");
     c.segments = segs;
   }
   return list.sort((a, b) => b.lastActivity.localeCompare(a.lastActivity));
@@ -408,6 +489,8 @@ export function customersToCsv(list: Customer[]): string {
     "First order",
     "Last order",
     "Groups",
+    "Agreed to offers",
+    "Notes",
   ];
   const rows = list.map((c) =>
     [
@@ -419,6 +502,8 @@ export function customersToCsv(list: Customer[]): string {
       c.firstOrder ? ttDay(c.firstOrder) : "",
       c.lastOrder ? ttDay(c.lastOrder) : "",
       c.segments.filter((s) => s !== "all").join(" "),
+      c.optIn ? "yes" : c.optIn === false ? "no" : "",
+      c.notes.join(" | "),
     ]
       .map(csvCell)
       .join(","),

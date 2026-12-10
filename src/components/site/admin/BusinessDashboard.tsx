@@ -16,7 +16,7 @@ import {
   type Segment,
   type StatsAttempt,
 } from "@/lib/business-stats";
-import { useBusinessData } from "./useBusinessData";
+import { useBusinessData, useCustomerContacts } from "./useBusinessData";
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const money = (n: number) =>
@@ -40,7 +40,11 @@ export function BusinessDashboard({
 }) {
   const { orders, items, loading, reload } = useBusinessData();
   const stats = useMemo(() => computeSalesStats(orders, items), [orders, items]);
-  const customers = useMemo(() => buildCustomers(orders, attempts), [orders, attempts]);
+  const { extras, consent } = useCustomerContacts();
+  const customers = useMemo(
+    () => buildCustomers(orders, attempts, new Date(), extras, consent),
+    [orders, attempts, extras, consent],
+  );
 
   const buyers = customers.filter((c) => c.orders > 0);
   const repeat = buyers.filter((c) => c.orders >= 2).length;

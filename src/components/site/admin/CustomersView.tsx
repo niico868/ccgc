@@ -9,6 +9,8 @@ import {
   Search,
   Check,
   RotateCcw,
+  UserPlus,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,10 +24,20 @@ import {
   type Segment,
   type StatsAttempt,
 } from "@/lib/business-stats";
-import { customerWaLink } from "@/lib/whatsapp";
+import { customerWaLink, normalizePhone, PHONE_ERROR } from "@/lib/whatsapp";
 import { downloadCsv } from "@/lib/orders-csv";
-import { useBusinessData } from "./useBusinessData";
+import { useBusinessData, useCustomerContacts } from "./useBusinessData";
 import { supabase } from "@/integrations/supabase/client";
+
+// customer_contacts comes from customer-management-setup.sql and is not in the generated types yet.
+const contactsTable = () =>
+  (supabase as unknown as { from: (t: string) => any }).from("customer_contacts"); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+const SOURCE_LABEL: Record<string, string> = {
+  account: "Has account",
+  old_site: "Old site",
+  manual: "Added by you",
+};
 
 const money = (n: number) => `$${n.toLocaleString("en-TT", { maximumFractionDigits: 0 })}`;
 
@@ -64,7 +76,54 @@ export function CustomersView({
   onSegment: (s: Segment) => void;
 }) {
   const { orders, loading, reload } = useBusinessData();
-  const customers = useMemo(() => buildCustomers(orders, attempts), [orders, attempts]);
+  const { extras, consent, contactsReady, reloadContacts } = useCustomerContacts();
+  const customers = useMemo(
+    () => buildCustomers(orders, attempts, new Date(), extras, consent),
+    [orders, attempts, extras, consent],
+  );
+  const [adding, setAdding] = useState(false);
+  const [newContact, setNewContact] = useState({ name: "", phone: "", email: "", note: "" });
+  const [savingContact, setSavingContact] = useState(false);
+
+  const addContact = async () => {
+    const name = newContact.name.trim();
+    const phone = normalizePhone(newContact.phone);
+    const email = newContact.email.trim().toLowerCase();
+    if (!name) return toast.error("Please add a name.");
+    if (newContact.phone.trim() && !phone) return toast.error(PHONE_ERROR);
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+      return toast.error("Please check the email address.");
+    if (!phone && !email)
+      return toast.error("Add a WhatsApp number or an email so you can reach them.");
+    setSavingContact(true);
+    const { error } = await contactsTable().insert({
+      name,
+      phone,
+      email: email || null,
+      note: newContact.note.trim() || null,
+      source: "manual",
+    });
+    setSavingContact(false);
+    if (error) {
+      toast.error(
+        /relation|schema|exist/i.test(error.message)
+          ? "Run customer-management-setup.sql in Supabase first."
+          : "Could not save. Please try again.",
+      );
+      return;
+    }
+    toast.success(`${name} added.`);
+    setNewContact({ name: "", phone: "", email: "", note: "" });
+    setAdding(false);
+    await reloadContacts();
+  };
+
+  const removeManual = async (c: Customer) => {
+    const { error } = await contactsTable().delete().in("id", c.manualIds);
+    if (error) return toast.error("Could not remove. Please try again.");
+    toast.success(`Removed ${c.name} from the people you added. Any orders stay.`);
+    await reloadContacts();
+  };
   const [search, setSearch] = useState("");
   const [templateId, setTemplateId] = useState(
     () => MESSAGE_TEMPLATES.find((t) => t.segment === segment)?.id ?? "new_menu",
@@ -184,20 +243,76 @@ export function CustomersView({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-display text-3xl text-leaf-deep">Customers & marketing</h1>
+        <h1 className="text-display text-3xl text-leaf-deep">Customers & outreach</h1>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={exportCsv} disabled={!visible.length}>
             <Download /> Download list
           </Button>
-          <Button variant="outline" onClick={() => void reload()}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              void reload();
+              void reloadContacts();
+            }}
+          >
             <RefreshCw /> Refresh
           </Button>
         </div>
       </div>
       <p className="text-brown">
-        Built from orders and checkout attempts, matched by WhatsApp number then email. Only message
+        Built from orders, checkouts, website accounts, the old site and people you add, matched by WhatsApp number then email. Only message
         people who'd expect to hear from you.
       </p>
+
+      {!contactsReady && (
+        <p className="rounded-xl border-2 border-coral/50 bg-white p-3 text-sm text-brown">
+          Signed-up accounts and past customers from the old site aren't showing yet. Run{" "}
+          <b>customer-management-setup.sql</b> in the Supabase SQL Editor, then press Refresh.
+        </p>
+      )}
+
+      {adding ? (
+        <section className="rounded-2xl border-2 border-leaf-soft/50 bg-white p-5">
+          <h2 className="text-xl font-bold text-leaf-deep">Add a customer</h2>
+          <p className="text-sm text-brown">
+            For people who order by WhatsApp, phone or in person.
+          </p>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            {(["name", "phone", "email", "note"] as const).map((k) => (
+              <label key={k} className="block text-sm font-semibold text-brown">
+                {
+                  {
+                    name: "Name",
+                    phone: "WhatsApp number",
+                    email: "Email (optional)",
+                    note: "Note (optional)",
+                  }[k]
+                }
+                <input
+                  value={newContact[k]}
+                  onChange={(e) => setNewContact((v) => ({ ...v, [k]: e.target.value }))}
+                  placeholder={
+                    k === "phone" ? "e.g. 4884248" : k === "note" ? "e.g. likes the beet juice" : ""
+                  }
+                  className="mt-1 w-full rounded-lg border-2 border-border px-3 py-2 text-base text-leaf-deep"
+                />
+              </label>
+            ))}
+          </div>
+          <div className="mt-3 flex gap-2">
+            <Button onClick={() => void addContact()} disabled={savingContact}>
+              <UserPlus /> {savingContact ? "Saving…" : "Save customer"}
+            </Button>
+            <Button variant="ghost" onClick={() => setAdding(false)}>
+              Cancel
+            </Button>
+          </div>
+        </section>
+      ) : (
+        <Button variant="outline" onClick={() => setAdding(true)}>
+          <UserPlus /> Add a customer
+        </Button>
+      )}
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Customer groups">
         {SEGMENTS.map((s) => {
@@ -326,6 +441,21 @@ export function CustomersView({
                   <div>
                     <div className="text-lg font-bold text-leaf-deep">
                       {c.name}
+                      {c.sources
+                        .filter((x) => x !== "order")
+                        .map((x) => (
+                          <span
+                            key={x}
+                            className="ml-2 rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-brown"
+                          >
+                            {SOURCE_LABEL[x]}
+                          </span>
+                        ))}
+                      {c.optIn && (
+                        <span className="ml-2 rounded-full bg-leaf-soft/20 px-2 py-0.5 text-xs font-semibold text-leaf-deep">
+                          Agreed to offers
+                        </span>
+                      )}
                       {done && (
                         <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-leaf-deep">
                           <Check className="h-3 w-3" /> sent
@@ -347,6 +477,11 @@ export function CustomersView({
                         </span>
                       )}
                     </div>
+                    {c.notes.length > 0 && (
+                      <div className="mt-1 text-sm italic text-brown">
+                        Note: {c.notes.join(" · ")}
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {wa && (
@@ -359,6 +494,16 @@ export function CustomersView({
                         <a href={emailUrl(c)} onClick={() => markSent(c)}>
                           <Mail /> Email
                         </a>
+                      </Button>
+                    )}
+                    {c.manualIds.length > 0 && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => void removeManual(c)}
+                        aria-label={`Remove ${c.name}`}
+                      >
+                        <Trash2 />
                       </Button>
                     )}
                   </div>

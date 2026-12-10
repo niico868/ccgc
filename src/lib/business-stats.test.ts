@@ -206,3 +206,101 @@ describe("messages and CSV", () => {
     expect(customersToCsv([c!]).split("\r\n")[1]).toMatch(/^"'=HACK, Inc",\+18684884248,/);
   });
 });
+
+describe("extra contacts", () => {
+  it("merges accounts, old-site customers and people added by hand", () => {
+    const list = buildCustomers(
+      [
+        order({
+          id: "1",
+          created_at: "2026-12-05T12:00:00Z",
+          phone: "4884248",
+          email: "ann@x.com",
+          total: 100,
+        }),
+      ],
+      [],
+      now,
+      [
+        {
+          source: "old_site",
+          name: "Ann S",
+          phone: "+1 868 488 4248",
+          email: null,
+          at: "2026-08-01T12:00:00Z",
+          pastOrders: 4,
+          pastSpent: 400,
+          firstOrderAt: "2026-07-01T12:00:00Z",
+          lastOrderAt: "2026-08-01T12:00:00Z",
+        },
+        {
+          source: "account",
+          name: "Ann Smith",
+          phone: null,
+          email: "ANN@x.com",
+          at: "2026-11-01T12:00:00Z",
+          optIn: true,
+        },
+        {
+          source: "old_site",
+          name: "Gone Gary",
+          phone: "7771234",
+          email: "gary@x.com",
+          at: "2026-09-01T12:00:00Z",
+          pastOrders: 2,
+          pastSpent: 150,
+          firstOrderAt: "2026-08-01T12:00:00Z",
+          lastOrderAt: "2026-09-01T12:00:00Z",
+        },
+        {
+          source: "manual",
+          id: "m1",
+          name: "Walk-in Wendy",
+          phone: "6205555",
+          email: null,
+          at: "2026-12-09T12:00:00Z",
+          note: "Likes the beet juice",
+        },
+      ],
+      [{ email: "gary@x.com", opted_in: false }],
+    );
+    expect(list).toHaveLength(3);
+    const ann = list.find((c) => c.phone === "+18684884248")!;
+    expect(ann).toMatchObject({
+      orders: 5,
+      spent: 500,
+      firstOrder: "2026-07-01T12:00:00Z",
+      optIn: true,
+    });
+    expect(ann.sources.sort()).toEqual(["account", "old_site", "order"]);
+    expect(ann.segments).toEqual(
+      expect.arrayContaining(["regular", "opted_in", "accounts", "old_site"]),
+    );
+    const gary = list.find((c) => c.name === "Gone Gary")!;
+    expect(gary.segments).toEqual(expect.arrayContaining(["lapsed", "old_site"]));
+    expect(gary.segments).not.toContain("opted_in");
+    const wendy = list.find((c) => c.name === "Walk-in Wendy")!;
+    expect(wendy).toMatchObject({ orders: 0, notes: ["Likes the beet juice"], manualIds: ["m1"] });
+  });
+
+  it("lets a checkout 'no' override an account 'yes'", () => {
+    const [c] = buildCustomers(
+      [],
+      [],
+      now,
+      [
+        {
+          source: "account",
+          name: "Ann",
+          phone: null,
+          email: "ann@x.com",
+          at: "2026-11-01T12:00:00Z",
+          optIn: true,
+        },
+      ],
+      [{ email: "Ann@x.com", opted_in: false }],
+    );
+    expect(c!.optIn).toBe(false);
+    expect(c!.segments).not.toContain("opted_in");
+  });
+});

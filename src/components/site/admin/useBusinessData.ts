@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useVisibleRefresh } from "@/hooks/use-visible-refresh";
-import type { StatsItem, StatsOrder } from "@/lib/business-stats";
+import type { Consent, ExtraContact, StatsItem, StatsOrder } from "@/lib/business-stats";
 
 const ORDER_COLUMNS =
   "id,customer_name,phone,email,total,simple_status,payment_received,required_fulfillment_date,created_at";
@@ -58,4 +58,86 @@ export function useBusinessData() {
 
   useVisibleRefresh(load);
   return { orders, items, loading, reload: load };
+}
+
+type ContactRow = {
+  id: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  source: "manual" | "old_site";
+  past_orders: number;
+  past_spent: number | string;
+  first_order_at: string | null;
+  last_order_at: string | null;
+  note: string | null;
+  created_at: string;
+};
+type AccountRow = {
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  marketing_opt_in: boolean;
+  created_at: string;
+};
+
+// These come from customer-management-setup.sql / email-marketing-setup.sql and are not in the generated types yet.
+const db = supabase as unknown as {
+  from: (t: string) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  rpc: (f: string) => Promise<{ data: any; error: { message: string } | null }>; // eslint-disable-line @typescript-eslint/no-explicit-any
+};
+
+/** Accounts, old-site customers, people added by hand, and offer consent. Each part is optional until its SQL is run. */
+export function useCustomerContacts() {
+  const [extras, setExtras] = useState<ExtraContact[]>([]);
+  const [consent, setConsent] = useState<Consent[]>([]);
+  const [contactsReady, setContactsReady] = useState(true);
+
+  const load = useCallback(async () => {
+    const [contacts, accounts, consentRows] = await Promise.all([
+      db
+        .from("customer_contacts")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(5000),
+      db.rpc("admin_customer_accounts"),
+      db.from("marketing_consent").select("email,opted_in").limit(10000),
+    ]);
+    const list: ExtraContact[] = [];
+    if (!contacts.error) {
+      for (const r of (contacts.data ?? []) as ContactRow[]) {
+        list.push({
+          source: r.source,
+          id: r.id,
+          name: r.name,
+          phone: r.phone,
+          email: r.email,
+          at: r.created_at,
+          pastOrders: r.past_orders,
+          pastSpent: Number(r.past_spent),
+          firstOrderAt: r.first_order_at,
+          lastOrderAt: r.last_order_at,
+          note: r.note,
+        });
+      }
+    }
+    if (!accounts.error) {
+      for (const r of (accounts.data ?? []) as AccountRow[]) {
+        list.push({
+          source: "account",
+          name: r.name,
+          phone: r.phone,
+          email: r.email,
+          at: r.created_at,
+          optIn: r.marketing_opt_in,
+        });
+      }
+    }
+    setContactsReady(!contacts.error && !accounts.error);
+    setExtras(list);
+    setConsent(consentRows.error ? [] : ((consentRows.data ?? []) as Consent[]));
+  }, []);
+
+  useVisibleRefresh(load);
+  return { extras, consent, contactsReady, reloadContacts: load };
 }
