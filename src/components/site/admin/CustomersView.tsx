@@ -9,6 +9,8 @@ import {
   Search,
   Check,
   RotateCcw,
+  ChevronDown,
+  ChevronUp,
   UserPlus,
   Trash2,
 } from "lucide-react";
@@ -27,6 +29,7 @@ import {
 import { customerWaLink, normalizePhone, PHONE_ERROR } from "@/lib/whatsapp";
 import { downloadCsv } from "@/lib/orders-csv";
 import { useBusinessData, useCustomerContacts } from "./useBusinessData";
+import { CustomerHistory } from "./CustomerHistory";
 import { supabase } from "@/integrations/supabase/client";
 
 // customer_contacts comes from customer-management-setup.sql and is not in the generated types yet.
@@ -179,8 +182,28 @@ export function CustomersView({
         (!s || `${c.name} ${c.phone ?? ""} ${c.email ?? ""}`.toLowerCase().includes(s)),
     );
   }, [customers, segment, search]);
-  const withPhone = visible.filter((c) => customerWaLink(c.phone, "x"));
-  const withEmail = visible.filter((c) => c.email);
+  // Ticked customers, if any, are the audience; otherwise the whole group on screen.
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const pickedList = useMemo(() => customers.filter((c) => picked.has(c.key)), [customers, picked]);
+  const targets = picked.size ? pickedList : visible;
+  const togglePick = (key: string) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const allVisiblePicked = visible.length > 0 && visible.every((c) => picked.has(c.key));
+  const toggleAllVisible = () =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (allVisiblePicked) visible.forEach((c) => next.delete(c.key));
+      else visible.forEach((c) => next.add(c.key));
+      return next;
+    });
+  const withPhone = targets.filter((c) => customerWaLink(c.phone, "x"));
+  const withEmail = targets.filter((c) => c.email);
   const nextUp = withPhone.find((c) => !sent.has(c.key));
   const [confirmEmail, setConfirmEmail] = useState(false);
   const [emailing, setEmailing] = useState(false);
@@ -231,7 +254,7 @@ export function CustomersView({
     }
   };
   const exportCsv = () =>
-    downloadCsv(`ccgc-customers-${segment}-${ttDay(new Date())}.csv`, customersToCsv(visible));
+    downloadCsv(`ccgc-customers-${segment}-${ttDay(new Date())}.csv`, customersToCsv(targets));
 
   if (loading)
     return (
@@ -245,7 +268,7 @@ export function CustomersView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-display text-3xl text-leaf-deep">Customers & outreach</h1>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={exportCsv} disabled={!visible.length}>
+          <Button variant="outline" onClick={exportCsv} disabled={!targets.length}>
             <Download /> Download list
           </Button>
           <Button
@@ -332,7 +355,11 @@ export function CustomersView({
       <p className="text-sm text-brown">{SEGMENTS.find((s) => s.id === segment)?.help}</p>
 
       <section className="rounded-2xl border-2 border-leaf-soft/50 bg-white p-5 shadow-sm">
-        <h2 className="text-xl font-bold text-leaf-deep">Write a message to this group</h2>
+        <h2 className="text-xl font-bold text-leaf-deep">
+          {picked.size
+            ? `Write a message to ${picked.size} selected`
+            : "Write a message to this group"}
+        </h2>
         <div className="mt-3 grid gap-3 md:grid-cols-[220px_1fr]">
           <label className="text-sm font-semibold text-brown">
             Start from
@@ -425,6 +452,33 @@ export function CustomersView({
         />
       </div>
 
+      {visible.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-leaf-deep">
+            <input
+              type="checkbox"
+              checked={allVisiblePicked}
+              onChange={toggleAllVisible}
+              className="h-4 w-4 accent-[var(--leaf-deep)]"
+            />
+            Select all {visible.length} shown
+          </label>
+          {picked.size > 0 && (
+            <>
+              <span className="text-brown">
+                {picked.size} selected. Messages, emails and downloads go to these people only.
+              </span>
+              <button
+                onClick={() => setPicked(new Set())}
+                className="font-semibold text-coral underline"
+              >
+                Clear selection
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
       {visible.length === 0 ? (
         <p className="text-brown">No customers in this group yet.</p>
       ) : (
@@ -438,50 +492,71 @@ export function CustomersView({
                 className={`rounded-2xl border-2 bg-white p-4 ${done ? "border-leaf-soft/60 opacity-80" : "border-border"}`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="text-lg font-bold text-leaf-deep">
-                      {c.name}
-                      {c.sources
-                        .filter((x) => x !== "order")
-                        .map((x) => (
-                          <span
-                            key={x}
-                            className="ml-2 rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-brown"
-                          >
-                            {SOURCE_LABEL[x]}
+                  <div className="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={picked.has(c.key)}
+                      onChange={() => togglePick(c.key)}
+                      aria-label={`Select ${c.name}`}
+                      className="mt-1.5 h-5 w-5 shrink-0 accent-[var(--leaf-deep)]"
+                    />
+                    <div>
+                      <div className="text-lg font-bold text-leaf-deep">
+                        <button
+                          onClick={() => setOpenKey(openKey === c.key ? null : c.key)}
+                          aria-expanded={openKey === c.key}
+                          title="Show order history"
+                          className="inline-flex items-center gap-1 text-left underline decoration-leaf-soft decoration-2 underline-offset-4 hover:decoration-leaf-deep"
+                        >
+                          {c.name}
+                          {openKey === c.key ? (
+                            <ChevronUp className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" />
+                          )}
+                        </button>
+                        {c.sources
+                          .filter((x) => x !== "order")
+                          .map((x) => (
+                            <span
+                              key={x}
+                              className="ml-2 rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-brown"
+                            >
+                              {SOURCE_LABEL[x]}
+                            </span>
+                          ))}
+                        {c.optIn && (
+                          <span className="ml-2 rounded-full bg-leaf-soft/20 px-2 py-0.5 text-xs font-semibold text-leaf-deep">
+                            Agreed to offers
                           </span>
-                        ))}
-                      {c.optIn && (
-                        <span className="ml-2 rounded-full bg-leaf-soft/20 px-2 py-0.5 text-xs font-semibold text-leaf-deep">
-                          Agreed to offers
-                        </span>
-                      )}
-                      {done && (
-                        <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-leaf-deep">
-                          <Check className="h-3 w-3" /> sent
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-sm text-brown">
-                      {c.phone ?? "No valid WhatsApp"}
-                      {c.email ? ` · ${c.email}` : ""}
-                    </div>
-                    <div className="mt-1 text-sm text-brown">
-                      {c.orders
-                        ? `${c.orders} ${c.orders === 1 ? "order" : "orders"} · ${money(c.spent)} spent · last order ${dateLabel(c.lastOrder)}`
-                        : "No orders yet"}
-                      {c.unfinishedAt && (
-                        <span className="ml-1 font-semibold text-coral">
-                          · unfinished checkout {dateLabel(c.unfinishedAt)}
-                          {c.unfinishedTotal ? ` (${money(c.unfinishedTotal)})` : ""}
-                        </span>
-                      )}
-                    </div>
-                    {c.notes.length > 0 && (
-                      <div className="mt-1 text-sm italic text-brown">
-                        Note: {c.notes.join(" · ")}
+                        )}
+                        {done && (
+                          <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-leaf-deep">
+                            <Check className="h-3 w-3" /> sent
+                          </span>
+                        )}
                       </div>
-                    )}
+                      <div className="text-sm text-brown">
+                        {c.phone ?? "No valid WhatsApp"}
+                        {c.email ? ` · ${c.email}` : ""}
+                      </div>
+                      <div className="mt-1 text-sm text-brown">
+                        {c.orders
+                          ? `${c.orders} ${c.orders === 1 ? "order" : "orders"} · ${money(c.spent)} spent · last order ${dateLabel(c.lastOrder)}`
+                          : "No orders yet"}
+                        {c.unfinishedAt && (
+                          <span className="ml-1 font-semibold text-coral">
+                            · unfinished checkout {dateLabel(c.unfinishedAt)}
+                            {c.unfinishedTotal ? ` (${money(c.unfinishedTotal)})` : ""}
+                          </span>
+                        )}
+                      </div>
+                      {c.notes.length > 0 && (
+                        <div className="mt-1 text-sm italic text-brown">
+                          Note: {c.notes.join(" · ")}
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {wa && (
@@ -508,6 +583,7 @@ export function CustomersView({
                     )}
                   </div>
                 </div>
+                {openKey === c.key && <CustomerHistory customer={c} orders={orders} />}
               </li>
             );
           })}

@@ -5,7 +5,7 @@ import { useVisibleRefresh } from "@/hooks/use-visible-refresh";
 import type { Consent, ExtraContact, StatsItem, StatsOrder } from "@/lib/business-stats";
 
 const ORDER_COLUMNS =
-  "id,customer_name,phone,email,total,simple_status,payment_received,required_fulfillment_date,created_at";
+  "id,order_ref,customer_name,phone,email,total,simple_status,payment_received,required_fulfillment_date,created_at";
 const ITEM_COLUMNS = "order_id,product_name,quantity,line_total";
 
 /** Every order (all statuses) plus the last 30 days of order items, for the Dashboard and Customers tabs. */
@@ -62,6 +62,7 @@ export function useBusinessData() {
 
 type ContactRow = {
   id: string;
+  import_key: string | null;
   name: string;
   phone: string | null;
   email: string | null;
@@ -109,6 +110,7 @@ export function useCustomerContacts() {
         list.push({
           source: r.source,
           id: r.id,
+          importKey: r.import_key,
           name: r.name,
           phone: r.phone,
           email: r.email,

@@ -8,6 +8,7 @@ import { normalizePhone } from "@/lib/whatsapp";
 
 export type StatsOrder = {
   id: string;
+  order_ref?: string | null;
   customer_name: string | null;
   phone: string | null;
   email: string | null;
@@ -224,6 +225,7 @@ export const SEGMENTS: { id: Segment; label: string; help: string }[] = [
 export type ExtraContact = {
   source: "account" | "old_site" | "manual";
   id?: string;
+  importKey?: string | null;
   name: string | null;
   phone: string | null;
   email: string | null;
@@ -254,6 +256,10 @@ export type Customer = {
   optIn: boolean | null;
   notes: string[];
   manualIds: string[];
+  /** Ids of this customer's orders on this site, newest first. */
+  orderIds: string[];
+  /** Keys of their old-site records, to look up old orders. */
+  importKeys: string[];
   segments: Segment[];
 };
 
@@ -315,6 +321,8 @@ export function buildCustomers(
         optIn: null,
         notes: [],
         manualIds: [],
+        orderIds: [],
+        importKeys: [],
         segments: [],
       };
       map.set(key, c);
@@ -340,6 +348,7 @@ export function buildCustomers(
     if (e) emailToKey.set(e, key);
     const c = touch(key, o.customer_name, o.phone, o.email, o.created_at);
     if (!c.sources.includes("order")) c.sources.push("order");
+    c.orderIds.unshift(o.id);
     if (o.simple_status === "cancelled") continue;
     c.orders += 1;
     c.spent += num(o.total);
@@ -384,6 +393,7 @@ export function buildCustomers(
     if (x.source === "account" && x.optIn) c.optIn = true;
     if (x.note?.trim()) c.notes.push(x.note.trim());
     if (x.source === "manual" && x.id) c.manualIds.push(x.id);
+    if (x.source === "old_site" && x.importKey) c.importKeys.push(x.importKey);
   }
 
   // A choice made at checkout is the newest word on offers, so it wins over the account setting.
