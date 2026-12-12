@@ -9,7 +9,8 @@ import { BRAIN } from "./brain-files";
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 const FALLBACK =
-  "Sorry, I'm having trouble answering right now. Cathy's team can help you straight away on WhatsApp.";
+  "I am unable to answer that at the moment, let me put you on to Cathy.";
+const FAIL = { text: FALLBACK, handoff: true, order: false, contact: false };
 
 type AiBinding = {
   run: (
@@ -38,14 +39,14 @@ export const askAssistant = createServerFn({ method: "POST" })
 
       const result = await env.AI.run(MODEL, {
         messages: [{ role: "system", content: buildChatSystemPrompt(BRAIN, topicQuery(data.messages)) }, ...data.messages],
-        max_tokens: 350,
+        max_tokens: 400,
         temperature: 0.3,
       });
-      const { text, handoff } = parseReply(replyText(result));
-      if (!text) return { text: FALLBACK, handoff: true };
-      return { text, handoff };
+      const reply = parseReply(replyText(result));
+      if (!reply.text) return FAIL;
+      return reply;
     } catch (error) {
       console.error("askAssistant failed", error);
-      return { text: FALLBACK, handoff: true };
+      return FAIL;
     }
   });

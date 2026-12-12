@@ -26,6 +26,7 @@ import { CustomerProfile, type ProfileTarget } from "@/components/site/admin/Cus
 import { OrdersPage } from "@/components/site/admin/OrdersPage";
 import { EmailAutomations } from "@/components/site/admin/EmailAutomations";
 import { ReviewsAdmin } from "@/components/site/admin/ReviewsAdmin";
+import { ChatBoard } from "@/components/site/admin/ChatBoard";
 import { OrderBannerSettings } from "@/components/site/admin/OrderBannerSettings";
 import type { Segment } from "@/lib/business-stats";
 
@@ -81,9 +82,9 @@ type Order = {
   created_at: string;
 };
 
-const MORE_LABEL: Record<string, string> = { orders: "Orders", unfinished: "Unfinished", completed: "Completed", customers: "Customers", emails: "Emails", reviews: "Reviews", messages: "Messages", settings: "Settings" };
+const MORE_LABEL: Record<string, string> = { orders: "Orders", unfinished: "Unfinished", completed: "Completed", customers: "Customers", emails: "Emails", reviews: "Reviews", chats: "Chats", messages: "Messages", settings: "Settings" };
 
-type Tab = "dashboard" | "orders" | "customers" | "emails" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished" | "reviews";
+type Tab = "dashboard" | "orders" | "customers" | "emails" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished" | "reviews" | "chats";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -198,6 +199,7 @@ function AdminPage() {
               <NavBtn small active={tab === "customers"} onClick={() => go("customers")} icon={<Users className="h-4 w-4" />} label="Customers" />
               <NavBtn small active={tab === "emails"} onClick={() => go("emails")} icon={<Mail className="h-4 w-4" />} label="Emails" />
               <NavBtn small active={tab === "reviews"} onClick={() => go("reviews")} icon={<Star className="h-4 w-4" />} label="Reviews" count={pendingReviews} />
+              <NavBtn small active={tab === "chats"} onClick={() => go("chats")} icon={<MessageCircle className="h-4 w-4" />} label="Chats" />
               <NavBtn small active={tab === "messages"} onClick={() => go("messages")} icon={<Inbox className="h-4 w-4" />} label="Messages" />
               <NavBtn small active={tab === "settings"} onClick={() => go("settings")} icon={<SettingsIcon className="h-4 w-4" />} label="Settings" />
               <button
@@ -214,7 +216,7 @@ function AdminPage() {
       <main className="mx-auto max-w-6xl px-4 py-6">
         <AdminUpdateBanner />
         {!profile && (["dashboard", "all", "monday", "wednesday", "friday", "completed"] as Tab[]).includes(tab) && <DailyQuoteBanner />}
-        {profile ? <CustomerProfile target={profile} attempts={attempts} onBack={() => setProfile(null)} /> : tab === "orders" ? <OrdersPage onOpenProfile={(orderId) => setProfile({ orderId })} /> : tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} onOpenProfile={(key) => setProfile({ key })} /> : tab === "emails" ? <EmailAutomations adminEmail={userEmail} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "reviews" ? <ReviewsAdmin onPendingCount={setPendingReviews} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : <OrdersView mode={tab} />}
+        {profile ? <CustomerProfile target={profile} attempts={attempts} onBack={() => setProfile(null)} /> : tab === "orders" ? <OrdersPage onOpenProfile={(orderId) => setProfile({ orderId })} /> : tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} onOpenProfile={(key) => setProfile({ key })} /> : tab === "emails" ? <EmailAutomations adminEmail={userEmail} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "reviews" ? <ReviewsAdmin onPendingCount={setPendingReviews} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : tab === "chats" ? <ChatBoard /> : <OrdersView mode={tab} />}
       </main>
     </div>
   );

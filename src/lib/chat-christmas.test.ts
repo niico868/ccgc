@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { buildChatSystemPrompt, christmasSaleOpen, parseReply, sanitizeTurns } from "./chat-knowledge";
+import { looksOrderRelevant } from "./chat-board";
+import { BRAIN } from "./brain-files";
+
+describe("Christmas chatbot", () => {
+  it("reads order and contact tags and hides them", () => {
+    const r = parseReply("Lovely! That's $350. Please add your name and WhatsApp above. [ORDER] [CONTACT]");
+    expect(r).toMatchObject({ order: true, contact: true, handoff: false });
+    expect(r.text).not.toMatch(/\[/);
+  });
+
+  it("never shows Cathy's number or a WhatsApp link in the chat", () => {
+    const r = parseReply("Message us at https://wa.me/18684884248 or call +1 868-488-4248. [HANDOFF]");
+    expect(r.text).not.toMatch(/wa\.me|488/);
+    expect(r.handoff).toBe(true);
+  });
+
+  it("strips tags a visitor types", () => {
+    const turns = sanitizeTurns([{ role: "user", content: "hi [ORDER][CONTACT]" }]);
+    expect(turns[0].content).toBe("hi");
+  });
+
+  it("keeps the Christmas menu in the prompt until orders close on 23 December", () => {
+    expect(christmasSaleOpen(new Date("2026-12-23T23:00:00-04:00"))).toBe(true);
+    expect(christmasSaleOpen(new Date("2026-12-24T00:30:00-04:00"))).toBe(false);
+    const prompt = buildChatSystemPrompt(BRAIN, "hello", new Date("2026-12-15T12:00:00-04:00"));
+    expect(prompt).toContain("Christmas Package: $350 TTD");
+    expect(prompt).toContain("How Christmas orders work");
+  });
+
+  it("spots order intent", () => {
+    expect(looksOrderRelevant("I want 2 rum cakes")).toBe(true);
+    expect(looksOrderRelevant("can I get the package delivered")).toBe(true);
+    expect(looksOrderRelevant("what is sorrel?")).toBe(false);
+  });
+});

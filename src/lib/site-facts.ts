@@ -44,3 +44,41 @@ export const FACTS = {
   ordering:
     "Order online at cathyscleangreenclassics.com (account optional) or on WhatsApp. Cathy's team reviews every order and confirms availability, delivery fee and payment.",
 } as const;
+
+/**
+ * Christmas 2026 menu (from Cathy's Christmas Menu card). Hard facts for the
+ * /christmas landing page and the chat assistant. Change prices here only.
+ */
+export const CHRISTMAS = {
+  year: 2026,
+  /** Last day to place a Christmas order (Trinidad time). */
+  orderCutoff: "2026-12-23",
+  orderCutoffLabel: "Wednesday 23 December 2026",
+  items: [
+    { id: "rum-cake-9", name: "Black Rum Cake 9\"", price: 150, unit: "each", note: "" },
+    { id: "rum-cake-12", name: "Black Rum Cake 12\"", price: 220, unit: "each", note: "" },
+    { id: "pastelles", name: "Pastelles", price: 150, unit: "per dozen", note: "" },
+    { id: "juice-2l", name: "Juices", price: 40, unit: "per 2 L", note: "sorrel, orange or grapefruit" },
+    { id: "chow-chow", name: "Chow Chow", price: 25, unit: "each", note: "" },
+  ],
+  package: {
+    name: "Christmas Package",
+    price: 350,
+    was: 402,
+    save: 52,
+    includes: ["9\" black rum cake", "15 pastelles", "2 L juice", "chow chow or pepper sauce", "a surprise treat"],
+  },
+} as const;
+
+/** One plain-text block of the Christmas menu for the chat assistant. */
+export function christmasFactsText() {
+  const items = CHRISTMAS.items
+    .map((i) => `- ${i.name}: $${i.price} TTD ${i.unit}${i.note ? ` (${i.note})` : ""}`)
+    .join("\n");
+  const p = CHRISTMAS.package;
+  return [
+    `Christmas ${CHRISTMAS.year} menu (orders close ${CHRISTMAS.orderCutoffLabel}):`,
+    items,
+    `- ${p.name}: $${p.price} TTD (was $${p.was}, save $${p.save}). Includes ${p.includes.join(", ")}.`,
+  ].join("\n");
+}
