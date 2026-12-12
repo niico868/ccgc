@@ -13,11 +13,13 @@ import { isOverduePending, isNewOrder } from "@/lib/order-reliability";
 import {
   Phone, MessageCircle, Copy, Mail, ChevronDown, ChevronUp, RefreshCw,
   Search, LogOut, ClipboardList, CheckSquare, CalendarDays, Inbox, Settings as SettingsIcon,
-  Download, Trash2, BarChart3, Users, Star, ListChecks,
+  Download, Trash2, BarChart3, Users, Star, ListChecks, Menu, X,
 } from "lucide-react";
 import { ordersToCsv, downloadCsv } from "@/lib/orders-csv";
 import { AdminUpdateBanner } from "@/components/site/AdminUpdateBanner";
 import { DailyQuoteBanner } from "@/components/site/DailyQuoteBanner";
+import { hideOnScrollClass, useHideOnScroll } from "@/hooks/use-hide-on-scroll";
+import logoAsset from "@/assets/ccgc-nav-logo.png.asset.json";
 import { BusinessDashboard } from "@/components/site/admin/BusinessDashboard";
 import { CustomersView } from "@/components/site/admin/CustomersView";
 import { CustomerProfile, type ProfileTarget } from "@/components/site/admin/CustomerProfile";
@@ -79,6 +81,8 @@ type Order = {
   created_at: string;
 };
 
+const MORE_LABEL: Record<string, string> = { orders: "Orders", unfinished: "Unfinished", completed: "Completed", customers: "Customers", emails: "Emails", reviews: "Reviews", messages: "Messages", settings: "Settings" };
+
 type Tab = "dashboard" | "orders" | "customers" | "emails" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished" | "reviews";
 
 function AdminPage() {
@@ -91,7 +95,10 @@ function AdminPage() {
   const openSegment = (s: Segment) => { setSegment(s); setTab("customers"); };
   // A customer's profile opens over whichever tab it was opened from; Back returns there.
   const [profile, setProfile] = useState<ProfileTarget | null>(null);
-  const go = (t: Tab) => { setProfile(null); setTab(t); };
+  const [menuOpen, setMenuOpen] = useState(false);
+  const go = (t: Tab) => { setProfile(null); setTab(t); setMenuOpen(false); window.scrollTo({ top: 0 }); };
+  // The bar slides away while scrolling down and comes back on any scroll up.
+  const barHidden = useHideOnScroll(menuOpen);
   const [attempts, setAttempts] = useState<CheckoutAttempt[]>([]);
   const [attemptsLoading, setAttemptsLoading] = useState(true);
   const loadAttempts = useCallback(async () => {
@@ -114,7 +121,9 @@ function AdminPage() {
     if (!isAdmin) return;
     void Promise.resolve(supabase.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")).then(({ count }) => setPendingReviews(count ?? 0));
   }, [isAdmin]);
+  const moreActive = !profile && !(["dashboard", "all", "monday", "wednesday", "friday"] as Tab[]).includes(tab);
   const unfinishedCount = attempts.filter((a) => (a.stage === "failed" || a.stage === "submit_clicked") && !a.contacted_at).length;
+  const menuBadge = unfinishedCount + pendingReviews;
 
   useEffect(() => {
     (async () => {
@@ -154,34 +163,51 @@ function AdminPage() {
 
   return (
     <div className="min-h-screen bg-cream/40">
-      <header className="sticky top-0 z-30 border-b-2 border-leaf-deep/15 bg-white shadow-sm">
-        <div className="mx-auto max-w-6xl space-y-2 px-4 py-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-display text-2xl text-leaf-deep">Cathy's Dashboard</div>
-            <nav className="flex flex-wrap gap-2" aria-label="Orders">
-              <NavBtn active={tab === "dashboard"} onClick={() => go("dashboard")} icon={<BarChart3 className="h-5 w-5" />} label="Dashboard" />
-              <NavBtn active={tab === "all"} onClick={() => go("all")} icon={<ClipboardList className="h-5 w-5" />} label="All" />
-              <NavBtn active={tab === "monday"} onClick={() => go("monday")} icon={<CalendarDays className="h-5 w-5" />} label="Monday" />
-              <NavBtn active={tab === "wednesday"} onClick={() => go("wednesday")} icon={<CalendarDays className="h-5 w-5" />} label="Wednesday" />
-              <NavBtn active={tab === "friday"} onClick={() => go("friday")} icon={<CalendarDays className="h-5 w-5" />} label="Friday" />
+      <header className={`sticky top-0 z-30 border-b-2 border-leaf-deep/15 bg-white/95 shadow-sm backdrop-blur ${hideOnScrollClass(barHidden)}`}>
+        <div className="mx-auto max-w-6xl px-3 py-2 sm:px-4">
+          <Link to="/" className="flex w-fit items-center gap-2" title="Go to the website">
+            <img src={logoAsset.url} alt="Cathy's Clean Green Classics" className="h-9 w-auto object-contain" />
+            <span className="text-display text-xl leading-none text-leaf-deep sm:text-2xl">Cathy's Dashboard</span>
+          </Link>
+          <div className="mt-2 flex items-center gap-1.5">
+            <nav className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto" aria-label="Orders">
+              <NavBtn small active={!profile && tab === "dashboard"} onClick={() => go("dashboard")} icon={<BarChart3 className="h-4 w-4" />} label="Dashboard" phoneIconOnly />
+              <NavBtn small active={!profile && tab === "all"} onClick={() => go("all")} label="ALL" />
+              <NavBtn small active={!profile && tab === "monday"} onClick={() => go("monday")} label="MON" />
+              <NavBtn small active={!profile && tab === "wednesday"} onClick={() => go("wednesday")} label="WED" />
+              <NavBtn small active={!profile && tab === "friday"} onClick={() => go("friday")} label="FRI" />
             </nav>
-          </div>
-          <nav className="flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-2" aria-label="More admin sections">
-            <NavBtn small active={tab === "orders"} onClick={() => go("orders")} icon={<ListChecks className="h-4 w-4" />} label="Orders" />
-            <NavBtn small active={tab === "unfinished"} onClick={() => go("unfinished")} icon={<Inbox className="h-4 w-4" />} label="Unfinished" count={unfinishedCount} />
-            <NavBtn small active={tab === "completed"} onClick={() => go("completed")} icon={<CheckSquare className="h-4 w-4" />} label="Completed" />
-            <NavBtn small active={tab === "customers"} onClick={() => go("customers")} icon={<Users className="h-4 w-4" />} label="Customers" />
-            <NavBtn small active={tab === "emails"} onClick={() => go("emails")} icon={<Mail className="h-4 w-4" />} label="Emails" />
-            <NavBtn small active={tab === "reviews"} onClick={() => go("reviews")} icon={<Star className="h-4 w-4" />} label="Reviews" count={pendingReviews} />
-            <NavBtn small active={tab === "messages"} onClick={() => go("messages")} icon={<Inbox className="h-4 w-4" />} label="Messages" />
-            <NavBtn small active={tab === "settings"} onClick={() => go("settings")} icon={<SettingsIcon className="h-4 w-4" />} label="Settings" />
             <button
-              onClick={signOut}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-brown hover:bg-secondary"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-expanded={menuOpen}
+              aria-controls="admin-more-menu"
+              className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${moreActive || menuOpen ? "border-leaf-deep bg-leaf-deep text-cream" : "border-border bg-white text-leaf-deep hover:bg-secondary"}`}
             >
-              <LogOut className="h-4 w-4" /> Sign out
+              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              <span className="hidden sm:inline">{moreActive ? MORE_LABEL[tab] ?? "More" : "More"}</span>
+              {menuBadge > 0 && !menuOpen && (
+                <span className="absolute -right-1.5 -top-1.5 rounded-full bg-coral px-1.5 text-xs font-bold text-cream">{menuBadge}</span>
+              )}
             </button>
-          </nav>
+          </div>
+          {menuOpen && (
+            <nav id="admin-more-menu" className="mt-2 grid grid-cols-2 gap-1.5 border-t border-border/60 pt-2 sm:grid-cols-4" aria-label="More admin sections">
+              <NavBtn small active={tab === "orders"} onClick={() => go("orders")} icon={<ListChecks className="h-4 w-4" />} label="Orders" />
+              <NavBtn small active={tab === "unfinished"} onClick={() => go("unfinished")} icon={<Inbox className="h-4 w-4" />} label="Unfinished" count={unfinishedCount} />
+              <NavBtn small active={tab === "completed"} onClick={() => go("completed")} icon={<CheckSquare className="h-4 w-4" />} label="Completed" />
+              <NavBtn small active={tab === "customers"} onClick={() => go("customers")} icon={<Users className="h-4 w-4" />} label="Customers" />
+              <NavBtn small active={tab === "emails"} onClick={() => go("emails")} icon={<Mail className="h-4 w-4" />} label="Emails" />
+              <NavBtn small active={tab === "reviews"} onClick={() => go("reviews")} icon={<Star className="h-4 w-4" />} label="Reviews" count={pendingReviews} />
+              <NavBtn small active={tab === "messages"} onClick={() => go("messages")} icon={<Inbox className="h-4 w-4" />} label="Messages" />
+              <NavBtn small active={tab === "settings"} onClick={() => go("settings")} icon={<SettingsIcon className="h-4 w-4" />} label="Settings" />
+              <button
+                onClick={signOut}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-brown hover:bg-secondary"
+              >
+                <LogOut className="h-4 w-4" /> Sign out
+              </button>
+            </nav>
+          )}
         </div>
       </header>
 
@@ -194,17 +220,18 @@ function AdminPage() {
   );
 }
 
-function NavBtn({ active, onClick, icon, label, count = 0, small = false }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count?: number; small?: boolean }) {
+function NavBtn({ active, onClick, icon, label, count = 0, small = false, phoneIconOnly = false }: { active: boolean; onClick: () => void; icon?: React.ReactNode; label: string; count?: number; small?: boolean; phoneIconOnly?: boolean }) {
   const size = small ? "gap-1.5 rounded-lg border px-3 py-1.5 text-sm" : "gap-2 rounded-xl border-2 px-4 py-2 text-base";
   return (
     <button
       onClick={onClick}
       aria-current={active ? "page" : undefined}
-      className={`inline-flex items-center font-semibold transition ${size} ${
+      title={phoneIconOnly ? label : undefined}
+      className={`inline-flex shrink-0 items-center font-semibold transition ${size} ${
         active ? "border-leaf-deep bg-leaf-deep text-cream" : "border-border bg-white text-leaf-deep hover:bg-secondary"
       }`}
     >
-      {icon} {label}{count > 0 && <span className="rounded-full bg-coral px-2 py-0.5 text-xs font-bold text-cream">{count}</span>}
+      {icon} {phoneIconOnly ? <span className="sr-only sm:not-sr-only">{label}</span> : label}{count > 0 && <span className="rounded-full bg-coral px-2 py-0.5 text-xs font-bold text-cream">{count}</span>}
     </button>
   );
 }

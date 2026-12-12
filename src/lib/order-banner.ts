@@ -16,7 +16,7 @@ export type OrderBanner = {
 
 export const DEFAULT_ORDER_BANNER: OrderBanner = {
   enabled: true,
-  close_date: "2026-12-18",
+  close_date: "2026-12-23",
   message: "Holiday orders close off on {date}. Get yours in early!",
 };
 

@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import logoAsset from "@/assets/ccgc-nav-logo.png.asset.json";
+import { hideOnScrollClass, useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 
 const NAV = [
   { to: "/salads", label: "Salads" },
@@ -31,6 +32,7 @@ export function Header() {
   const router = useRouter();
   const badgeReady = minMet;
   const prevFoodRef = useRef(foodCount);
+  const hidden = useHideOnScroll(open);
 
   useEffect(() => {
     if (prevFoodRef.current < FOOD_MIN && foodCount >= FOOD_MIN) {
@@ -67,7 +69,7 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/50 bg-white/78 backdrop-blur-xl">
+    <header className={`sticky top-0 z-40 border-b border-white/50 bg-white/78 backdrop-blur-xl ${hideOnScrollClass(hidden)}`}>
       <div className="mx-auto flex h-24 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-3" onClick={() => setOpen(false)}>
           <div className="relative flex items-center justify-center rounded-[28px] bg-[radial-gradient(circle_at_center,rgba(246,233,107,0.55)_0%,rgba(183,232,91,0.2)_45%,transparent_75%)] px-1 py-0.5">

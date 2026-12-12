@@ -15,6 +15,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [signedIn, setSignedIn] = useState(false);
   const hideFooter = pathname === "/contact";
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const hideChat = pathname.startsWith("/admin");
   const hideSignupBand = pathname === "/auth" || pathname === "/account" || signedIn;
   // Google OAuth verification: the home page and legal pages must be readable without a sign-in prompt covering them.
@@ -30,7 +31,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Header />
+      {/* The admin page has its own slim bar: no basket, account or site menu there. */}
+      {!isAdmin && <Header />}
       <main className="flex-1">{children}</main>
       {!hideSignupBand && <SignupCtaBand />}
       {!hideFooter && <Footer />}
