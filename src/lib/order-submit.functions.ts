@@ -9,7 +9,7 @@ export type SubmitOrderItem = {
   name: string;
   unitPrice: number;
   quantity: number;
-  category: "salad" | "meal" | "juice";
+  category: "salad" | "meal" | "juice" | "christmas";
   protein?: string;
   size?: string;
   seafood?: boolean;
@@ -64,7 +64,7 @@ export const submitOrder = createServerFn({ method: "POST" })
     for (const it of data.items) {
       const qty = Number(it.quantity) || 0;
       if (qty < 1) throw new Error("Invalid item quantity");
-      if (it.category === "salad" || it.category === "meal") food += qty;
+      if (it.category === "salad" || it.category === "meal" || it.category === "christmas") food += qty;
       else if (it.category === "juice") drink += qty;
     }
     if (data.fulfillment === "Delivery" && food > 0 && food < 5) throw new Error(`Food minimum not met: 5 required, ${food} provided`);

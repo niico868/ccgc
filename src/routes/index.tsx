@@ -13,6 +13,7 @@ import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { StickyNote } from "@/components/site/StickyNote";
 import { Reviews } from "@/components/site/Reviews";
 import { OrderCloseBanner } from "@/components/site/OrderCloseBanner";
+import { ChristmasPromoStrip } from "@/components/site/ChristmasPromoStrip";
 
 const TITLE = "Fresh Salads, Meals & Cold-Pressed Juices in Trinidad | Cathy's Clean Green Classics";
 const DESC = "Order made-to-order salads, hearty homestyle meals and diabetic-friendly cold-pressed juices. Fresh from Trinidad and Tobago, with delivery and pickup.";
@@ -41,6 +42,7 @@ function Home() {
   useEffect(() => { setMeals(activeMeals()); const timer = setInterval(() => setMeals(activeMeals()), 30000); return () => clearInterval(timer); }, []);
   return (
     <>
+      <ChristmasPromoStrip />
       <OrderCloseBanner />
 
       <section className="relative isolate overflow-hidden">

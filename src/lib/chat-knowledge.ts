@@ -7,13 +7,39 @@
  */
 import type { BrainFile } from "./brain";
 import { selectBrainFiles } from "./brain";
-import { FACTS, SITE_URL } from "./site-facts";
+import { CHRISTMAS, FACTS, SITE_URL, christmasFactsText } from "./site-facts";
 import { ttParts, nextSaladDays } from "./fulfillment";
 import { currentMenuWeekMonday, mealsForDate, menuForDate, menuWeekLabel } from "./menu-rotation";
 import { JUICES, MENU_A_MEALS, MENU_B_MEALS, SALADS, type MenuItem } from "./menu-data";
 
 /** Marker the model adds when a person should take over; the widget turns it into a WhatsApp button. */
 export const HANDOFF_TOKEN = "[HANDOFF]";
+/** Marker for a conversation that is about placing an order (unlocks the WhatsApp link). */
+export const ORDER_TOKEN = "[ORDER]";
+/** Marker for "an order was chosen or Cathy must follow up": the chat asks for name and contact. */
+export const CONTACT_TOKEN = "[CONTACT]";
+const TOKENS = [HANDOFF_TOKEN, ORDER_TOKEN, CONTACT_TOKEN];
+
+function stripTokens(text: string) {
+  return TOKENS.reduce((t, tok) => t.replaceAll(tok, ""), text);
+}
+
+const ttToday = (now: Date) => {
+  const p = ttParts(now);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${p.year}-${two(p.month)}-${two(p.day)}`;
+};
+const LAST_CHRISTMAS_DAY = [CHRISTMAS.orderCutoff, ...CHRISTMAS.lunches.map((l) => l.date)].sort().at(-1)!;
+
+/** Christmas treat orders are still open (until the 23 December cutoff). */
+export function christmasSaleOpen(now = new Date()) {
+  return ttToday(now) <= CHRISTMAS.orderCutoff;
+}
+
+/** The Christmas topic rides along with every message until the last Christmas lunch day. */
+export function christmasSeason(now = new Date()) {
+  return ttToday(now) <= LAST_CHRISTMAS_DAY;
+}
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 
@@ -52,6 +78,7 @@ function menuBlock(now: Date) {
   const next = nextSaladDays(1, now)[0];
   return [
     `Next order day still open: ${next ? next.label : "see the website"}.`,
+    `Holiday break: salad and meal deliveries stopped after Friday 11 December 2026 and restart Monday 4 January 2027. Customers can order now for 4 January or later. The only food made on Friday 18 December is the Christmas Lunch.`,
     ``,
     `Meals this week, ${menuWeekLabel(monday)} (Menu ${current}):`,
     ...mealsForDate(monday).map(dish),
@@ -78,6 +105,8 @@ export function topicQuery(turns: ChatTurn[]) {
 
 export function buildChatSystemPrompt(brain: BrainFile[], query: string, now = new Date()) {
   const files = selectBrainFiles(brain, query);
+  const xmas = brain.find((f) => f.name === "christmas");
+  if (xmas && christmasSeason(now) && !files.includes(xmas)) files.push(xmas);
   const core = files.filter((f) => f.always);
   const topics = files.filter((f) => !f.always);
   return [
@@ -85,6 +114,7 @@ export function buildChatSystemPrompt(brain: BrainFile[], query: string, now = n
     `RIGHT NOW: ${nowLine(now)}.`,
     `# Key facts\n${factsBlock()}`,
     `# Menu\n${menuBlock(now)}`,
+    `# Christmas menu\n${christmasFactsText()}${christmasSaleOpen(now) ? "" : "\nChristmas TREAT orders are now CLOSED (lunches follow their own dates)."}`,
     ...topics.map((f) => `# ${f.title}\n${f.body.replace(/^#/gm, "##")}`),
   ].join("\n\n");
 }
@@ -102,7 +132,7 @@ export function sanitizeTurns(input: unknown): ChatTurn[] {
     )
     .map((t) => ({
       role: t.role,
-      content: t.content.replaceAll(HANDOFF_TOKEN, "").trim().slice(0, CHAT_LIMITS.maxCharsPerMessage),
+      content: stripTokens(t.content).trim().slice(0, CHAT_LIMITS.maxCharsPerMessage),
     }))
     .filter((t) => t.content.length > 0)
     .slice(-CHAT_LIMITS.maxTurns);
@@ -110,9 +140,24 @@ export function sanitizeTurns(input: unknown): ChatTurn[] {
   return turns;
 }
 
-/** Split the model's reply into display text and a handoff flag. */
-export function parseReply(raw: string): { text: string; handoff: boolean } {
-  const handoff = raw.includes(HANDOFF_TOKEN);
-  const text = raw.replaceAll(HANDOFF_TOKEN, "").trim();
-  return { text, handoff };
+/** Remove anything that would list Cathy's number or a WhatsApp link inside the chat. */
+export function scrubContact(text: string) {
+  return text
+    .replace(/https?:\/\/(api\.)?wa\.me\/\S*/gi, "")
+    .replace(/wa\.me\/\S*/gi, "")
+    .replace(/(\+?1[\s-]?)?(\(?868\)?[\s-]?)?488[\s-]?4248/g, "Cathy")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+export type ParsedReply = { text: string; handoff: boolean; order: boolean; contact: boolean };
+
+/** Split the model's reply into display text and flags. */
+export function parseReply(raw: string): ParsedReply {
+  return {
+    text: scrubContact(stripTokens(raw)),
+    handoff: raw.includes(HANDOFF_TOKEN),
+    order: raw.includes(ORDER_TOKEN),
+    contact: raw.includes(CONTACT_TOKEN),
+  };
 }

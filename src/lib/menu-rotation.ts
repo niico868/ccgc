@@ -1,5 +1,6 @@
 import { ttParts, saladDaysAhead } from "./fulfillment";
 import { MENU_A_MEALS, MENU_B_MEALS } from "./menu-data";
+import { basketChristmasDate, christmasDayLabel, christmasDayOpen, isChristmasLunch, isChristmasOnlyDate, lunchDate } from "./christmas-lunch";
 
 const WEEK_MS = 7 * 86400000;
 const ANCHOR = Date.UTC(2026, 9, 19);
@@ -40,12 +41,31 @@ export function menuWeekLabel(date: string) {
   return `Menu for deliveries ${shortDay(monday)}, ${shortDay(addDays(monday, 2))} & ${shortDay(addDays(monday, 4))}`;
 }
 export const PICKUP_LOCATIONS = ["Trincity (2 PM to 5 PM)", "St. Clair (11 AM to 1 PM)"] as const;
-export function unavailableMeals(items: { itemId: string; category: string }[], date: string) {
+export function unavailableMeals<T extends { itemId: string; category: string }>(items: T[], date: string): T[] {
+  const lunches = items.filter((i) => isChristmasLunch(i) && lunchDate(i) !== date);
+  if (date && isChristmasOnlyDate(date)) {
+    // A Christmas-lunch-only day (Fri 18 Dec, inside the holiday pause): everything else is unavailable.
+    return [...items.filter((i) => !isChristmasLunch(i)), ...lunches];
+  }
   if (!date) return items.filter((i) => i.category === "meal");
   const available = new Set(mealsForDate(date).map((i) => i.id));
-  return items.filter((i) => (i.category === "meal" || i.itemId.startsWith("meal-")) && !available.has(i.itemId));
+  return [
+    ...items.filter((i) => !isChristmasLunch(i) && (i.category === "meal" || i.itemId.startsWith("meal-")) && !available.has(i.itemId)),
+    ...lunches,
+  ];
 }
 export function validateOrderAvailability(items: { itemId: string; category: string }[], date: string, now = new Date()) {
+  const xmas = basketChristmasDate(items);
+  if (xmas.error) throw new Error(xmas.error);
+  if (xmas.date) {
+    if (date !== xmas.date) throw new Error(`Your Christmas lunch is for ${christmasDayLabel(xmas.date)}. The date is set for you; please don't change it.`);
+    if (!christmasDayOpen(xmas.date, now)) throw new Error(`Orders for ${christmasDayLabel(xmas.date)} are closed.`);
+  }
+  if (isChristmasOnlyDate(date)) {
+    if (items.some((i) => !isChristmasLunch(i))) throw new Error(`Only the Christmas Lunch is made on ${christmasDayLabel(date)}. Salads and meals are back from Monday 4 January.`);
+    if (!xmas.date) throw new Error("Choose an available Monday, Wednesday or Friday within six months.");
+    return;
+  }
   if (!saladDaysAhead(6, now).some((day) => day.value === date)) throw new Error("Choose an available Monday, Wednesday or Friday within six months. Same-day orders close at 8 AM Trinidad time.");
   if (unavailableMeals(items, date).length) throw new Error("Some meals are not available for your chosen week. Remove them or change the date.");
 }

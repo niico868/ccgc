@@ -1,6 +1,6 @@
 import { photoSrcSet } from "@/lib/utils";
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useBasket } from "@/lib/basket";
 import type { MenuItem } from "@/lib/menu-data";
@@ -10,9 +10,12 @@ import { PhotoCarousel } from "./PhotoCarousel";
 import { validateOrderAvailability } from "@/lib/menu-rotation";
 import { Button } from "@/components/ui/button";
 import { FavoriteButton } from "./FavoriteButton";
+import { christmasDayLabel, christmasDayOpen } from "@/lib/christmas-lunch";
 
 export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnly?: boolean }) {
-  const { add, fulfillmentDate } = useBasket();
+  const { add, fulfillmentDate, lines } = useBasket();
+  const navigate = useNavigate();
+  const isXmas = item.category === "christmas";
   const [protein, setProtein] = useState(item.proteinOptions?.[0] ?? "");
   const [sizeIdx, setSizeIdx] = useState(0);
   const [excluded, setExcluded] = useState<string[]>([]);
@@ -21,7 +24,8 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
 
   const size = item.sizes?.[sizeIdx];
   const basePrice = size ? size.price : item.price;
-  const seafood = !!protein && PREMIUM_PROTEINS.includes(protein);
+  // Christmas lunches are one price whatever the protein.
+  const seafood = !isXmas && !!protein && PREMIUM_PROTEINS.includes(protein);
   const seafoodAdd = seafood ? PREMIUM_SURCHARGE : 0;
   const unitPrice = basePrice + seafoodAdd;
 
@@ -29,7 +33,10 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
     setExcluded((p) => (p.includes(ing) ? p.filter((x) => x !== ing) : [...p, ing]));
 
   const onAdd = () => {
-    try { validateOrderAvailability([{ itemId: item.id, category: item.category }], fulfillmentDate); }
+    // A Christmas lunch carries its own date; check it against what's already in the basket.
+    const date = isXmas && item.date ? item.date : fulfillmentDate;
+    const check = isXmas ? [...lines, { itemId: item.id, category: item.category }] : [{ itemId: item.id, category: item.category }];
+    try { validateOrderAvailability(check, date); }
     catch (err) { toast.error(err instanceof Error ? err.message : "Please choose a date first."); return; }
     add({
       itemId: item.id,
@@ -46,6 +53,7 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
     });
     toast.success(`${qty} × ${item.name} added`);
     setQty(1);
+    if (isXmas) void navigate({ to: "/basket" });
   };
 
   return (
@@ -77,6 +85,7 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
               {item.category === "salad" && "Mix & match, 5 item food minimum for delivery"}
               {item.category === "meal" && "Mix & match, 5 item food minimum for delivery"}
               {item.category === "juice" && "Mix & match, 6 drink minimum for delivery"}
+              {isXmas && item.date && christmasDayLabel(item.date)}
             </div>
           </div>
           {seafood && (
@@ -134,7 +143,7 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[11px] text-brown">{PROTEIN_COPY}</p>
+            <p className="mt-1.5 text-[11px] text-brown">{isXmas ? "Same price for every protein." : PROTEIN_COPY}</p>
           </div>
         )}
 
@@ -202,9 +211,10 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
           </div>
           <button
             onClick={onAdd}
-            className="btn-glow inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-leaf-deep text-sm font-semibold text-white"
+            disabled={isXmas && !!item.date && !christmasDayOpen(item.date)}
+            className="btn-glow inline-flex h-11 flex-1 disabled:opacity-50 items-center justify-center gap-2 rounded-full bg-leaf-deep text-sm font-semibold text-white"
           >
-            <ShoppingBasket className="h-4 w-4" /> Add to Basket
+            <ShoppingBasket className="h-4 w-4" /> {isXmas ? "ORDER NOW" : "Add to Basket"}
           </button>
         </div>
       </div>

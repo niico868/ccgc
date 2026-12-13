@@ -10,6 +10,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { FirstTimerCard } from "@/components/site/OrderRules";
 import { supabase } from "@/integrations/supabase/client";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
+import { christmasDayLabel } from "@/lib/christmas-lunch";
 import { PICKUP_LOCATIONS, validateOrderAvailability } from "@/lib/menu-rotation";
 import { submitOrder } from "@/lib/order-submit.functions";
 import { waLink, normalizePhone, PHONE_HELP, PHONE_ERROR } from "@/lib/whatsapp";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/checkout")({
 });
 
 function Checkout() {
-  const { attemptKey, lines, subtotal, clear, minMet, foodOk, drinkOk, foodCount, drinkCount, fulfillmentDate, fulfillment, setFulfillment, unavailableLines } = useBasket();
+  const { attemptKey, lines, subtotal, clear, minMet, foodOk, drinkOk, foodCount, drinkCount, fulfillmentDate, fulfillment, setFulfillment, unavailableLines, christmasDate } = useBasket();
   const navigate = useNavigate();
   const runSubmit = useServerFn(submitOrder);
   const [submitting, setSubmitting] = useState(false);
@@ -138,7 +139,7 @@ function Checkout() {
     const selectedDay = saladDays.find((d) => d.value === fulfillmentDate);
     const notesCombined = [
       form.notes?.trim(),
-      selectedDay ? `Fulfillment day: ${selectedDay.label}` : "",
+      selectedDay ? `Fulfillment day: ${selectedDay.label}` : christmasDate ? `Fulfillment day: ${christmasDayLabel(christmasDate)} (Christmas lunch)` : "",
       form.splitDelivery ? `Split bundle: ${form.splitNotes?.trim() || "(see notes)"}` : "",
       fulfillment === "Delivery" ? `Zone: ${form.deliveryZone}` : "",
     ].filter(Boolean).join(" · ");

@@ -44,3 +44,52 @@ export const FACTS = {
   ordering:
     "Order online at cathyscleangreenclassics.com (account optional) or on WhatsApp. Cathy's team reviews every order and confirms availability, delivery fee and payment.",
 } as const;
+
+/**
+ * Christmas 2026 menu (from Cathy's Christmas Menu card). Hard facts for the
+ * /christmas landing page and the chat assistant. Change prices here only.
+ */
+export const CHRISTMAS = {
+  year: 2026,
+  /** Last day to place a Christmas order (Trinidad time). */
+  orderCutoff: "2026-12-23",
+  orderCutoffLabel: "Wednesday 23 December 2026",
+  items: [
+    { id: "rum-cake-9", name: "Black Rum Cake 9\"", price: 150, unit: "each", note: "" },
+    { id: "rum-cake-12", name: "Black Rum Cake 12\"", price: 220, unit: "each", note: "" },
+    { id: "pastelles", name: "Pastelles", price: 150, unit: "per dozen", note: "" },
+    { id: "juice-2l", name: "Juices", price: 40, unit: "per 2 L", note: "sorrel, orange or grapefruit" },
+    { id: "chow-chow", name: "Chow Chow", price: 25, unit: "each", note: "" },
+  ],
+  lunches: [
+    { name: "Christmas Lunch", date: "2026-12-18", day: "Friday 18 December 2026 (one day only)" },
+  ],
+  lunchPrice: 80,
+  lunchProteins: ["Chicken", "Fish", "Turkey", "Ham"],
+  lunchOrdering:
+    "Ordered on the website like any other dish: tap ORDER NOW on the Christmas page or the dish page, pick the protein and how many, and check out. Made on Friday 18 December only. The lunch sets the date. Lunch orders close at 8 AM on Friday 18 December. Salads and meals are paused that day: only the Christmas Lunch is made. Delivery needs at least 5 food items; pickup has no minimum.",
+  package: {
+    name: "Christmas Package",
+    price: 350,
+    was: 402,
+    save: 52,
+    includes: ["9\" black rum cake", "15 pastelles", "2 L juice", "chow chow or pepper sauce", "a surprise treat"],
+  },
+} as const;
+
+/** One plain-text block of the Christmas menu for the chat assistant. */
+export function christmasFactsText() {
+  const items = CHRISTMAS.items
+    .map((i) => `- ${i.name}: $${i.price} TTD ${i.unit}${i.note ? ` (${i.note})` : ""}`)
+    .join("\n");
+  const p = CHRISTMAS.package;
+  return [
+    `Christmas ${CHRISTMAS.year} menu (orders close ${CHRISTMAS.orderCutoffLabel}):`,
+    items,
+    `- ${p.name}: $${p.price} TTD (was $${p.was}, save $${p.save}). Includes ${p.includes.join(", ")}.`,
+    ``,
+    `Christmas lunches: $${CHRISTMAS.lunchPrice} TTD per lunch, same price for every protein (${CHRISTMAS.lunchProteins.join(", ")}).`,
+    ...CHRISTMAS.lunches.map((l) => `- ${l.name}: ${l.day}. Order at ${SITE_URL}/christmas`),
+    `- How to order a lunch: ${CHRISTMAS.lunchOrdering}`,
+  ].join("\n");
+}

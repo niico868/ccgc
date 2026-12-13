@@ -17,6 +17,7 @@ import { Route as AdminSeoRouteImport } from './routes/admin-seo'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BasketRouteImport } from './routes/basket'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ChristmasRouteImport } from './routes/christmas'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as GalleryRouteImport } from './routes/gallery'
@@ -71,6 +72,11 @@ const BasketRoute = BasketRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChristmasRoute = ChristmasRouteImport.update({
+  id: '/christmas',
+  path: '/christmas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/basket': typeof BasketRoute
   '/checkout': typeof CheckoutRoute
+  '/christmas': typeof ChristmasRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/gallery': typeof GalleryRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/basket': typeof BasketRoute
   '/checkout': typeof CheckoutRoute
+  '/christmas': typeof ChristmasRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/gallery': typeof GalleryRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/basket': typeof BasketRoute
   '/checkout': typeof CheckoutRoute
+  '/christmas': typeof ChristmasRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/gallery': typeof GalleryRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/basket'
     | '/checkout'
+    | '/christmas'
     | '/contact'
     | '/faq'
     | '/gallery'
@@ -261,6 +271,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/basket'
     | '/checkout'
+    | '/christmas'
     | '/contact'
     | '/faq'
     | '/gallery'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/basket'
     | '/checkout'
+    | '/christmas'
     | '/contact'
     | '/faq'
     | '/gallery'
@@ -312,6 +324,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BasketRoute: typeof BasketRoute
   CheckoutRoute: typeof CheckoutRoute
+  ChristmasRoute: typeof ChristmasRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
   GalleryRoute: typeof GalleryRoute
@@ -385,6 +398,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/christmas': {
+      id: '/christmas'
+      path: '/christmas'
+      fullPath: '/christmas'
+      preLoaderRoute: typeof ChristmasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -504,6 +524,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BasketRoute: BasketRoute,
   CheckoutRoute: CheckoutRoute,
+  ChristmasRoute: ChristmasRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
   GalleryRoute: GalleryRoute,
