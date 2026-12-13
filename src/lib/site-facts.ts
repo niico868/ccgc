@@ -62,13 +62,12 @@ export const CHRISTMAS = {
     { id: "chow-chow", name: "Chow Chow", price: 25, unit: "each", note: "" },
   ],
   lunches: [
-    { name: "Christmas Lunch", date: "2026-12-18", day: "Friday 18 December 2026" },
-    { name: "Christmas Eve Lunch", date: "2026-12-24", day: "Thursday 24 December 2026" },
+    { name: "Christmas Lunch", date: "2026-12-18", day: "Friday 18 December 2026 (one day only)" },
   ],
   lunchPrice: 80,
   lunchProteins: ["Chicken", "Fish", "Turkey", "Ham"],
   lunchOrdering:
-    "Ordered on the website like any other dish: tap ORDER NOW on the Christmas page or the dish page, pick the protein and how many, and check out. The lunch sets the date. Orders close at 8 AM on the day. Delivery needs at least 5 food items; pickup has no minimum.",
+    "Ordered on the website like any other dish: tap ORDER NOW on the Christmas page or the dish page, pick the protein and how many, and check out. Made on Friday 18 December only. The lunch sets the date. Lunch orders close at 8 AM on Friday 18 December. Salads and meals are paused that day: only the Christmas Lunch is made. Delivery needs at least 5 food items; pickup has no minimum.",
   package: {
     name: "Christmas Package",
     price: 350,

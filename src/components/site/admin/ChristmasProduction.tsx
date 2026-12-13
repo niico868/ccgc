@@ -8,7 +8,7 @@ import { christmasProduction, type ProductionOrder } from "@/lib/christmas-produ
 
 const REFRESH_MS = 60_000;
 
-/** Admin > Christmas: how many lunches to make, by protein, for 18 Dec, 24 Dec and both. */
+/** Admin > Christmas: how many Christmas lunches to make, by protein, for Friday 18 December. */
 export function ChristmasProduction() {
   const [orders, setOrders] = useState<ProductionOrder[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,7 +74,7 @@ export function ChristmasProduction() {
         ))}
         <Card strong title="Both days" sub="Combined Christmas totals" byProtein={combined.byProtein} total={combined.total} count={combined.orders} />
       </div>
-      <p className="text-sm text-brown">The orders themselves are in the Orders and ALL tabs (24 December is a Thursday, so it has no day tab).</p>
+      <p className="text-sm text-brown">The orders themselves are in the Orders, FRI and ALL tabs.</p>
     </div>
   );
 }

@@ -78,6 +78,7 @@ function menuBlock(now: Date) {
   const next = nextSaladDays(1, now)[0];
   return [
     `Next order day still open: ${next ? next.label : "see the website"}.`,
+    `Holiday break: salad and meal deliveries stopped after Friday 11 December 2026 and restart Monday 4 January 2027. Customers can order now for 4 January or later. The only food made on Friday 18 December is the Christmas Lunch.`,
     ``,
     `Meals this week, ${menuWeekLabel(monday)} (Menu ${current}):`,
     ...mealsForDate(monday).map(dish),

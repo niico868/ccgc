@@ -37,7 +37,7 @@ type BasketCtx = {
   unavailableLines: BasketLine[];
   /** Set when the basket holds a Christmas lunch: the only date it can be made. */
   christmasDate?: string;
-  /** Christmas Lunch and Christmas Eve Lunch in one basket. */
+  /** Christmas lunches for different days in one basket. */
   christmasConflict?: string;
   lines: BasketLine[];
   add: (line: Omit<BasketLine, "lineId">) => void;

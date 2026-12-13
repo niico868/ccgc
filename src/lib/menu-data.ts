@@ -283,7 +283,7 @@ export const CHRISTMAS_LUNCH_PROTEINS = ["Chicken", "Fish", "Turkey", "Ham"];
 const CHRISTMAS_LUNCH_DESCRIPTION =
   "A full Trini Christmas plate, packed fresh in Cathy's kitchen: your choice of chicken, fish, turkey or ham, with a pastelle, seasoned rice, a creamy salad, fresh tomato, steamed vegetables and a pot of cranberry sauce.";
 
-/** Two Christmas lunches, each made on its own day. The item decides the date. */
+/** The Christmas lunch, made on Friday 18 December only. The item decides the date. */
 export const CHRISTMAS_LUNCHES: MenuItem[] = [
   {
     id: "xmas-lunch-2026-12-18",
@@ -293,21 +293,9 @@ export const CHRISTMAS_LUNCHES: MenuItem[] = [
     date: "2026-12-18",
     image: christmasLunchImage,
     description: CHRISTMAS_LUNCH_DESCRIPTION,
-    note: "Friday 18 December 2026",
+    note: "Friday 18 December only",
     proteinOptions: CHRISTMAS_LUNCH_PROTEINS,
-    tags: ["Christmas special", "Fri 18 Dec"],
-  },
-  {
-    id: "xmas-lunch-2026-12-24",
-    name: "Christmas Eve Lunch",
-    category: "christmas",
-    price: CHRISTMAS_LUNCH_PRICE,
-    date: "2026-12-24",
-    image: christmasLunchImage,
-    description: CHRISTMAS_LUNCH_DESCRIPTION,
-    note: "Thursday 24 December 2026",
-    proteinOptions: CHRISTMAS_LUNCH_PROTEINS,
-    tags: ["Christmas special", "Thu 24 Dec"],
+    tags: ["Christmas special", "Fri 18 Dec only"],
   },
 ];
 

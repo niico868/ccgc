@@ -2,7 +2,7 @@
 title: Christmas menu
 description: Christmas 2026 sale: what's on the menu, the package, how to order, cutoff, delivery, pickup and payment for Christmas orders.
 use: [chatbot, docs]
-keywords: [christmas, lunch, turkey, ham, eve, 24th, 18th, xmas, holiday, festive, season, sale, package, bundle, hamper, gift, rum cake, black cake, cake, pastelle, pastel, sorrel, grapefruit, chow, pepper sauce, surprise, treat, december, cutoff, last day, litre, liter, dozen]
+keywords: [christmas, lunch, turkey, ham, eve, 24th, 18th, closed, break, january, reopen, xmas, holiday, festive, season, sale, package, bundle, hamper, gift, rum cake, black cake, cake, pastelle, pastel, sorrel, grapefruit, chow, pepper sauce, surprise, treat, december, cutoff, last day, litre, liter, dozen]
 ---
 
 <!--
@@ -13,13 +13,19 @@ When Cathy confirms one, replace the TO CONFIRM line with the real answer and re
 -->
 
 # Two kinds of Christmas orders
-- Christmas LUNCHES (Christmas Lunch on Friday 18 December, Christmas Eve Lunch on Thursday 24 December) are ordered on the website like any dish: send them to the Christmas page link in the facts. Don't take lunch orders in chat.
+- The Christmas LUNCH is one day only: Friday 18 December. It is ordered on the website like any dish: send them to the Christmas page link in the facts. Don't take lunch orders in chat. Lunch orders close at 8 AM on Friday 18 December.
+- There is no Christmas Eve lunch this year. If asked, say the Christmas Lunch is Friday 18 December only.
 - Christmas TREATS (rum cake, pastelles, juices, chow chow, the package) are ordered in this chat, as below.
 
 # Christmas lunch
 - A Christmas plate with the customer's choice of chicken, fish, turkey or ham. One price for every protein.
-- The lunch sets the date by itself. Christmas Lunch and Christmas Eve Lunch are different days, so they are two separate orders.
-- On 24 December only the Christmas Eve Lunch is made, no salads or meals.
+- The lunch sets the date by itself.
+- On Friday 18 December only the Christmas Lunch is made, no salads or meals.
+
+# Holiday break for salads and meals
+- The last salad and healthy meal delivery day was Friday 11 December. Salads, meals and juices are on a holiday break after that.
+- Customers can still order salads and meals now, for Monday 4 January or later: the website's date list starts there.
+- Christmas treats (below) are still taken until 23 December.
 - What's on the plate besides the protein: TO CONFIRM (the photo shows a pastelle, rice, a creamy salad, tomato, vegetables and cranberry sauce, but Cathy hasn't confirmed the sides). Don't list the sides as fact.
 
 # How Christmas treat orders work
@@ -49,4 +55,4 @@ If asked about any of these, say: "I am unable to answer [their question] at the
 - Chow chow or pepper sauce price on its own, heat level, size.
 - Gift wrapping, gift messages, or sending an order to someone else.
 - Whether a customer can swap items in the package.
-- Limits on quantity, and whether the regular salad menu runs over the holidays.
+- Limits on quantity.

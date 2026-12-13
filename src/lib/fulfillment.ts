@@ -37,6 +37,19 @@ export function ttParts(now: Date = new Date()): TTParts {
 export const CUTOFF_HOUR = 8; // 8:00 AM T&T time on salad days
 export const SALAD_WEEKDAYS = [1, 3, 5]; // Mon, Wed, Fri
 
+/**
+ * Holiday pause for salads, meals and juices. The last delivery day before the
+ * break is SALAD_PAUSE.lastDay; nothing between it and SALAD_PAUSE.reopen can be
+ * picked. Christmas lunches keep their own day (see christmas-lunch.ts).
+ * Mirrored in SQL (validate_order_availability). Change both together.
+ */
+export const SALAD_PAUSE = { lastDay: "2026-12-11", reopen: "2027-01-03" } as const;
+
+/** True when the date falls inside the holiday pause. */
+export function inSaladPause(iso: string) {
+  return iso > SALAD_PAUSE.lastDay && iso < SALAD_PAUSE.reopen;
+}
+
 export function isSaladWeekday(weekday: number) {
   return SALAD_WEEKDAYS.includes(weekday);
 }
@@ -63,7 +76,7 @@ export function saladDaysAhead(months = 6, now: Date = new Date()): SaladDay[] {
   // Mon + Wed + Fri gives roughly 13 options per month; add a little headroom.
   const p = ttParts(now);
   const end = new Date(Date.UTC(p.year, p.month - 1 + months, p.day));
-  return nextSaladDays(100, now, months * 31 + 7).filter((d) => d.value <= end.toISOString().slice(0, 10));
+  return nextSaladDays(100, now, months * 31 + 30).filter((d) => d.value <= end.toISOString().slice(0, 10));
 }
 
 /** Return the next N available salad days from Trinidad's perspective. */
@@ -79,6 +92,7 @@ export function nextSaladDays(count = 4, now: Date = new Date(), horizonDays = 2
     const wd = d.getUTCDay();
     if (!isSaladWeekday(wd)) continue;
     const value = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    if (inSaladPause(value)) continue;
     const isToday = value === todayStr;
     // Skip today if the same-day cutoff has passed.
     if (isToday && p.hour >= CUTOFF_HOUR) continue;

@@ -12,12 +12,18 @@ export type OrderBanner = {
   close_date: string;
   /** Use {date} where the formatted date should appear. */
   message: string;
+  /** Optional YYYY-MM-DD: after the close date the banner stays up, showing closed_message, until this day. */
+  reopen_date?: string;
+  /** Shown between the close date and reopen_date. {date} = close date, {reopen} = first order day back. */
+  closed_message?: string;
 };
 
 export const DEFAULT_ORDER_BANNER: OrderBanner = {
   enabled: true,
-  close_date: "2026-12-23",
-  message: "Holiday orders close off on {date}. Get yours in early!",
+  close_date: "2026-12-11",
+  message: "Salad and meal orders close off on {date}. Get yours in early!",
+  reopen_date: "2027-01-03",
+  closed_message: "Salad and meal orders closed off on {date}. Order now for {reopen}.",
 };
 
 const TT_TZ = "America/Port_of_Spain";
@@ -33,6 +39,8 @@ export function normalizeBanner(raw: unknown): OrderBanner {
     enabled: typeof r.enabled === "boolean" ? r.enabled : DEFAULT_ORDER_BANNER.enabled,
     close_date: isIsoDate(r.close_date) ? r.close_date : DEFAULT_ORDER_BANNER.close_date,
     message: typeof r.message === "string" && r.message.trim() ? r.message.trim() : DEFAULT_ORDER_BANNER.message,
+    reopen_date: isIsoDate(r.reopen_date) ? r.reopen_date : undefined,
+    closed_message: typeof r.closed_message === "string" && r.closed_message.trim() ? r.closed_message.trim() : DEFAULT_ORDER_BANNER.closed_message,
   };
 }
 
@@ -53,8 +61,25 @@ export function daysUntil(iso: string, now: Date = new Date()): number {
   return Math.round((b - a) / 86_400_000);
 }
 
-export function bannerText(b: OrderBanner): string {
+/** First Mon/Wed/Fri on or after the reopen date: "Monday, January 4". */
+export function firstOrderDay(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const day = new Date(Date.UTC(y, m - 1, d));
+  while (![1, 3, 5].includes(day.getUTCDay())) day.setUTCDate(day.getUTCDate() + 1);
+  return formatCloseDate(day.toISOString().slice(0, 10));
+}
+
+/** After the close date, before reopen_date. */
+export function isBannerClosed(b: OrderBanner, now: Date = new Date()): boolean {
+  return !!b.reopen_date && daysUntil(b.close_date, now) < 0 && daysUntil(b.reopen_date, now) > 0;
+}
+
+export function bannerText(b: OrderBanner, now: Date = new Date()): string {
   const date = formatCloseDate(b.close_date);
+  if (isBannerClosed(b, now) && b.reopen_date) {
+    const msg = b.closed_message ?? DEFAULT_ORDER_BANNER.closed_message!;
+    return msg.replaceAll("{date}", date).replaceAll("{reopen}", firstOrderDay(b.reopen_date));
+  }
   return b.message.includes("{date}") ? b.message.replaceAll("{date}", date) : `${b.message} (${date})`;
 }
 
@@ -64,7 +89,7 @@ export function countdownLabel(days: number): string {
   return `${days} days left`;
 }
 
-/** Shown when switched on and the close date is today or later. */
+/** Shown when switched on and the close date is today or later, or while closed before reopen_date. */
 export function isBannerVisible(b: OrderBanner, now: Date = new Date()): boolean {
-  return b.enabled && daysUntil(b.close_date, now) >= 0;
+  return b.enabled && (daysUntil(b.close_date, now) >= 0 || isBannerClosed(b, now));
 }

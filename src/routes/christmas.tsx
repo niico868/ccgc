@@ -16,7 +16,7 @@ import chowChow from "@/assets/christmas-chow-chow.webp";
 import lunchPhoto from "@/assets/christmas-lunch.webp";
 
 const TITLE = "Christmas Menu 2026: Christmas Lunches, Black Rum Cake & Pastelles | Cathy's Clean Green Classics";
-const DESC = `Christmas Lunch (Fri 18 Dec) and Christmas Eve Lunch (Thu 24 Dec) at $${CHRISTMAS_LUNCH_PRICE}, plus black rum cake, pastelles, sorrel and the $${CHRISTMAS.package.price} Christmas Package. Fresh from Cathy's kitchen in Trinidad.`;
+const DESC = `Christmas Lunch on Friday 18 December only, at $${CHRISTMAS_LUNCH_PRICE}, plus black rum cake, pastelles, sorrel and the $${CHRISTMAS.package.price} Christmas Package. Fresh from Cathy's kitchen in Trinidad.`;
 const URL = `${SITE_URL}/christmas`;
 
 export const Route = createFileRoute("/christmas")({
@@ -92,11 +92,11 @@ function ChristmasPage() {
         <p className="font-script text-5xl text-[#B8902F] lg:text-6xl">Cathy's</p>
         <h1 className="text-display mt-1 text-5xl leading-[1.02] text-leaf-deep lg:text-7xl">Christmas Menu</h1>
         <p className="mx-auto mt-5 max-w-xl text-lg text-brown">
-          Christmas lunches on the 18th and the 24th, plus black rum cake, pastelles, sorrel and all the trimmings, made fresh in Cathy's kitchen.
+          Christmas Lunch, one day only: Friday the 18th. Plus black rum cake, pastelles, sorrel and all the trimmings until the 23rd, made fresh in Cathy's kitchen.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <a href="#lunches" className="btn-glow btn-glow-warm inline-flex h-12 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#D9343A,#A50F14)] px-8 text-sm font-semibold text-white">
-            <UtensilsCrossed className="h-4 w-4" /> Christmas lunches
+            <UtensilsCrossed className="h-4 w-4" /> Christmas Lunch, Fri 18th
           </a>
           <a href="#treats" className="btn-glow inline-flex h-12 items-center gap-2 rounded-full bg-leaf-deep px-7 text-sm font-semibold text-cream">
             <Gift className="h-4 w-4" /> Christmas treats
@@ -187,8 +187,8 @@ function ChristmasPage() {
 
       {/* Lunches: same weight as the treats */}
       <section id="lunches" className="relative scroll-mt-24 border-t border-[#C9A23A]/30 bg-[#F6EEDB] px-4 py-12 lg:py-16" aria-labelledby="lunches-heading">
-        <SectionTitle id="lunches-heading" kicker={`${money(CHRISTMAS_LUNCH_PRICE)} per lunch`} title="Christmas Lunches">
-          Two days of Christmas lunch. Choose {proteins}, same price for every protein.
+        <SectionTitle id="lunches-heading" kicker={`${money(CHRISTMAS_LUNCH_PRICE)} per lunch`} title="Christmas Lunch">
+          One day only: Friday 18 December. Choose {proteins}, same price for every protein. Orders close at 8 AM on the 18th.
         </SectionTitle>
 
         <div className="mx-auto mt-10 grid max-w-6xl items-stretch gap-6 md:grid-cols-2 lg:grid-cols-[1.05fr_1fr_1fr]">

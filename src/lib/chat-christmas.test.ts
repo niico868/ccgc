@@ -27,7 +27,9 @@ describe("Christmas chatbot", () => {
     const prompt = buildChatSystemPrompt(BRAIN, "hello", new Date("2026-12-15T12:00:00-04:00"));
     expect(prompt).toContain("Christmas Package: $350 TTD");
     expect(prompt).toContain("How Christmas treat orders work");
-    expect(prompt).toContain("Christmas Eve Lunch: Thursday 24 December 2026");
+    expect(prompt).toContain("Christmas Lunch: Friday 18 December 2026 (one day only)");
+    expect(prompt).not.toContain("Christmas Eve Lunch:");
+    expect(prompt).toContain("Holiday break");
   });
 
   it("spots order intent", () => {

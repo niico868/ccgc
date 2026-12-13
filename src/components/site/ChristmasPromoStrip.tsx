@@ -24,11 +24,11 @@ export function ChristmasPromoStrip() {
         <Gift className="hidden h-4 w-4 shrink-0 text-[#F2C94C] sm:block" aria-hidden="true" />
         <p className="min-w-0 truncate sm:hidden">
           <span className="font-semibold text-[#F2C94C]">🎄 Christmas</span>{" "}
-          {lunches ? <>lunches 18 &amp; 24 Dec · ${CHRISTMAS_LUNCH_PRICE}</> : <>treats till 23 Dec</>}
+          {lunches ? <>lunch Fri 18th only · ${CHRISTMAS_LUNCH_PRICE}</> : <>treats till 23 Dec</>}
         </p>
         <p className="hidden min-w-0 truncate sm:block">
           <span className="font-semibold text-[#F2C94C]">Christmas at Cathy's:</span>{" "}
-          {lunches && <>Christmas Lunch Fri 18 · Christmas Eve Lunch Thu 24 · ${CHRISTMAS_LUNCH_PRICE}</>}
+          {lunches && <>Christmas Lunch, Friday 18th only · ${CHRISTMAS_LUNCH_PRICE}</>}
           {lunches && treats && <span className="hidden md:inline"> · </span>}
           {treats && <span className="hidden md:inline">rum cake, pastelles, sorrel and more</span>}
         </p>

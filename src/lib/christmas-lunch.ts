@@ -3,7 +3,7 @@
  * server function and (mirrored in SQL) the database. Each Christmas lunch is
  * made on one fixed day; choosing the item sets the delivery or pickup date.
  */
-import { CUTOFF_HOUR, ttParts } from "./fulfillment";
+import { CUTOFF_HOUR, inSaladPause, ttParts } from "./fulfillment";
 import { CHRISTMAS_LUNCHES, type MenuItem } from "./menu-data";
 
 type Line = { itemId: string; category: string };
@@ -45,10 +45,15 @@ export function basketChristmasDate(lines: Line[]): { date?: string; error?: str
   if (dates.length === 0) return {};
   if (dates.includes("unknown")) return { error: "This Christmas lunch is no longer on the menu. Please remove it." };
   if (dates.length > 1)
-    return { error: "Christmas Lunch (Fri 18 Dec) and Christmas Eve Lunch (Thu 24 Dec) are made on different days. Please place them as two separate orders." };
+    return { error: "These Christmas lunches are made on different days. Please place them as two separate orders." };
   return { date: dates[0] };
 }
 
-/** True when the date is only open because of a Christmas lunch (24 Dec is a Thursday). */
+/**
+ * True when the date is only open because of a Christmas lunch: a lunch day that
+ * is not a Mon/Wed/Fri, or one inside the salad holiday pause (Fri 18 Dec).
+ * On these days only the Christmas lunch is made.
+ */
 export const isChristmasOnlyDate = (date: string) =>
-  CHRISTMAS_LUNCHES.some((l) => l.date === date) && ![1, 3, 5].includes(new Date(`${date}T12:00:00Z`).getUTCDay());
+  CHRISTMAS_LUNCHES.some((l) => l.date === date) &&
+  (inSaladPause(date) || ![1, 3, 5].includes(new Date(`${date}T12:00:00Z`).getUTCDay()));

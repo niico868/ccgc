@@ -17,12 +17,20 @@ describe("order banner", () => {
   });
   it("hides when off or past", () => {
     expect(isBannerVisible({ ...DEFAULT_ORDER_BANNER, close_date: "2026-12-18" }, NOW)).toBe(true);
-    expect(isBannerVisible({ ...DEFAULT_ORDER_BANNER, close_date: "2026-12-09" }, NOW)).toBe(false);
+    expect(isBannerVisible({ ...DEFAULT_ORDER_BANNER, close_date: "2026-12-09", reopen_date: undefined }, NOW)).toBe(false);
     expect(isBannerVisible({ ...DEFAULT_ORDER_BANNER, enabled: false }, NOW)).toBe(false);
   });
   it("normalizes bad data", () => {
-    expect(normalizeBanner(null)).toEqual(DEFAULT_ORDER_BANNER);
-    expect(normalizeBanner({ enabled: false, close_date: "nope", message: "  " })).toEqual({ ...DEFAULT_ORDER_BANNER, enabled: false });
+    expect(normalizeBanner(null)).toEqual({ ...DEFAULT_ORDER_BANNER, reopen_date: undefined });
+    expect(normalizeBanner({ enabled: false, close_date: "nope", message: "  " })).toEqual({ ...DEFAULT_ORDER_BANNER, enabled: false, reopen_date: undefined });
+  });
+  it("after closing, shows the closed message until the reopen date", () => {
+    const b = { enabled: true, close_date: "2026-12-11", message: "Orders close off on {date}.", reopen_date: "2027-01-03", closed_message: "Closed off on {date}. Order now for {reopen}." };
+    const sat = new Date("2026-12-12T23:00:00-04:00");
+    expect(isBannerVisible(b, sat)).toBe(true);
+    expect(bannerText(b, sat)).toBe("Closed off on Friday, December 11. Order now for Monday, January 4.");
+    expect(isBannerVisible(b, new Date("2027-01-03T10:00:00-04:00"))).toBe(false);
+    expect(bannerText(b, new Date("2026-12-10T10:00:00-04:00"))).toBe("Orders close off on Friday, December 11.");
   });
   it("labels the countdown", () => {
     expect(countdownLabel(0)).toBe("Last day today");

@@ -44,7 +44,7 @@ export const PICKUP_LOCATIONS = ["Trincity (2 PM to 5 PM)", "St. Clair (11 AM to
 export function unavailableMeals<T extends { itemId: string; category: string }>(items: T[], date: string): T[] {
   const lunches = items.filter((i) => isChristmasLunch(i) && lunchDate(i) !== date);
   if (date && isChristmasOnlyDate(date)) {
-    // 24 December is a Christmas Eve Lunch day only: everything else is unavailable.
+    // A Christmas-lunch-only day (Fri 18 Dec, inside the holiday pause): everything else is unavailable.
     return [...items.filter((i) => !isChristmasLunch(i)), ...lunches];
   }
   if (!date) return items.filter((i) => i.category === "meal");
@@ -62,7 +62,7 @@ export function validateOrderAvailability(items: { itemId: string; category: str
     if (!christmasDayOpen(xmas.date, now)) throw new Error(`Orders for ${christmasDayLabel(xmas.date)} are closed.`);
   }
   if (isChristmasOnlyDate(date)) {
-    if (items.some((i) => !isChristmasLunch(i))) throw new Error("Only the Christmas Eve Lunch is made on Thursday 24 December. Please order other items for another day.");
+    if (items.some((i) => !isChristmasLunch(i))) throw new Error(`Only the Christmas Lunch is made on ${christmasDayLabel(date)}. Salads and meals are back from Monday 4 January.`);
     if (!xmas.date) throw new Error("Choose an available Monday, Wednesday or Friday within six months.");
     return;
   }
