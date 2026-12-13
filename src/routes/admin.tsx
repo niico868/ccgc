@@ -11,7 +11,7 @@ import { UnfinishedOrders, type CheckoutAttempt } from "@/components/site/Unfini
 import { useVisibleRefresh } from "@/hooks/use-visible-refresh";
 import { isOverduePending, isNewOrder } from "@/lib/order-reliability";
 import {
-  Phone, MessageCircle, Copy, Mail, ChevronDown, ChevronUp, RefreshCw,
+  Phone, MessageCircle, Gift, Copy, Mail, ChevronDown, ChevronUp, RefreshCw,
   Search, LogOut, ClipboardList, CheckSquare, CalendarDays, Inbox, Settings as SettingsIcon,
   Download, Trash2, BarChart3, Users, Star, ListChecks, Menu, X,
 } from "lucide-react";
@@ -27,6 +27,7 @@ import { OrdersPage } from "@/components/site/admin/OrdersPage";
 import { EmailAutomations } from "@/components/site/admin/EmailAutomations";
 import { ReviewsAdmin } from "@/components/site/admin/ReviewsAdmin";
 import { ChatBoard } from "@/components/site/admin/ChatBoard";
+import { ChristmasProduction } from "@/components/site/admin/ChristmasProduction";
 import { OrderBannerSettings } from "@/components/site/admin/OrderBannerSettings";
 import type { Segment } from "@/lib/business-stats";
 
@@ -82,9 +83,9 @@ type Order = {
   created_at: string;
 };
 
-const MORE_LABEL: Record<string, string> = { orders: "Orders", unfinished: "Unfinished", completed: "Completed", customers: "Customers", emails: "Emails", reviews: "Reviews", chats: "Chats", messages: "Messages", settings: "Settings" };
+const MORE_LABEL: Record<string, string> = { orders: "Orders", unfinished: "Unfinished", completed: "Completed", customers: "Customers", emails: "Emails", reviews: "Reviews", christmas: "Christmas", chats: "Chats", messages: "Messages", settings: "Settings" };
 
-type Tab = "dashboard" | "orders" | "customers" | "emails" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished" | "reviews" | "chats";
+type Tab = "dashboard" | "orders" | "customers" | "emails" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished" | "reviews" | "chats" | "christmas";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -194,6 +195,7 @@ function AdminPage() {
           {menuOpen && (
             <nav id="admin-more-menu" className="mt-2 grid grid-cols-2 gap-1.5 border-t border-border/60 pt-2 sm:grid-cols-4" aria-label="More admin sections">
               <NavBtn small active={tab === "orders"} onClick={() => go("orders")} icon={<ListChecks className="h-4 w-4" />} label="Orders" />
+              <NavBtn small active={tab === "christmas"} onClick={() => go("christmas")} icon={<Gift className="h-4 w-4" />} label="Christmas" />
               <NavBtn small active={tab === "unfinished"} onClick={() => go("unfinished")} icon={<Inbox className="h-4 w-4" />} label="Unfinished" count={unfinishedCount} />
               <NavBtn small active={tab === "completed"} onClick={() => go("completed")} icon={<CheckSquare className="h-4 w-4" />} label="Completed" />
               <NavBtn small active={tab === "customers"} onClick={() => go("customers")} icon={<Users className="h-4 w-4" />} label="Customers" />
@@ -216,7 +218,7 @@ function AdminPage() {
       <main className="mx-auto max-w-6xl px-4 py-6">
         <AdminUpdateBanner />
         {!profile && (["dashboard", "all", "monday", "wednesday", "friday", "completed"] as Tab[]).includes(tab) && <DailyQuoteBanner />}
-        {profile ? <CustomerProfile target={profile} attempts={attempts} onBack={() => setProfile(null)} /> : tab === "orders" ? <OrdersPage onOpenProfile={(orderId) => setProfile({ orderId })} /> : tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} onOpenProfile={(key) => setProfile({ key })} /> : tab === "emails" ? <EmailAutomations adminEmail={userEmail} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "reviews" ? <ReviewsAdmin onPendingCount={setPendingReviews} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : tab === "chats" ? <ChatBoard /> : <OrdersView mode={tab} />}
+        {profile ? <CustomerProfile target={profile} attempts={attempts} onBack={() => setProfile(null)} /> : tab === "orders" ? <OrdersPage onOpenProfile={(orderId) => setProfile({ orderId })} /> : tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} onOpenProfile={(key) => setProfile({ key })} /> : tab === "emails" ? <EmailAutomations adminEmail={userEmail} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "reviews" ? <ReviewsAdmin onPendingCount={setPendingReviews} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : tab === "chats" ? <ChatBoard /> : tab === "christmas" ? <ChristmasProduction /> : <OrdersView mode={tab} />}
       </main>
     </div>
   );

@@ -61,6 +61,14 @@ export const CHRISTMAS = {
     { id: "juice-2l", name: "Juices", price: 40, unit: "per 2 L", note: "sorrel, orange or grapefruit" },
     { id: "chow-chow", name: "Chow Chow", price: 25, unit: "each", note: "" },
   ],
+  lunches: [
+    { name: "Christmas Lunch", date: "2026-12-18", day: "Friday 18 December 2026" },
+    { name: "Christmas Eve Lunch", date: "2026-12-24", day: "Thursday 24 December 2026" },
+  ],
+  lunchPrice: 80,
+  lunchProteins: ["Chicken", "Fish", "Turkey", "Ham"],
+  lunchOrdering:
+    "Ordered on the website like any other dish: tap ORDER NOW on the Christmas page or the dish page, pick the protein and how many, and check out. The lunch sets the date. Orders close at 8 AM on the day. Delivery needs at least 5 food items; pickup has no minimum.",
   package: {
     name: "Christmas Package",
     price: 350,
@@ -80,5 +88,9 @@ export function christmasFactsText() {
     `Christmas ${CHRISTMAS.year} menu (orders close ${CHRISTMAS.orderCutoffLabel}):`,
     items,
     `- ${p.name}: $${p.price} TTD (was $${p.was}, save $${p.save}). Includes ${p.includes.join(", ")}.`,
+    ``,
+    `Christmas lunches: $${CHRISTMAS.lunchPrice} TTD per lunch, same price for every protein (${CHRISTMAS.lunchProteins.join(", ")}).`,
+    ...CHRISTMAS.lunches.map((l) => `- ${l.name}: ${l.day}. Order at ${SITE_URL}/christmas`),
+    `- How to order a lunch: ${CHRISTMAS.lunchOrdering}`,
   ].join("\n");
 }

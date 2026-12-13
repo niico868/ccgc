@@ -2,10 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { FOOD_MIN, DRINK_MIN } from "./menu-data";
 import { saladDaysAhead } from "./fulfillment";
 import { unavailableMeals } from "./menu-rotation";
+import { basketChristmasDate, christmasDayOpen, lunchDate, openChristmasLunches } from "./christmas-lunch";
 import { saveCheckoutAttempt } from "./checkout-attempts";
 import { deliveryMinimumsMet } from "./order-reliability";
 
-export type BasketCategory = "salad" | "meal" | "juice";
+export type BasketCategory = "salad" | "meal" | "juice" | "christmas";
 export type Fulfillment = "Delivery" | "Pickup";
 
 export type BasketLine = {
@@ -34,6 +35,10 @@ type BasketCtx = {
   fulfillment: Fulfillment;
   setFulfillment: (value: Fulfillment) => void;
   unavailableLines: BasketLine[];
+  /** Set when the basket holds a Christmas lunch: the only date it can be made. */
+  christmasDate?: string;
+  /** Christmas Lunch and Christmas Eve Lunch in one basket. */
+  christmasConflict?: string;
   lines: BasketLine[];
   add: (line: Omit<BasketLine, "lineId">) => void;
   remove: (lineId: string) => void;
@@ -67,7 +72,8 @@ export function BasketProvider({ children }: { children: ReactNode }) {
       if (raw) setLines((JSON.parse(raw) as BasketLine[]).map((l) => ({ ...l, protein: l.protein === "Vegan" ? "Vegetarian" : l.protein })));
       const days = saladDaysAhead(6);
       const savedDate = localStorage.getItem(`${KEY}.date`);
-      setFulfillmentDate(days.some((d) => d.value === savedDate) ? savedDate ?? "" : days[0]?.value ?? "");
+      const xmasDays = openChristmasLunches().map((l) => l.date);
+      setFulfillmentDate(days.some((d) => d.value === savedDate) || xmasDays.includes(savedDate ?? "") ? savedDate ?? "" : days[0]?.value ?? "");
       if (localStorage.getItem(`${KEY}.fulfillment`) === "Pickup") setFulfillment("Pickup");
     } catch {}
     setReady(true);
@@ -91,6 +97,9 @@ export function BasketProvider({ children }: { children: ReactNode }) {
 
   const add: BasketCtx["add"] = useCallback((line) => {
     setLines((prev) => [...prev, { ...line, lineId: crypto.randomUUID() }]);
+    // A Christmas lunch decides the date, so the customer never picks it twice.
+    const date = lunchDate(line);
+    if (date) setFulfillmentDate(date);
   }, []);
   const remove = useCallback((id: string) => setLines((p) => p.filter((l) => l.lineId !== id)), []);
   const setQty = useCallback((id: string, qty: number) =>
@@ -105,14 +114,18 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     const drinkOk = fulfillment === "Pickup" || drinkCount === 0 || drinkCount >= DRINK_MIN;
     const hasItems = lines.length > 0;
     const unavailableLines = unavailableMeals(lines, fulfillmentDate) as BasketLine[];
-    const dateOk = saladDaysAhead(6).some((d) => d.value === fulfillmentDate);
+    const xmas = basketChristmasDate(lines);
+    const dateOk = xmas.date
+      ? xmas.date === fulfillmentDate && christmasDayOpen(xmas.date)
+      : saladDaysAhead(6).some((d) => d.value === fulfillmentDate);
     return {
       attemptKey, fulfillmentDate, setFulfillmentDate, fulfillment, setFulfillment, unavailableLines,
+      christmasDate: xmas.date, christmasConflict: xmas.error,
       lines, add, remove, setQty, clear,
       count: lines.reduce((s, l) => s + l.quantity, 0),
       subtotal: lines.reduce((s, l) => s + l.quantity * l.unitPrice, 0),
       foodCount, drinkCount, foodOk, drinkOk,
-      minMet: hasItems && deliveryMinimumsMet(fulfillment, foodCount, drinkCount) && dateOk && unavailableLines.length === 0,
+      minMet: hasItems && deliveryMinimumsMet(fulfillment, foodCount, drinkCount) && dateOk && unavailableLines.length === 0 && !xmas.error,
     };
   }, [lines, add, remove, setQty, clear, fulfillmentDate, fulfillment, attemptKey]);
 

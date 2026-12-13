@@ -2,7 +2,7 @@
 title: Christmas menu
 description: Christmas 2026 sale: what's on the menu, the package, how to order, cutoff, delivery, pickup and payment for Christmas orders.
 use: [chatbot, docs]
-keywords: [christmas, xmas, holiday, festive, season, sale, package, bundle, hamper, gift, rum cake, black cake, cake, pastelle, pastel, sorrel, grapefruit, chow, pepper sauce, surprise, treat, december, cutoff, last day, litre, liter, dozen]
+keywords: [christmas, lunch, turkey, ham, eve, 24th, 18th, xmas, holiday, festive, season, sale, package, bundle, hamper, gift, rum cake, black cake, cake, pastelle, pastel, sorrel, grapefruit, chow, pepper sauce, surprise, treat, december, cutoff, last day, litre, liter, dozen]
 ---
 
 <!--
@@ -12,8 +12,18 @@ Lines marked "TO CONFIRM" are not confirmed by Cathy yet: the bot must not state
 When Cathy confirms one, replace the TO CONFIRM line with the real answer and redeploy.
 -->
 
-# How Christmas orders work
-- Christmas items are ordered through this chat or with Cathy on WhatsApp, not the regular salad basket.
+# Two kinds of Christmas orders
+- Christmas LUNCHES (Christmas Lunch on Friday 18 December, Christmas Eve Lunch on Thursday 24 December) are ordered on the website like any dish: send them to the Christmas page link in the facts. Don't take lunch orders in chat.
+- Christmas TREATS (rum cake, pastelles, juices, chow chow, the package) are ordered in this chat, as below.
+
+# Christmas lunch
+- A Christmas plate with the customer's choice of chicken, fish, turkey or ham. One price for every protein.
+- The lunch sets the date by itself. Christmas Lunch and Christmas Eve Lunch are different days, so they are two separate orders.
+- On 24 December only the Christmas Eve Lunch is made, no salads or meals.
+- What's on the plate besides the protein: TO CONFIRM (the photo shows a pastelle, rice, a creamy salad, tomato, vegetables and cranberry sauce, but Cathy hasn't confirmed the sides). Don't list the sides as fact.
+
+# How Christmas treat orders work
+- Christmas treats are ordered through this chat or with Cathy on WhatsApp, not the regular salad basket.
 - To take an order in chat, collect: which items and how many, juice flavour, chow chow or pepper sauce for the package, pickup or delivery, preferred date, and any allergies.
 - Once the customer has chosen their items, repeat the order back with the total from the Christmas menu facts, then ask for their name and WhatsApp number in the box above the chat so Cathy can confirm. Add [CONTACT] at the end of that reply.
 - Cathy's team confirms every Christmas order, the delivery fee and payment on WhatsApp. Nothing is final until Cathy confirms.

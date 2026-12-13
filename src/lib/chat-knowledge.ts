@@ -24,11 +24,21 @@ function stripTokens(text: string) {
   return TOKENS.reduce((t, tok) => t.replaceAll(tok, ""), text);
 }
 
-/** The Christmas topic rides along with every message until the day after orders close. */
-export function christmasSaleOpen(now = new Date()) {
+const ttToday = (now: Date) => {
   const p = ttParts(now);
   const two = (n: number) => String(n).padStart(2, "0");
-  return `${p.year}-${two(p.month)}-${two(p.day)}` <= CHRISTMAS.orderCutoff;
+  return `${p.year}-${two(p.month)}-${two(p.day)}`;
+};
+const LAST_CHRISTMAS_DAY = [CHRISTMAS.orderCutoff, ...CHRISTMAS.lunches.map((l) => l.date)].sort().at(-1)!;
+
+/** Christmas treat orders are still open (until the 23 December cutoff). */
+export function christmasSaleOpen(now = new Date()) {
+  return ttToday(now) <= CHRISTMAS.orderCutoff;
+}
+
+/** The Christmas topic rides along with every message until the last Christmas lunch day. */
+export function christmasSeason(now = new Date()) {
+  return ttToday(now) <= LAST_CHRISTMAS_DAY;
 }
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
@@ -95,7 +105,7 @@ export function topicQuery(turns: ChatTurn[]) {
 export function buildChatSystemPrompt(brain: BrainFile[], query: string, now = new Date()) {
   const files = selectBrainFiles(brain, query);
   const xmas = brain.find((f) => f.name === "christmas");
-  if (xmas && christmasSaleOpen(now) && !files.includes(xmas)) files.push(xmas);
+  if (xmas && christmasSeason(now) && !files.includes(xmas)) files.push(xmas);
   const core = files.filter((f) => f.always);
   const topics = files.filter((f) => !f.always);
   return [
@@ -103,7 +113,7 @@ export function buildChatSystemPrompt(brain: BrainFile[], query: string, now = n
     `RIGHT NOW: ${nowLine(now)}.`,
     `# Key facts\n${factsBlock()}`,
     `# Menu\n${menuBlock(now)}`,
-    `# Christmas menu\n${christmasFactsText()}${christmasSaleOpen(now) ? "" : "\nChristmas orders are now CLOSED."}`,
+    `# Christmas menu\n${christmasFactsText()}${christmasSaleOpen(now) ? "" : "\nChristmas TREAT orders are now CLOSED (lunches follow their own dates)."}`,
     ...topics.map((f) => `# ${f.title}\n${f.body.replace(/^#/gm, "##")}`),
   ].join("\n\n");
 }

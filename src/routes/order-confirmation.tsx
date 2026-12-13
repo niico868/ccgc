@@ -16,7 +16,7 @@ const search = z.object({ ref: z.string().optional(), idem: z.string().uuid().op
 
 type StoredOrderItem = {
   name: string; quantity: number; unitPrice: number;
-  category: "salad" | "meal" | "juice";
+  category: "salad" | "meal" | "juice" | "christmas";
   protein?: string; size?: string; seafood?: boolean;
   preferences?: string; notes?: string;
 };
