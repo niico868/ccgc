@@ -41,7 +41,7 @@ describe("Christmas production", () => {
     ]);
     expect(days).toHaveLength(1);
     expect(days[0]).toMatchObject({ total: 8, orders: 2 });
-    expect(days[0].byProtein).toMatchObject({ Turkey: 6, Ham: 2, Fish: 0 });
+    expect(days[0].byProtein).toEqual({ Turkey: 6, Ham: 2 });
     expect(combined).toMatchObject({ total: 8, orders: 2 });
   });
 });

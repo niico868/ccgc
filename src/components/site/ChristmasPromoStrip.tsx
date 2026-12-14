@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Gift } from "lucide-react";
+import { Gift, UtensilsCrossed } from "lucide-react";
 import { CHRISTMAS_LUNCH_PRICE } from "@/lib/menu-data";
 import { openChristmasLunches } from "@/lib/christmas-lunch";
 import { CHRISTMAS } from "@/lib/site-facts";
@@ -24,7 +24,7 @@ export function ChristmasPromoStrip() {
         <Gift className="hidden h-4 w-4 shrink-0 text-[#F2C94C] sm:block" aria-hidden="true" />
         <p className="min-w-0 truncate sm:hidden">
           <span className="font-semibold text-[#F2C94C]">🎄 Christmas</span>{" "}
-          {lunches ? <>lunch Fri 18th only · ${CHRISTMAS_LUNCH_PRICE}</> : <>treats till 23 Dec</>}
+          {lunches && treats ? <>lunch Fri 18th · treats till 23 Dec</> : lunches ? <>lunch Fri 18th only · ${CHRISTMAS_LUNCH_PRICE}</> : <>treats till 23 Dec</>}
         </p>
         <p className="hidden min-w-0 truncate sm:block">
           <span className="font-semibold text-[#F2C94C]">Christmas at Cathy's:</span>{" "}
@@ -32,12 +32,27 @@ export function ChristmasPromoStrip() {
           {lunches && treats && <span className="hidden md:inline"> · </span>}
           {treats && <span className="hidden md:inline">rum cake, pastelles, sorrel and more</span>}
         </p>
-        <Link
-          to="/christmas"
-          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#C4161C] px-3 py-1 text-xs font-bold uppercase tracking-wide text-white transition hover:brightness-110"
-        >
-          Order<span className="hidden sm:inline">&nbsp;now</span> <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+      </div>
+      {/* The two ways into the Christmas page, under the line that says when each closes. */}
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-2 px-3 pb-2.5 sm:gap-3 sm:px-4">
+        {lunches && (
+          <Link
+            to="/christmas"
+            hash="lunches"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#D9343A,#A50F14)] px-4 text-xs font-bold text-white transition hover:brightness-110 sm:text-sm"
+          >
+            <UtensilsCrossed className="h-4 w-4" /> Christmas Lunch
+          </Link>
+        )}
+        {treats && (
+          <Link
+            to="/christmas"
+            hash="treats"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#F2C94C] bg-cream px-4 text-xs font-bold text-leaf-deep transition hover:brightness-105 sm:text-sm"
+          >
+            <Gift className="h-4 w-4 text-[#B8860B]" /> Christmas Treats
+          </Link>
+        )}
       </div>
     </div>
   );

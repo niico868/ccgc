@@ -279,9 +279,9 @@ export const MEALS: MenuItem[] = [...MENU_A_MEALS, ...MENU_B_MEALS];
 
 /** Christmas lunch: one price, no premium-protein addition. */
 export const CHRISTMAS_LUNCH_PRICE = 80;
-export const CHRISTMAS_LUNCH_PROTEINS = ["Chicken", "Fish", "Turkey", "Ham"];
+export const CHRISTMAS_LUNCH_PROTEINS = ["Turkey", "Ham"];
 const CHRISTMAS_LUNCH_DESCRIPTION =
-  "A full Trini Christmas plate, packed fresh in Cathy's kitchen: your choice of chicken, fish, turkey or ham, with a pastelle, seasoned rice, a creamy salad, fresh tomato, steamed vegetables and a pot of cranberry sauce.";
+  "A full Trini Christmas plate, packed fresh in Cathy's kitchen: your choice of turkey or ham, with a pastelle, seasoned rice, a creamy salad, fresh tomato, steamed vegetables and a pot of cranberry sauce.";
 
 /** The Christmas lunch, made on Friday 18 December only. The item decides the date. */
 export const CHRISTMAS_LUNCHES: MenuItem[] = [

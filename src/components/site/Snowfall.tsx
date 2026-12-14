@@ -27,7 +27,7 @@ function makeFlakes(): Flake[] {
  * falls once; nothing new starts after 10 s, and the component removes itself
  * when the last flake has left the screen. Off for people who ask for less motion.
  */
-export function Snowfall() {
+export function Snowfall({ tone = "dark" }: { tone?: "dark" | "light" } = {}) {
   const [on, setOn] = useState(false);
   const flakes = useMemo(() => (on ? makeFlakes() : []), [on]);
 
@@ -45,7 +45,7 @@ export function Snowfall() {
       {flakes.map((f, i) => (
         <span
           key={i}
-          className="snowflake absolute top-0"
+          className={`snowflake absolute top-0${tone === "light" ? " snowflake-on-light" : ""}`}
           style={{
             left: `${f.left}%`,
             fontSize: `${f.size}px`,

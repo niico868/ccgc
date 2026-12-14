@@ -39,7 +39,8 @@ export function christmasProduction(orders: ProductionOrder[]) {
       const day = byId.get(it.itemId ?? it.id ?? "");
       if (!day) continue;
       const qty = Number(it.quantity) || 0;
-      const protein = it.protein && it.protein in day.byProtein ? it.protein : "Not chosen";
+      // Orders placed before the protein list changed keep their own protein.
+      const protein = it.protein?.trim() || "Not chosen";
       day.byProtein[protein] = (day.byProtein[protein] ?? 0) + qty;
       day.total += qty;
       touched.add(day);
