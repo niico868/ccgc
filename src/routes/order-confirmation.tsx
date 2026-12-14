@@ -16,7 +16,7 @@ const search = z.object({ ref: z.string().optional(), idem: z.string().uuid().op
 
 type StoredOrderItem = {
   name: string; quantity: number; unitPrice: number;
-  category: "salad" | "meal" | "juice" | "christmas";
+  category: "salad" | "meal" | "juice" | "christmas" | "treat";
   protein?: string; size?: string; seafood?: boolean;
   preferences?: string; notes?: string;
 };
@@ -93,7 +93,7 @@ function Confirmation() {
     let food = 0, drink = 0;
     for (const i of order.items) {
       if (i.category === "juice") drink += i.quantity;
-      else food += i.quantity;
+      else if (i.category !== "treat") food += i.quantity;
     }
     return pointsFor(food, drink);
   }, [order]);

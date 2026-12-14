@@ -112,7 +112,7 @@ export function CategoryMenuView({ active }: { active: Key }) {
   return (
     <div ref={containerRef}>
       <CompactPageHeader eyebrow={current.eyebrow} title={current.title} intro={current.intro} />
-      <Section className="pt-5"><OrderDatePicker /></Section>
+      <Section className="pt-5"><OrderDatePicker browsing /></Section>
 
       <Section className="pt-6 pb-2">
         <div className="mx-auto flex max-w-2xl flex-wrap justify-center gap-2 rounded-full border border-white/60 bg-white/65 p-1.5 shadow-card backdrop-blur">

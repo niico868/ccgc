@@ -32,6 +32,10 @@ describe("order banner", () => {
     expect(isBannerVisible(b, new Date("2027-01-03T10:00:00-04:00"))).toBe(false);
     expect(bannerText(b, new Date("2026-12-10T10:00:00-04:00"))).toBe("Orders close off on Friday, December 11.");
   });
+  it("fills {day} with the close date without its weekday", () => {
+    const b = { ...DEFAULT_ORDER_BANNER, close_date: "2026-12-11", reopen_date: "2027-01-03" };
+    expect(bannerText(b, new Date("2026-12-14T10:00:00-04:00"))).toBe("Salad and meal orders are currently closed since December 11. Order now for Monday, January 4.");
+  });
   it("labels the countdown", () => {
     expect(countdownLabel(0)).toBe("Last day today");
     expect(countdownLabel(1)).toBe("1 day left");

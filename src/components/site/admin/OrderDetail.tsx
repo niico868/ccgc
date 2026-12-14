@@ -69,7 +69,11 @@ export function OrderDetail({
                 <tr key={i.id} className="border-t border-border/50 align-top">
                   <td className="py-2 pr-3 font-bold text-leaf-deep">{i.quantity}×</td>
                   <td className="pr-3">
-                    <div className="font-semibold text-leaf-deep">{i.product_name}</div>
+                    <div className="font-semibold text-leaf-deep">
+                      {i.product_name}
+                      {i.category === "christmas" && <span className="ml-2 rounded-full bg-[#A50F14] px-2 py-0.5 text-[11px] font-bold text-white">Christmas Lunch</span>}
+                      {i.category === "treat" && <span className="ml-2 rounded-full bg-[#F2C94C] px-2 py-0.5 text-[11px] font-bold text-[#1B1712]">Christmas treat</span>}
+                    </div>
                     <div className="text-xs text-brown">
                       {[i.protein, i.size].filter(Boolean).join(" · ")}
                     </div>

@@ -1,6 +1,6 @@
 import { ttParts, saladDaysAhead } from "./fulfillment";
 import { MENU_A_MEALS, MENU_B_MEALS } from "./menu-data";
-import { basketChristmasDate, christmasDayLabel, christmasDayOpen, isChristmasLunch, isChristmasOnlyDate, lunchDate } from "./christmas-lunch";
+import { basketChristmasDate, christmasDayLabel, christmasDayOpen, isChristmasLunch, isChristmasOnlyDate, isChristmasTreat, lunchDate, treatBasketError } from "./christmas-lunch";
 
 const WEEK_MS = 7 * 86400000;
 const ANCHOR = Date.UTC(2026, 9, 19);
@@ -42,6 +42,8 @@ export function menuWeekLabel(date: string) {
 }
 export const PICKUP_LOCATIONS = ["Trincity (2 PM to 5 PM)", "St. Clair (11 AM to 1 PM)"] as const;
 export function unavailableMeals<T extends { itemId: string; category: string }>(items: T[], date: string): T[] {
+  // Treats have their own date rule (treatBasketError), so they never count as unavailable meals.
+  items = items.filter((i) => !isChristmasTreat(i));
   const lunches = items.filter((i) => isChristmasLunch(i) && lunchDate(i) !== date);
   if (date && isChristmasOnlyDate(date)) {
     // A Christmas-lunch-only day (Fri 18 Dec, inside the holiday pause): everything else is unavailable.
@@ -57,6 +59,13 @@ export function unavailableMeals<T extends { itemId: string; category: string }>
 export function validateOrderAvailability(items: { itemId: string; category: string }[], date: string, now = new Date()) {
   const xmas = basketChristmasDate(items);
   if (xmas.error) throw new Error(xmas.error);
+  const treatError = treatBasketError(items, date, now);
+  if (treatError) throw new Error(treatError);
+  const treats = items.filter(isChristmasTreat);
+  if (treats.length) {
+    if (!xmas.date) return; // Treats only: any day up to 23 December.
+    items = items.filter((i) => !isChristmasTreat(i)); // Treats ride along with the lunch.
+  }
   if (xmas.date) {
     if (date !== xmas.date) throw new Error(`Your Christmas lunch is for ${christmasDayLabel(xmas.date)}. The date is set for you; please don't change it.`);
     if (!christmasDayOpen(xmas.date, now)) throw new Error(`Orders for ${christmasDayLabel(xmas.date)} are closed.`);

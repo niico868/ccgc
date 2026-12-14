@@ -2,13 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Gift, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { CHRISTMAS_LUNCHES } from "@/lib/menu-data";
-import { christmasDayLabel } from "@/lib/christmas-lunch";
+import { christmasDayLabel, TREATS_LAST_DAY } from "@/lib/christmas-lunch";
 import { christmasProduction, type ProductionOrder } from "@/lib/christmas-production";
 
 const REFRESH_MS = 60_000;
 
-/** Admin > Christmas: how many Christmas lunches to make, by protein, for Friday 18 December. */
+/** Admin > Christmas: how many Christmas lunches to make, by pick, and which treats, up to 23 December. */
 export function ChristmasProduction() {
   const [orders, setOrders] = useState<ProductionOrder[]>([]);
   const [loading, setLoading] = useState(true);
@@ -19,7 +18,9 @@ export function ChristmasProduction() {
     const { data, error } = await supabase
       .from("orders")
       .select("id,order_ref,customer_name,required_fulfillment_date,simple_status,fulfillment,items")
-      .in("required_fulfillment_date", CHRISTMAS_LUNCHES.map((l) => l.date!))
+      // Lunch day and every treat day up to the 23rd.
+      .gte("required_fulfillment_date", "2026-12-14")
+      .lte("required_fulfillment_date", TREATS_LAST_DAY)
       .limit(2000);
     setLoading(false);
     if (error) { toast.error("Could not load Christmas orders."); return; }
@@ -34,7 +35,7 @@ export function ChristmasProduction() {
     return () => clearInterval(t);
   }, [load]);
 
-  const { days, combined } = useMemo(() => christmasProduction(orders), [orders]);
+  const { days, treats } = useMemo(() => christmasProduction(orders), [orders]);
 
   const Card = ({ title, sub, byProtein, total, count, strong }: { title: string; sub: string; byProtein: Record<string, number>; total: number; count: number; strong?: boolean }) => (
     <section className={`rounded-2xl border-2 bg-white p-5 shadow-sm ${strong ? "border-coral/60" : "border-leaf-deep/30"}`}>
@@ -59,22 +60,40 @@ export function ChristmasProduction() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-display text-3xl text-leaf-deep"><Gift className="h-7 w-7 text-coral" /> Christmas lunches</h1>
+          <h1 className="flex items-center gap-2 text-display text-3xl text-leaf-deep"><Gift className="h-7 w-7 text-coral" /> Christmas orders</h1>
           <p className="mt-1 text-base text-brown">
-            What to make, by protein. Cancelled orders are left out. Updates every minute{updated ? `, last at ${updated.toLocaleTimeString("en-TT", { hour: "numeric", minute: "2-digit" })}` : ""}.
+            What to make: lunches by pick, and treats by choice. Cancelled orders are left out. Updates every minute{updated ? `, last at ${updated.toLocaleTimeString("en-TT", { hour: "numeric", minute: "2-digit" })}` : ""}.
           </p>
         </div>
         <button onClick={() => void load()} className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-white px-4 py-2 text-base font-semibold text-leaf-deep hover:bg-secondary">
           <RefreshCw className={`h-5 w-5 ${loading ? "animate-spin" : ""}`} /> Refresh
         </button>
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         {days.map((d) => (
-          <Card key={d.date} title={d.name} sub={christmasDayLabel(d.date)} byProtein={d.byProtein} total={d.total} count={d.orders} />
+          <Card key={d.date} strong title={d.name} sub={`${christmasDayLabel(d.date)} · each lunch has two picks`} byProtein={d.byProtein} total={d.total} count={d.orders} />
         ))}
-        <Card strong title="Both days" sub="Combined Christmas totals" byProtein={combined.byProtein} total={combined.total} count={combined.orders} />
+        <section className="rounded-2xl border-2 border-[#C9A23A]/70 bg-white p-5 shadow-sm">
+          <h2 className="text-display text-2xl text-leaf-deep">Christmas treats</h2>
+          <p className="text-sm text-brown">Every treat ordered on the site, up to Wednesday 23 December</p>
+          {treats.length === 0 ? (
+            <p className="mt-4 text-base text-brown">No treat orders yet.</p>
+          ) : (
+            <ul className="mt-4 space-y-2">
+              {treats.map((t) => (
+                <li key={`${t.name}|${t.detail}`} className="flex items-center justify-between gap-3 rounded-xl bg-[#FFF6DF] px-4 py-3">
+                  <span className="min-w-0">
+                    <span className="block text-base font-semibold text-leaf-deep">{t.name}</span>
+                    {t.detail && <span className="block text-sm text-brown">{t.detail}</span>}
+                  </span>
+                  <span className="text-2xl font-bold text-leaf-deep">{t.qty}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
-      <p className="text-sm text-brown">The orders themselves are in the Orders, FRI and ALL tabs.</p>
+      <p className="text-sm text-brown">The orders themselves are in the Orders and ALL tabs, marked Christmas Lunch or Christmas treats. Treats chosen in the chat come to you as chat messages, not here.</p>
     </div>
   );
 }

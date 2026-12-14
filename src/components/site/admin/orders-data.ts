@@ -48,6 +48,14 @@ export type AdminOrderItem = {
   item_instructions: string | null;
 };
 
+/** Which Christmas labels an order carries, from its items. */
+export function christmasLabels(items: Pick<AdminOrderItem, "category">[]): ("lunch" | "treats")[] {
+  const out: ("lunch" | "treats")[] = [];
+  if (items.some((i) => i.category === "christmas")) out.push("lunch");
+  if (items.some((i) => i.category === "treat")) out.push("treats");
+  return out;
+}
+
 export const STATUS_LABEL: Record<string, string> = {
   pending: "Pending",
   done: "Done",

@@ -35,13 +35,13 @@ describe("Christmas lunch ordering", () => {
 describe("Christmas production", () => {
   it("adds up proteins by day and combined, without cancelled orders", () => {
     const { days, combined } = christmasProduction([
-      { id: "1", required_fulfillment_date: "2026-12-18", simple_status: "pending", items: [{ ...lunch18, protein: "Turkey", quantity: 5 }, { ...salad, quantity: 2 }] },
-      { id: "2", required_fulfillment_date: "2026-12-18", simple_status: "done", items: [{ ...lunch18, protein: "Ham", quantity: 2 }, { ...lunch18, protein: "Turkey", quantity: 1 }] },
+      { id: "1", required_fulfillment_date: "2026-12-18", simple_status: "pending", items: [{ ...lunch18, protein: "Chicken + Turkey", quantity: 5 }, { ...salad, quantity: 2 }] },
+      { id: "2", required_fulfillment_date: "2026-12-18", simple_status: "done", items: [{ ...lunch18, protein: "Fish + Ham", quantity: 2 }, { ...lunch18, protein: "Chicken + Turkey", quantity: 1 }] },
       { id: "3", required_fulfillment_date: "2026-12-18", simple_status: "cancelled", items: [{ ...lunch18, protein: "Fish", quantity: 9 }] },
     ]);
     expect(days).toHaveLength(1);
     expect(days[0]).toMatchObject({ total: 8, orders: 2 });
-    expect(days[0].byProtein).toEqual({ Turkey: 6, Ham: 2 });
+    expect(days[0].byProtein).toEqual({ Chicken: 6, Fish: 2, Ham: 2, Turkey: 6 });
     expect(combined).toMatchObject({ total: 8, orders: 2 });
   });
 });
