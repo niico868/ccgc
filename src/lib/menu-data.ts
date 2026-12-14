@@ -21,6 +21,9 @@ import christmasPastellesImage from "@/assets/christmas-pastelles.webp";
 import christmasJuicesImage from "@/assets/christmas-juices.webp";
 import christmasChowChowImage from "@/assets/christmas-chow-chow.webp";
 
+/** The Christmas Package promo photo (same scene as the homepage promo), shown first on the package. */
+const PACKAGE_PROMO_IMAGE = "/holiday/package-promo.webp";
+
 export type Size = { label: string; price: number };
 
 export type MenuItem = {
@@ -326,8 +329,8 @@ export const CHRISTMAS_TREATS: MenuItem[] = [
     name: "Christmas Package",
     category: "treat",
     price: 350,
-    image: christmasRumCakeImage,
-    images: [christmasRumCakeImage, christmasPastellesImage, christmasJuicesImage, christmasChowChowImage],
+    image: PACKAGE_PROMO_IMAGE,
+    images: [PACKAGE_PROMO_IMAGE, christmasRumCakeImage, christmasPastellesImage, christmasJuicesImage, christmasChowChowImage],
     description: "The best value of the season: a 9 inch black rum cake, 15 pastelles, a 2 L juice, chow chow or pepper sauce, and a surprise treat. Worth $402, yours for $350.",
     note: "Save $52",
     choices: [{ label: "Juice", options: JUICE_FLAVOURS }, { label: "Sauce", options: SAUCES }],

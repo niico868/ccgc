@@ -13,7 +13,6 @@ import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { StickyNote } from "@/components/site/StickyNote";
 import { Reviews } from "@/components/site/Reviews";
 import { OrderCloseBanner } from "@/components/site/OrderCloseBanner";
-import { ChristmasPromoStrip } from "@/components/site/ChristmasPromoStrip";
 import { ChristmasDatesStrip, ChristmasHero, ChristmasTreatsBanner, SeasonsGreetings, useHolidayHome } from "@/components/site/ChristmasHome";
 
 const TITLE = "Fresh Salads, Meals & Cold-Pressed Juices in Trinidad | Cathy's Clean Green Classics";
@@ -46,7 +45,6 @@ function Home() {
   const holiday = useHolidayHome();
   return (
     <>
-      <ChristmasPromoStrip />
       <OrderCloseBanner />
 
       {holiday ? <ChristmasHero /> : <section className="relative isolate overflow-hidden">

@@ -8,7 +8,6 @@ import { PhotoCarousel } from "@/components/site/PhotoCarousel";
 import { FavoriteButton } from "@/components/site/FavoriteButton";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
 import { ReviewCheckoutBar } from "@/components/site/ReviewCheckoutBar";
-import { RealPhotoTag } from "@/components/site/RealPhotoTag";
 import { openChat } from "@/components/site/ChatWidget";
 import {
   ALL_ITEMS,
@@ -237,7 +236,6 @@ function DishPage() {
                 />
               )}
               <FavoriteButton itemId={item.id} name={item.name} className="absolute right-4 top-4 z-10" />
-              {item.realPhoto && <RealPhotoTag className="absolute bottom-4 left-4 z-10" />}
             </div>
           </div>
 
@@ -290,7 +288,7 @@ function DishPage() {
                   onClick={() => openChat({ text: `I'd like to order ${item.name}.` })}
                   className="mt-1 inline-flex h-11 items-center gap-2 rounded-full bg-leaf-deep px-5 text-sm font-bold text-cream"
                 >
-                  <MessageCircle className="h-4 w-4" /> Order in chat
+                  <MessageCircle className="h-4 w-4" /> Chat
                 </button>
               </div>
             )}

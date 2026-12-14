@@ -11,10 +11,9 @@ import { PhotoCarousel } from "./PhotoCarousel";
 import { validateOrderAvailability } from "@/lib/menu-rotation";
 import { Button } from "@/components/ui/button";
 import { FavoriteButton } from "./FavoriteButton";
-import { RealPhotoTag } from "./RealPhotoTag";
 import { basketChristmasDate, christmasDayLabel, christmasDayOpen, treatDays, treatsOpen } from "@/lib/christmas-lunch";
 
-/** chatText adds an "Order in chat" button beside ORDER NOW (Christmas treats). */
+/** chatText adds a "Chat" button beside Order (Christmas treats and lunch). */
 export function MenuCard({ item, orderOnly = false, chatText }: { item: MenuItem; orderOnly?: boolean; chatText?: string }) {
   const { add, fulfillmentDate, lines } = useBasket();
   const navigate = useNavigate();
@@ -85,7 +84,6 @@ export function MenuCard({ item, orderOnly = false, chatText }: { item: MenuItem
           style={item.category === "juice" ? { objectPosition: "center 70%" } : undefined}
         /></Link>}
         <FavoriteButton itemId={item.id} name={item.name} className="absolute right-3 top-3 z-10" />
-        {item.realPhoto && <RealPhotoTag className="absolute bottom-3 left-3 z-10" />}
       </div>
       <div className="flex h-1 w-full bg-[linear-gradient(90deg,#F6E96B_0%,#A9D95A_55%,#2F7D32_100%)]" />
       </>}
@@ -252,7 +250,7 @@ export function MenuCard({ item, orderOnly = false, chatText }: { item: MenuItem
             disabled={(isXmas && !!item.date && !christmasDayOpen(item.date)) || (isTreat && !treatsOpen())}
             className="btn-glow inline-flex h-11 flex-1 disabled:opacity-50 items-center justify-center gap-2 rounded-full bg-leaf-deep text-sm font-semibold text-white"
           >
-            <ShoppingBasket className="h-4 w-4" /> {isXmas || isTreat ? "ORDER NOW" : "Add to Basket"}
+            <ShoppingBasket className="h-4 w-4" /> {isXmas || isTreat ? "Order" : "Add to Basket"}
           </button>
         </div>
         {chatText && (isTreat ? treatsOpen() : !(isXmas && item.date && !christmasDayOpen(item.date))) && (
@@ -261,7 +259,7 @@ export function MenuCard({ item, orderOnly = false, chatText }: { item: MenuItem
             onClick={() => openChat({ text: chatText })}
             className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-leaf-deep/40 bg-white text-sm font-semibold text-leaf-deep transition hover:bg-leaf-soft/10"
           >
-            <MessageCircle className="h-4 w-4" /> Or order in chat
+            <MessageCircle className="h-4 w-4" /> Chat
           </button>
         )}
       </div>

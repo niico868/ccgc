@@ -5,7 +5,7 @@ import { HOLIDAY, HOLIDAY_HOME_UNTIL } from "@/lib/holiday-assets";
 import { ttParts } from "@/lib/fulfillment";
 import { waLink } from "@/lib/whatsapp";
 import { WhatsAppButton } from "./WhatsAppButton";
-import { Garland, Wreath } from "./Garland";
+import { Wreath } from "./Garland";
 
 /** True until the end of 23 December in Trinidad time. Server render assumes true, like the promo strip. */
 export function useHolidayHome() {
@@ -91,7 +91,6 @@ export function ChristmasHero() {
       )}
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(18,61,34,0.92)_0%,rgba(31,90,53,0.72)_45%,rgba(31,90,53,0.15)_100%)]" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-[linear-gradient(180deg,transparent,rgba(18,61,34,0.45))]" />
-      <Garland className="absolute inset-x-0 top-0" />
 
       <div className="mx-auto max-w-7xl px-4 pb-24 pt-24 text-white lg:px-8 lg:pb-32 lg:pt-36">
         <div className="hero-in max-w-2xl">
@@ -100,7 +99,7 @@ export function ChristmasHero() {
           </div>
           <p className="mt-6 font-script text-4xl text-[#F2C94C] drop-shadow-[0_2px_10px_rgba(0,0,0,0.25)] lg:text-5xl">Cathy's Clean Green Classics</p>
           <h1 className="mt-2 text-display text-[2.6rem] leading-[1.02] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.25)] lg:text-7xl">
-            A taste of Christmas, <span className="italic text-[#F2C94C]">made fresh.</span>
+            A taste of Christmas, <span className="italic text-[#F2C94C]">made with love.</span>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white lg:text-lg">
             <span className="block">Black rum cake, pastelles, sorrel and sauces until the 23rd.</span>
