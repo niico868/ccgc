@@ -17,6 +17,7 @@ import { Route as AdminSeoRouteImport } from './routes/admin-seo'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BasketRouteImport } from './routes/basket'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ChristmasRouteImport } from './routes/christmas'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as GalleryRouteImport } from './routes/gallery'
@@ -30,6 +31,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SaladsRouteImport } from './routes/salads'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as MenuSlugRouteImport } from './routes/menu.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -70,6 +72,11 @@ const BasketRoute = BasketRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChristmasRoute = ChristmasRouteImport.update({
+  id: '/christmas',
+  path: '/christmas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -137,6 +144,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MenuSlugRoute = MenuSlugRouteImport.update({
   id: '/menu/$slug',
   path: '/menu/$slug',
@@ -152,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/basket': typeof BasketRoute
   '/checkout': typeof CheckoutRoute
+  '/christmas': typeof ChristmasRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/gallery': typeof GalleryRoute
@@ -165,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/salads': typeof SaladsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/menu/$slug': typeof MenuSlugRoute
 }
 export interface FileRoutesByTo {
@@ -176,6 +190,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/basket': typeof BasketRoute
   '/checkout': typeof CheckoutRoute
+  '/christmas': typeof ChristmasRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/gallery': typeof GalleryRoute
@@ -189,6 +204,7 @@ export interface FileRoutesByTo {
   '/salads': typeof SaladsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/menu/$slug': typeof MenuSlugRoute
 }
 export interface FileRoutesById {
@@ -201,6 +217,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/basket': typeof BasketRoute
   '/checkout': typeof CheckoutRoute
+  '/christmas': typeof ChristmasRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/gallery': typeof GalleryRoute
@@ -214,6 +231,7 @@ export interface FileRoutesById {
   '/salads': typeof SaladsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/menu/$slug': typeof MenuSlugRoute
 }
 export interface FileRouteTypes {
@@ -227,6 +245,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/basket'
     | '/checkout'
+    | '/christmas'
     | '/contact'
     | '/faq'
     | '/gallery'
@@ -240,6 +259,7 @@ export interface FileRouteTypes {
     | '/salads'
     | '/sitemap.xml'
     | '/terms'
+    | '/unsubscribe'
     | '/menu/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -251,6 +271,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/basket'
     | '/checkout'
+    | '/christmas'
     | '/contact'
     | '/faq'
     | '/gallery'
@@ -264,6 +285,7 @@ export interface FileRouteTypes {
     | '/salads'
     | '/sitemap.xml'
     | '/terms'
+    | '/unsubscribe'
     | '/menu/$slug'
   id:
     | '__root__'
@@ -275,6 +297,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/basket'
     | '/checkout'
+    | '/christmas'
     | '/contact'
     | '/faq'
     | '/gallery'
@@ -288,6 +311,7 @@ export interface FileRouteTypes {
     | '/salads'
     | '/sitemap.xml'
     | '/terms'
+    | '/unsubscribe'
     | '/menu/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -300,6 +324,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BasketRoute: typeof BasketRoute
   CheckoutRoute: typeof CheckoutRoute
+  ChristmasRoute: typeof ChristmasRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
   GalleryRoute: typeof GalleryRoute
@@ -313,6 +338,7 @@ export interface RootRouteChildren {
   SaladsRoute: typeof SaladsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  UnsubscribeRoute: typeof UnsubscribeRoute
   MenuSlugRoute: typeof MenuSlugRoute
 }
 
@@ -372,6 +398,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/christmas': {
+      id: '/christmas'
+      path: '/christmas'
+      fullPath: '/christmas'
+      preLoaderRoute: typeof ChristmasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -465,6 +498,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/menu/$slug': {
       id: '/menu/$slug'
       path: '/menu/$slug'
@@ -484,6 +524,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BasketRoute: BasketRoute,
   CheckoutRoute: CheckoutRoute,
+  ChristmasRoute: ChristmasRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
   GalleryRoute: GalleryRoute,
@@ -497,6 +538,7 @@ const rootRouteChildren: RootRouteChildren = {
   SaladsRoute: SaladsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
   MenuSlugRoute: MenuSlugRoute,
 }
 export const routeTree = rootRouteImport

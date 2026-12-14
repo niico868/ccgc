@@ -11,12 +11,25 @@ import { UnfinishedOrders, type CheckoutAttempt } from "@/components/site/Unfini
 import { useVisibleRefresh } from "@/hooks/use-visible-refresh";
 import { isOverduePending, isNewOrder } from "@/lib/order-reliability";
 import {
-  Phone, MessageCircle, Copy, Mail, ChevronDown, ChevronUp, RefreshCw,
+  Phone, MessageCircle, Gift, Copy, Mail, ChevronDown, ChevronUp, RefreshCw,
   Search, LogOut, ClipboardList, CheckSquare, CalendarDays, Inbox, Settings as SettingsIcon,
-  Download, Trash2,
+  Download, Trash2, BarChart3, Users, Star, ListChecks, Menu, X,
 } from "lucide-react";
 import { ordersToCsv, downloadCsv } from "@/lib/orders-csv";
 import { AdminUpdateBanner } from "@/components/site/AdminUpdateBanner";
+import { DailyQuoteBanner } from "@/components/site/DailyQuoteBanner";
+import { hideOnScrollClass, useHideOnScroll } from "@/hooks/use-hide-on-scroll";
+import logoAsset from "@/assets/ccgc-nav-logo.png.asset.json";
+import { BusinessDashboard } from "@/components/site/admin/BusinessDashboard";
+import { CustomersView } from "@/components/site/admin/CustomersView";
+import { CustomerProfile, type ProfileTarget } from "@/components/site/admin/CustomerProfile";
+import { OrdersPage } from "@/components/site/admin/OrdersPage";
+import { EmailAutomations } from "@/components/site/admin/EmailAutomations";
+import { ReviewsAdmin } from "@/components/site/admin/ReviewsAdmin";
+import { ChatBoard } from "@/components/site/admin/ChatBoard";
+import { ChristmasProduction } from "@/components/site/admin/ChristmasProduction";
+import { OrderBannerSettings } from "@/components/site/admin/OrderBannerSettings";
+import type { Segment } from "@/lib/business-stats";
 
 export const Route = createFileRoute("/admin")({
   head: () => privatePageHead("Order Book | Cathy's Clean Green Classics", "Cathy's Clean Green Classics administrator order book."),
@@ -70,7 +83,9 @@ type Order = {
   created_at: string;
 };
 
-type Tab = "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished";
+const MORE_LABEL: Record<string, string> = { orders: "Orders", unfinished: "Unfinished", completed: "Completed", customers: "Customers", emails: "Emails", reviews: "Reviews", christmas: "Christmas", chats: "Chats", messages: "Messages", settings: "Settings" };
+
+type Tab = "dashboard" | "orders" | "customers" | "emails" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished" | "reviews" | "chats" | "christmas";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -78,6 +93,14 @@ function AdminPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [tab, setTab] = useState<Tab>("all");
   const [userEmail, setUserEmail] = useState<string>("");
+  const [segment, setSegment] = useState<Segment>("all");
+  const openSegment = (s: Segment) => { setSegment(s); setTab("customers"); };
+  // A customer's profile opens over whichever tab it was opened from; Back returns there.
+  const [profile, setProfile] = useState<ProfileTarget | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const go = (t: Tab) => { setProfile(null); setTab(t); setMenuOpen(false); window.scrollTo({ top: 0 }); };
+  // The bar slides away while scrolling down and comes back on any scroll up.
+  const barHidden = useHideOnScroll(menuOpen);
   const [attempts, setAttempts] = useState<CheckoutAttempt[]>([]);
   const [attemptsLoading, setAttemptsLoading] = useState(true);
   const loadAttempts = useCallback(async () => {
@@ -95,7 +118,14 @@ function AdminPage() {
     finally { setAttemptsLoading(false); }
   }, []);
   useVisibleRefresh(loadAttempts, isAdmin);
+  const [pendingReviews, setPendingReviews] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    void Promise.resolve(supabase.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")).then(({ count }) => setPendingReviews(count ?? 0));
+  }, [isAdmin]);
+  const moreActive = !profile && !(["dashboard", "all", "monday", "wednesday", "friday"] as Tab[]).includes(tab);
   const unfinishedCount = attempts.filter((a) => (a.stage === "failed" || a.stage === "submit_clicked") && !a.contacted_at).length;
+  const menuBadge = unfinishedCount + pendingReviews;
 
   useEffect(() => {
     (async () => {
@@ -135,45 +165,77 @@ function AdminPage() {
 
   return (
     <div className="min-h-screen bg-cream/40">
-      <header className="sticky top-0 z-30 border-b-2 border-leaf-deep/15 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="text-display text-2xl text-leaf-deep">Cathy's Dashboard</div>
-          <nav className="flex flex-wrap gap-2" aria-label="Admin sections">
-            <NavBtn active={tab === "completed"} onClick={() => setTab("completed")} icon={<CheckSquare className="h-5 w-5" />} label="Completed" />
-            <NavBtn active={tab === "all"} onClick={() => setTab("all")} icon={<ClipboardList className="h-5 w-5" />} label="All" />
-            <NavBtn active={tab === "monday"} onClick={() => setTab("monday")} icon={<CalendarDays className="h-5 w-5" />} label="Monday" />
-            <NavBtn active={tab === "wednesday"} onClick={() => setTab("wednesday")} icon={<CalendarDays className="h-5 w-5" />} label="Wednesday" />
-            <NavBtn active={tab === "friday"} onClick={() => setTab("friday")} icon={<CalendarDays className="h-5 w-5" />} label="Friday" />
-            <NavBtn active={tab === "unfinished"} onClick={() => setTab("unfinished")} icon={<Inbox className="h-5 w-5" />} label="Unfinished" count={unfinishedCount} />
-            <NavBtn active={tab === "messages"} onClick={() => setTab("messages")} icon={<Inbox className="h-5 w-5" />} label="Messages" />
-            <NavBtn active={tab === "settings"} onClick={() => setTab("settings")} icon={<SettingsIcon className="h-5 w-5" />} label="Settings" />
+      <header className={`sticky top-0 z-30 border-b-2 border-leaf-deep/15 bg-white/95 shadow-sm backdrop-blur ${hideOnScrollClass(barHidden)}`}>
+        <div className="mx-auto max-w-6xl px-3 py-2 sm:px-4">
+          <Link to="/" className="flex w-fit items-center gap-2" title="Go to the website">
+            <img src={logoAsset.url} alt="Cathy's Clean Green Classics" className="h-9 w-auto object-contain" />
+            <span className="text-display text-xl leading-none text-leaf-deep sm:text-2xl">Cathy's Dashboard</span>
+          </Link>
+          <div className="mt-2 flex items-center gap-1.5">
+            <nav className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto" aria-label="Orders">
+              <NavBtn small active={!profile && tab === "dashboard"} onClick={() => go("dashboard")} icon={<BarChart3 className="h-4 w-4" />} label="Dashboard" phoneIconOnly />
+              <NavBtn small active={!profile && tab === "all"} onClick={() => go("all")} label="ALL" />
+              <NavBtn small active={!profile && tab === "monday"} onClick={() => go("monday")} label="MON" />
+              <NavBtn small active={!profile && tab === "wednesday"} onClick={() => go("wednesday")} label="WED" />
+              <NavBtn small active={!profile && tab === "friday"} onClick={() => go("friday")} label="FRI" />
+            </nav>
             <button
-              onClick={signOut}
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-white px-4 py-2 text-base font-semibold text-leaf-deep hover:bg-secondary"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-expanded={menuOpen}
+              aria-controls="admin-more-menu"
+              className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${moreActive || menuOpen ? "border-leaf-deep bg-leaf-deep text-cream" : "border-border bg-white text-leaf-deep hover:bg-secondary"}`}
             >
-              <LogOut className="h-5 w-5" /> Sign Out
+              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              <span className="hidden sm:inline">{moreActive ? MORE_LABEL[tab] ?? "More" : "More"}</span>
+              {menuBadge > 0 && !menuOpen && (
+                <span className="absolute -right-1.5 -top-1.5 rounded-full bg-coral px-1.5 text-xs font-bold text-cream">{menuBadge}</span>
+              )}
             </button>
-          </nav>
+          </div>
+          {menuOpen && (
+            <nav id="admin-more-menu" className="mt-2 grid grid-cols-2 gap-1.5 border-t border-border/60 pt-2 sm:grid-cols-4" aria-label="More admin sections">
+              <NavBtn small active={tab === "orders"} onClick={() => go("orders")} icon={<ListChecks className="h-4 w-4" />} label="Orders" />
+              <NavBtn small active={tab === "christmas"} onClick={() => go("christmas")} icon={<Gift className="h-4 w-4" />} label="Christmas" />
+              <NavBtn small active={tab === "unfinished"} onClick={() => go("unfinished")} icon={<Inbox className="h-4 w-4" />} label="Unfinished" count={unfinishedCount} />
+              <NavBtn small active={tab === "completed"} onClick={() => go("completed")} icon={<CheckSquare className="h-4 w-4" />} label="Completed" />
+              <NavBtn small active={tab === "customers"} onClick={() => go("customers")} icon={<Users className="h-4 w-4" />} label="Customers" />
+              <NavBtn small active={tab === "emails"} onClick={() => go("emails")} icon={<Mail className="h-4 w-4" />} label="Emails" />
+              <NavBtn small active={tab === "reviews"} onClick={() => go("reviews")} icon={<Star className="h-4 w-4" />} label="Reviews" count={pendingReviews} />
+              <NavBtn small active={tab === "chats"} onClick={() => go("chats")} icon={<MessageCircle className="h-4 w-4" />} label="Chats" />
+              <NavBtn small active={tab === "messages"} onClick={() => go("messages")} icon={<Inbox className="h-4 w-4" />} label="Messages" />
+              <NavBtn small active={tab === "settings"} onClick={() => go("settings")} icon={<SettingsIcon className="h-4 w-4" />} label="Settings" />
+              <button
+                onClick={signOut}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-brown hover:bg-secondary"
+              >
+                <LogOut className="h-4 w-4" /> Sign out
+              </button>
+            </nav>
+          )}
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6">
         <AdminUpdateBanner />
-        {tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : <OrdersView mode={tab} />}
+        {!profile && (["dashboard", "all", "monday", "wednesday", "friday", "completed"] as Tab[]).includes(tab) && <DailyQuoteBanner />}
+        {profile ? <CustomerProfile target={profile} attempts={attempts} onBack={() => setProfile(null)} /> : tab === "orders" ? <OrdersPage onOpenProfile={(orderId) => setProfile({ orderId })} /> : tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} onOpenProfile={(key) => setProfile({ key })} /> : tab === "emails" ? <EmailAutomations adminEmail={userEmail} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "reviews" ? <ReviewsAdmin onPendingCount={setPendingReviews} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : tab === "chats" ? <ChatBoard /> : tab === "christmas" ? <ChristmasProduction /> : <OrdersView mode={tab} />}
       </main>
     </div>
   );
 }
 
-function NavBtn({ active, onClick, icon, label, count = 0 }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count?: number }) {
+function NavBtn({ active, onClick, icon, label, count = 0, small = false, phoneIconOnly = false }: { active: boolean; onClick: () => void; icon?: React.ReactNode; label: string; count?: number; small?: boolean; phoneIconOnly?: boolean }) {
+  const size = small ? "gap-1.5 rounded-lg border px-3 py-1.5 text-sm" : "gap-2 rounded-xl border-2 px-4 py-2 text-base";
   return (
     <button
       onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-base font-semibold transition ${
+      aria-current={active ? "page" : undefined}
+      title={phoneIconOnly ? label : undefined}
+      className={`inline-flex shrink-0 items-center font-semibold transition ${size} ${
         active ? "border-leaf-deep bg-leaf-deep text-cream" : "border-border bg-white text-leaf-deep hover:bg-secondary"
       }`}
     >
-      {icon} {label}{count > 0 && <span className="rounded-full bg-coral px-2 py-0.5 text-xs font-bold text-cream">{count}</span>}
+      {icon} {phoneIconOnly ? <span className="sr-only sm:not-sr-only">{label}</span> : label}{count > 0 && <span className="rounded-full bg-coral px-2 py-0.5 text-xs font-bold text-cream">{count}</span>}
     </button>
   );
 }
@@ -907,6 +969,7 @@ function SettingsView({ email }: { email: string }) {
         <h1 className="text-display text-3xl text-leaf-deep">Settings</h1>
         <p className="mt-1 text-base text-brown">Your account and dashboard information.</p>
       </div>
+      <OrderBannerSettings />
       <div className="rounded-2xl border-2 border-border bg-white p-5">
         <div className="text-sm font-semibold uppercase tracking-wider text-brown">Signed in as</div>
         <div className="mt-1 text-lg text-leaf-deep">{email || "—"}</div>

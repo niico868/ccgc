@@ -1,0 +1,59 @@
+/**
+ * Christmas lunch rules, shared by the menu cards, basket, checkout, the order
+ * server function and (mirrored in SQL) the database. Each Christmas lunch is
+ * made on one fixed day; choosing the item sets the delivery or pickup date.
+ */
+import { CUTOFF_HOUR, inSaladPause, ttParts } from "./fulfillment";
+import { CHRISTMAS_LUNCHES, type MenuItem } from "./menu-data";
+
+type Line = { itemId: string; category: string };
+
+export const isChristmasLunch = (line: { itemId?: string; id?: string; category?: string }) =>
+  line.category === "christmas" || (line.itemId ?? line.id ?? "").startsWith("xmas-lunch-");
+
+export function christmasLunchById(id: string): MenuItem | undefined {
+  return CHRISTMAS_LUNCHES.find((l) => l.id === id);
+}
+
+/** The day a Christmas lunch line is made, or undefined for any other item. */
+export function lunchDate(line: { itemId: string }) {
+  return christmasLunchById(line.itemId)?.date;
+}
+
+const todayTT = (now: Date) => {
+  const p = ttParts(now);
+  return { iso: `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`, hour: p.hour };
+};
+
+/** Orders for a Christmas lunch day follow the usual rule: open until 8 AM Trinidad time that day. */
+export function christmasDayOpen(date: string, now = new Date()) {
+  const t = todayTT(now);
+  return date > t.iso || (date === t.iso && t.hour < CUTOFF_HOUR);
+}
+
+/** Christmas lunch days still open for orders, for the date list and promo strip. */
+export function openChristmasLunches(now = new Date()) {
+  return CHRISTMAS_LUNCHES.filter((l) => l.date && christmasDayOpen(l.date, now));
+}
+
+export const christmasDayLabel = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
+/** The one date a basket's Christmas lunches need, or an error message if they disagree. */
+export function basketChristmasDate(lines: Line[]): { date?: string; error?: string } {
+  const dates = [...new Set(lines.filter(isChristmasLunch).map((l) => lunchDate(l) ?? "unknown"))];
+  if (dates.length === 0) return {};
+  if (dates.includes("unknown")) return { error: "This Christmas lunch is no longer on the menu. Please remove it." };
+  if (dates.length > 1)
+    return { error: "These Christmas lunches are made on different days. Please place them as two separate orders." };
+  return { date: dates[0] };
+}
+
+/**
+ * True when the date is only open because of a Christmas lunch: a lunch day that
+ * is not a Mon/Wed/Fri, or one inside the salad holiday pause (Fri 18 Dec).
+ * On these days only the Christmas lunch is made.
+ */
+export const isChristmasOnlyDate = (date: string) =>
+  CHRISTMAS_LUNCHES.some((l) => l.date === date) &&
+  (inSaladPause(date) || ![1, 3, 5].includes(new Date(`${date}T12:00:00Z`).getUTCDay()));

@@ -10,6 +10,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { FirstTimerCard } from "@/components/site/OrderRules";
 import { supabase } from "@/integrations/supabase/client";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
+import { christmasDayLabel } from "@/lib/christmas-lunch";
 import { PICKUP_LOCATIONS, validateOrderAvailability } from "@/lib/menu-rotation";
 import { submitOrder } from "@/lib/order-submit.functions";
 import { waLink, normalizePhone, PHONE_HELP, PHONE_ERROR } from "@/lib/whatsapp";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/checkout")({
 });
 
 function Checkout() {
-  const { attemptKey, lines, subtotal, clear, minMet, foodOk, drinkOk, foodCount, drinkCount, fulfillmentDate, fulfillment, setFulfillment, unavailableLines } = useBasket();
+  const { attemptKey, lines, subtotal, clear, minMet, foodOk, drinkOk, foodCount, drinkCount, fulfillmentDate, fulfillment, setFulfillment, unavailableLines, christmasDate } = useBasket();
   const navigate = useNavigate();
   const runSubmit = useServerFn(submitOrder);
   const [submitting, setSubmitting] = useState(false);
@@ -49,6 +50,7 @@ function Checkout() {
     notes: "",
     allergy: "",
     dropOff: "",
+    marketingOptIn: false,
   });
 
   // Prefill the name and number given on the basket page.
@@ -137,7 +139,7 @@ function Checkout() {
     const selectedDay = saladDays.find((d) => d.value === fulfillmentDate);
     const notesCombined = [
       form.notes?.trim(),
-      selectedDay ? `Fulfillment day: ${selectedDay.label}` : "",
+      selectedDay ? `Fulfillment day: ${selectedDay.label}` : christmasDate ? `Fulfillment day: ${christmasDayLabel(christmasDate)} (Christmas lunch)` : "",
       form.splitDelivery ? `Split bundle: ${form.splitNotes?.trim() || "(see notes)"}` : "",
       fulfillment === "Delivery" ? `Zone: ${form.deliveryZone}` : "",
     ].filter(Boolean).join(" · ");
@@ -245,6 +247,10 @@ function Checkout() {
         );
       } catch { /* ignore quota */ }
 
+      if (form.email.trim()) {
+        // Non-blocking: a failure here must never affect the confirmed order.
+        void Promise.resolve(supabase.rpc("set_marketing_consent" as never, { _ref: result.orderRef, _idem: attemptKey, _opt_in: form.marketingOptIn } as never)).catch(() => {});
+      }
       clear();
       navigate({ to: "/order-confirmation", search: { ref: result.orderRef, idem: attemptKey } });
 
@@ -322,6 +328,12 @@ function Checkout() {
                 )}
               </div>
               <input placeholder="Email (optional)" type="email" value={form.email} onChange={set("email")} className={`${input} sm:col-span-2`} />
+              {form.email.trim() && (
+                <label className="flex cursor-pointer items-start gap-3 text-sm text-brown sm:col-span-2">
+                  <input type="checkbox" checked={form.marketingOptIn} onChange={set("marketingOptIn")} className="mt-0.5 h-4 w-4 accent-[var(--leaf-deep)]" />
+                  <span>Email me new menus and offers. You can unsubscribe at any time.</span>
+                </label>
+              )}
             </div>
           </div>
 

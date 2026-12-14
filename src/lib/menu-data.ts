@@ -15,14 +15,17 @@ import zestyAsset from "@/assets/zesty-herb-bowl.png.asset.json";
 import moroccanAsset from "@/assets/moroccan-chicken-couscous.png.asset.json";
 import mexAsset from "@/assets/mediterranean-mex-bowl.png.asset.json";
 import mexSideAsset from "@/assets/mediterranean-mex-side.jpg.asset.json";
+import christmasLunchImage from "@/assets/christmas-lunch.webp";
 
 export type Size = { label: string; price: number };
 
 export type MenuItem = {
   id: string;
   name: string;
-  category: "salad" | "meal" | "juice";
+  category: "salad" | "meal" | "juice" | "christmas";
   price: number;
+  /** Christmas lunches only: the one day this item is made (YYYY-MM-DD). */
+  date?: string;
   image: string;
   images?: string[];
   note?: string;
@@ -274,7 +277,29 @@ for (const item of [...MENU_A_MEALS, ...MENU_B_MEALS]) item.tags ??= MEAL_TAGS;
 
 export const MEALS: MenuItem[] = [...MENU_A_MEALS, ...MENU_B_MEALS];
 
-export const ALL_ITEMS = [...SALADS, ...MEALS, ...JUICES];
+/** Christmas lunch: one price, no premium-protein addition. */
+export const CHRISTMAS_LUNCH_PRICE = 80;
+export const CHRISTMAS_LUNCH_PROTEINS = ["Chicken", "Fish", "Turkey", "Ham"];
+const CHRISTMAS_LUNCH_DESCRIPTION =
+  "A full Trini Christmas plate, packed fresh in Cathy's kitchen: your choice of chicken, fish, turkey or ham, with a pastelle, seasoned rice, a creamy salad, fresh tomato, steamed vegetables and a pot of cranberry sauce.";
+
+/** The Christmas lunch, made on Friday 18 December only. The item decides the date. */
+export const CHRISTMAS_LUNCHES: MenuItem[] = [
+  {
+    id: "xmas-lunch-2026-12-18",
+    name: "Christmas Lunch",
+    category: "christmas",
+    price: CHRISTMAS_LUNCH_PRICE,
+    date: "2026-12-18",
+    image: christmasLunchImage,
+    description: CHRISTMAS_LUNCH_DESCRIPTION,
+    note: "Friday 18 December only",
+    proteinOptions: CHRISTMAS_LUNCH_PROTEINS,
+    tags: ["Christmas special", "Fri 18 Dec only"],
+  },
+];
+
+export const ALL_ITEMS = [...SALADS, ...MEALS, ...JUICES, ...CHRISTMAS_LUNCHES];
 export const findItem = (id: string) => ALL_ITEMS.find((i) => i.id === id);
 
 /** URL-friendly name used for each dish page, e.g. /menu/zesty-herb-bowl. */
@@ -297,4 +322,5 @@ export const CATEGORY_INFO = {
   salad: { label: "Custom Salads", single: "Salad", path: "/salads" as const },
   meal: { label: "Healthy Meals", single: "Healthy Meal", path: "/meals" as const },
   juice: { label: "Diabetic-Friendly Cold-Pressed Juices", single: "Cold-Pressed Juice", path: "/juices" as const },
+  christmas: { label: "Christmas Menu", single: "Christmas Lunch", path: "/christmas" as const },
 };
