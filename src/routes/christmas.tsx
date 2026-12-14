@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { CalendarDays, Camera, Globe, MessageCircle, PhoneCall } from "lucide-react";
+import { CalendarDays, Globe, MessageCircle, PhoneCall } from "lucide-react";
 import { CHRISTMAS, SITE_URL } from "@/lib/site-facts";
 import { CHRISTMAS_LUNCHES, CHRISTMAS_LUNCH_PRICE, CHRISTMAS_TREATS } from "@/lib/menu-data";
 import { ttParts } from "@/lib/fulfillment";
 import { Snowfall } from "@/components/site/Snowfall";
 import { Garland, Wreath } from "@/components/site/Garland";
 import { MenuCard } from "@/components/site/MenuCard";
+import logoAsset from "@/assets/ccgc-nav-logo.png.asset.json";
 
 const TITLE = "Christmas Menu 2026: Christmas Lunch, Black Rum Cake & Pastelles | Cathy's Clean Green Classics";
 const DESC = `Christmas Lunch on Friday 18 December only, at $${CHRISTMAS_LUNCH_PRICE}, plus black rum cake, pastelles, sorrel and the $${CHRISTMAS.package.price} Christmas Package. Fresh from Cathy's kitchen in Trinidad.`;
@@ -40,7 +41,7 @@ function daysLeft(now = new Date()) {
   return Math.round((Date.UTC(y, m - 1, d) - today) / 86_400_000);
 }
 
-/** What "Or order in chat" sends for each treat; the assistant then asks size, flavour or filling with buttons. */
+/** What the "Chat" button sends for each treat; the assistant then asks size, flavour or filling with buttons. */
 const ORDER_TEXT: Record<string, string> = {
   "xmas-treat-package": "I'd like the Christmas Package.",
   "xmas-treat-juice": "I'd like to order some Christmas juice.",
@@ -52,14 +53,14 @@ const LUNCH_CHAT_TEXT = "I'd like to order the Christmas Lunch.";
 
 /** Two ways to order, then Cathy confirms. */
 const WAYS: { icon: typeof Globe; title: string; body: string }[] = [
-  { icon: Globe, title: "Order on the site", body: "Tap ORDER NOW, make your choices and how many, and you go straight to checkout. Lunch is set to Friday 18 December; for treats you pick a day up to the 23rd." },
-  { icon: MessageCircle, title: "Or order in the chat", body: "Tap Or order in chat. The assistant asks what you'd like with tap-to-choose answers, then takes your name and WhatsApp." },
+  { icon: Globe, title: "Order on the site", body: "Tap Order, make your choices and how many, and you go straight to checkout. Lunch is set to Friday 18 December; for treats you pick a day up to the 23rd." },
+  { icon: MessageCircle, title: "Or order in the chat", body: "Tap Chat. The assistant asks what you'd like with tap-to-choose answers, then takes your name and WhatsApp." },
 ];
 
-function SectionTitle({ id, title, children }: { id: string; title: string; children?: ReactNode }) {
+function SectionTitle({ id, title, children, as: Tag = "h2" }: { id: string; title: string; children?: ReactNode; as?: "h1" | "h2" }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <h2 id={id} className="text-display text-5xl leading-[1.02] text-leaf-deep drop-shadow-[0_2px_0_rgba(201,162,58,0.35)] lg:text-7xl">{title}</h2>
+      <Tag id={id} className="text-display text-5xl leading-[1.02] text-leaf-deep drop-shadow-[0_2px_0_rgba(201,162,58,0.35)] lg:text-7xl">{title}</Tag>
       <div className="mx-auto mt-4 flex w-48 items-center gap-2" aria-hidden="true">
         <span className="h-px flex-1 bg-[#C9A23A]/70" />
         <span className="h-2.5 w-2.5 rotate-45 bg-[#C9A23A]" />
@@ -67,14 +68,6 @@ function SectionTitle({ id, title, children }: { id: string; title: string; chil
       </div>
       {children && <div className="mt-4 text-base text-brown lg:text-lg">{children}</div>}
     </div>
-  );
-}
-
-function RealPhotosNote() {
-  return (
-    <p className="mt-3 flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-leaf-soft">
-      <Camera className="h-3.5 w-3.5" /> Actual product photos from Cathy's kitchen
-    </p>
   );
 }
 
@@ -89,30 +82,19 @@ function ChristmasPage() {
       <Snowfall tone="light" />
       <Garland />
 
-      {/* Hero */}
-      <section className="relative mx-auto max-w-5xl px-4 pb-4 pt-4 text-center lg:pt-8">
-        <Wreath className="absolute -left-6 top-2 hidden w-36 opacity-90 lg:block xl:-left-20 xl:w-44" />
-        <Wreath className="absolute -right-6 top-2 hidden w-36 opacity-90 lg:block xl:-right-20 xl:w-44" />
-        <p className="font-script text-5xl text-coral lg:text-6xl">Cathy's</p>
-        <h1 className="text-display mt-1 text-5xl leading-[1.02] text-leaf-deep lg:text-7xl">Christmas Menu</h1>
-        <p className="mx-auto mt-5 max-w-xl text-lg text-brown">
-          <span className="block">Black rum cake, pastelles, sorrel and sauces until the 23rd.</span>
-          <span className="mt-1 block">Christmas Lunch on Friday the 18th. Made fresh in Cathy's kitchen.</span>
-        </p>
-      </section>
-
       {/* Treats */}
-      <section id="treats" className="relative scroll-mt-24 px-4 py-10 lg:py-14" aria-labelledby="treats-heading">
-        <SectionTitle id="treats-heading" title="Christmas Treats" />
-        <RealPhotosNote />
+      <section id="treats" className="relative scroll-mt-24 px-4 pb-10 pt-6 lg:pb-14 lg:pt-10" aria-labelledby="treats-heading">
+        <p className="text-center font-script text-5xl text-coral lg:text-6xl">Cathy's</p>
+        <SectionTitle as="h1" id="treats-heading" title="Christmas Treats" />
         <div className="mx-auto mt-5 flex justify-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#C9A23A]/50 bg-white/70 px-5 py-2 text-sm font-semibold text-leaf-deep">
-            <CalendarDays className="h-4 w-4 text-[#B8860B]" />
+          <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#C9A23A]/50 bg-white/70 px-4 py-2 text-sm font-semibold text-leaf-deep sm:px-5">
+            <CalendarDays className="h-4 w-4 shrink-0 text-[#B8860B]" />
             {treatsClosed ? (
               <span>Christmas treat orders are now closed. Thank you!</span>
             ) : (
               <span>
-                Treat orders close {CHRISTMAS.orderCutoffLabel}
+                Treat orders close <span className="sm:hidden">Wed 23 Dec</span>
+                <span className="hidden sm:inline">{CHRISTMAS.orderCutoffLabel}</span>
                 {left !== null && left >= 0 && <span className={GOLD}> · {left === 0 ? "last day today" : `${left} day${left === 1 ? "" : "s"} left`}</span>}
               </span>
             )}
@@ -139,10 +121,8 @@ function ChristmasPage() {
       {/* Lunch: one card */}
       <section id="lunches" className="relative scroll-mt-24 border-t border-[#C9A23A]/30 px-4 py-10 lg:py-14" aria-labelledby="lunches-heading">
         <SectionTitle id="lunches-heading" title="Christmas Lunch">
-          <p className="text-xl font-semibold text-leaf-deep lg:text-2xl">Chicken/Fish <span className={GOLD}>|</span> Ham/Turkey</p>
-          <p className="mt-1">Orders close on the 18th.</p>
+          <p>Orders close on the 18th.</p>
         </SectionTitle>
-        <RealPhotosNote />
 
         <div className="mx-auto mt-8 max-w-md">
           {CHRISTMAS_LUNCHES.slice(0, 1).map((lunch) => (
@@ -181,7 +161,15 @@ function ChristmasPage() {
         </p>
       </section>
 
-      <Garland flip />
+      {/* Closing wreath with Cathy's logo in the middle */}
+      <div className="flex justify-center px-4 pb-14 pt-2" aria-hidden="true">
+        <div className="relative w-56 sm:w-64 lg:w-72">
+          <Wreath className="w-full" />
+          <div className="absolute left-1/2 top-1/2 grid aspect-square w-[46%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-cream/95 shadow-[0_6px_18px_rgba(31,90,53,0.18)]">
+            <img src={logoAsset.url} alt="" className="h-[80%] w-[80%] object-contain" loading="lazy" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

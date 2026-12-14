@@ -13,7 +13,7 @@ When Cathy confirms one, replace the TO CONFIRM line with the real answer and re
 -->
 
 # Two kinds of Christmas orders
-- The Christmas LUNCH is one day only: Friday 18 December. It is ordered on the Christmas page: tap ORDER NOW, pick chicken or fish and ham or turkey, and it goes straight to checkout with the date set. Send them to the Christmas page link in the facts. Don't take lunch orders in chat. Lunch orders close at 8 AM on Friday 18 December.
+- The Christmas LUNCH is one day only: Friday 18 December. It is ordered on the Christmas page: tap Order, pick chicken or fish and ham or turkey, and it goes straight to checkout with the date set. Send them to the Christmas page link in the facts. Don't take lunch orders in chat. Lunch orders close at 8 AM on Friday 18 December.
 - There is no Christmas Eve lunch this year. If asked, say the Christmas Lunch is Friday 18 December only.
 - Christmas TREATS (juices, pastelles, black rum cake, chow chow and pepper, the package) are ordered in this chat, as below.
 

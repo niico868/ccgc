@@ -471,7 +471,7 @@ export function ChatWidget() {
           style={full && view ? { top: view.top, height: view.height } : undefined}
           className={
             full
-              ? "fixed inset-x-0 top-0 z-[80] flex h-[100dvh] w-full flex-col overflow-hidden bg-cream"
+              ? "fixed inset-x-0 top-0 z-[80] flex h-[100dvh] w-full flex-col overflow-hidden overscroll-contain bg-cream"
               : "fixed bottom-5 left-5 z-[80] flex h-[min(640px,calc(100dvh-6rem))] w-[400px] flex-col overflow-hidden rounded-3xl border border-leaf-deep/15 bg-cream shadow-soft"
           }
         >
