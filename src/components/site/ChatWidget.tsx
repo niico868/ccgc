@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, MessageCircle, Pencil, Send, UserRound, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Check, MessageCircle, Pencil, Send, ShoppingBasket, UserRound, X } from "lucide-react";
 import { askAssistant } from "@/lib/chat.functions";
-import { CHAT_LIMITS, type ChatTurn } from "@/lib/chat-knowledge";
+import { CHAT_LIMITS, splitOptions, type ChatTurn } from "@/lib/chat-knowledge";
 import { useBasket } from "@/lib/basket";
 import { waLink } from "@/lib/whatsapp";
 import wa from "@/assets/whatsapp.png";
+import logoAsset from "@/assets/ccgc-nav-logo.png.asset.json";
 import { logChat, looksOrderRelevant, saveChatContact } from "@/lib/chat-board";
 
 /** Fire this on window to open the chat from anywhere: { whatsapp: true } runs the "Chat on WhatsApp" flow. */
@@ -23,42 +25,45 @@ type ChatState = {
   askContact: boolean;
   /** The one-time "still there?" nudge has been used. */
   nudged: boolean;
+  /** Replies in a row that failed to come back; the second one offers Cathy. */
+  failures: number;
   name: string;
   contact: string;
   contactSaved: boolean;
 };
 
-const STORAGE_KEY = "ccgc-chat-v2";
-const GREETING: Msg = { role: "assistant", content: "Good day, how can I help?" };
+const STORAGE_KEY = "ccgc-chat-v3";
+const GREETING: Msg = {
+  role: "assistant",
+  content:
+    "Good day! I'm Cathy's assistant. I can take your Christmas treat order right here, or answer questions about the menu, prices and delivery. What would you like to do?\n[OPTIONS: Order Christmas treats | Christmas Lunch | See the menu | Delivery and pickup]",
+};
 /** One follow-up after 30 seconds of silence, never more. */
 const NUDGE_AFTER_MS = 30_000;
 const NUDGE: Msg = {
   role: "assistant",
-  content: "Still there? I can help with the Christmas menu, prices, delivery or placing an order.",
+  content: "Still there? Tap one of these or type your question.\n[OPTIONS: Christmas menu | Christmas Package | Last day to order | Delivery]",
   local: true,
 };
 const WA_GATE: Msg = {
   role: "assistant",
-  content: "Happy to get you to Cathy! What would you like to order, or what can I help you with first?",
+  content: "Happy to get you to Cathy! What would you like to order, or what can I help you with first?\n[OPTIONS: Christmas Package | Christmas treats | Christmas Lunch | Something else]",
   local: true,
 };
 const FOLLOW_UP_PROMPT: Msg = {
   role: "assistant",
-  content: "Cathy will get back to you. Add your name and WhatsApp number or email in the box above so she knows who to reply to.",
+  content: "Cathy will get back to you. Add your name and WhatsApp number or email in the box below so she knows who to reply to.",
   local: true,
 };
-const SUGGESTIONS = [
-  "What's on the Christmas menu?",
-  "What comes in the Christmas Package?",
-  "When is the last day to order?",
-  "Do you deliver?",
-];
+const RETRY_TEXT = "Sorry, I missed that one. Could you send it again, maybe in other words?";
+const GIVE_UP_TEXT = "I'm having trouble answering right now. You can try again, or leave your question for Cathy and she'll get back to you.";
 
 const EMPTY: ChatState = {
   msgs: [GREETING],
   orderRelevant: false,
   askContact: false,
   nudged: false,
+  failures: 0,
   name: "",
   contact: "",
   contactSaved: false,
@@ -93,7 +98,7 @@ function linkify(text: string): ReactNode[] {
     try {
       const u = new URL(part);
       if (u.hostname.endsWith("cathyscleangreenclassics.com")) {
-        href = u.pathname + u.search;
+        href = u.pathname + u.search + u.hash;
         label = u.pathname === "/" ? "our homepage" : u.pathname.slice(1);
         external = false;
       }
@@ -113,6 +118,111 @@ function linkify(text: string): ReactNode[] {
   });
 }
 
+/**
+ * The part of the screen the visitor can actually see. When the phone keyboard opens,
+ * this shrinks to the space above it, so the chat sits in that space instead of behind it.
+ */
+function useVisibleViewport(active: boolean) {
+  const [box, setBox] = useState<{ height: number; top: number; keyboard: boolean } | null>(null);
+  const tallest = useRef(0);
+  useEffect(() => {
+    if (!active) return;
+    const vv = window.visualViewport;
+    const update = () => {
+      const height = vv ? vv.height : window.innerHeight;
+      tallest.current = Math.max(tallest.current, height, window.innerHeight);
+      setBox({ height, top: vv ? vv.offsetTop : 0, keyboard: height < tallest.current * 0.75 });
+    };
+    update();
+    vv?.addEventListener("resize", update);
+    vv?.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      vv?.removeEventListener("resize", update);
+      vv?.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [active]);
+  return box;
+}
+
+/** Phones and tablets get the full-screen chat; wide screens keep the floating panel. */
+function useFullScreen() {
+  const [full, setFull] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const update = () => setFull(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return full;
+}
+
+/** Tap-to-choose answers under a question. Several questions in one message are answered together. */
+function OptionGroups({ content, live, onSend }: { content: string; live: boolean; onSend: (text: string) => void }) {
+  const parts = splitOptions(content);
+  const groups = parts.flatMap((p) => (p.kind === "options" ? [p] : []));
+  const [picks, setPicks] = useState<Record<number, string>>({});
+  const several = groups.length > 1;
+  let g = -1;
+
+  const sendPicks = () => {
+    const text = groups
+      .map((grp, i) => (picks[i] ? `${grp.question ? `${grp.question}: ` : ""}${picks[i]}` : ""))
+      .filter(Boolean)
+      .join(". ");
+    if (text) onSend(text);
+  };
+
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (part.kind === "text") {
+          return part.text ? (
+            <div key={i} className="whitespace-pre-line">
+              {linkify(part.text)}
+            </div>
+          ) : null;
+        }
+        g += 1;
+        const idx = g;
+        return (
+          <div key={i} className="my-2 flex flex-wrap gap-1.5" role="group" aria-label={part.question || "Choices"}>
+            {part.options.map((opt) => {
+              const chosen = picks[idx] === opt;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  disabled={!live}
+                  onClick={() => (several ? setPicks((p) => ({ ...p, [idx]: opt })) : onSend(opt))}
+                  aria-pressed={several ? chosen : undefined}
+                  className={`min-h-9 rounded-full border px-3.5 py-1.5 text-left text-[0.95em] font-semibold transition active:scale-95 disabled:cursor-default disabled:opacity-50 ${
+                    chosen ? "border-leaf-deep bg-leaf-deep text-cream" : "border-leaf-deep/30 bg-cream text-leaf-deep hover:border-leaf-deep"
+                  }`}
+                >
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+        );
+      })}
+      {several && live && (
+        <button
+          type="button"
+          onClick={sendPicks}
+          disabled={!Object.keys(picks).length}
+          className="mt-1 inline-flex h-10 items-center gap-2 rounded-full bg-leaf-deep px-5 text-sm font-bold text-cream disabled:opacity-40"
+        >
+          <Send className="h-4 w-4" /> Send my answers
+        </button>
+      )}
+    </>
+  );
+}
+
 export function ChatWidget() {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -126,6 +236,9 @@ export function ChatWidget() {
   const inputRef = useRef<HTMLInputElement>(null);
   const lastActivity = useRef(Date.now());
   const { count } = useBasket();
+  const full = useFullScreen();
+  const view = useVisibleViewport(open && full);
+  const keyboard = !!view?.keyboard;
   const { msgs, orderRelevant, askContact, nudged } = state;
 
   const patch = (p: Partial<ChatState>) => setState((s) => ({ ...s, ...p }));
@@ -141,16 +254,36 @@ export function ChatWidget() {
 
   useEffect(() => {
     if (mounted) save(state);
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-  }, [state, busy, mounted]);
+  }, [state, mounted]);
+
+  // Keep the newest message in view, also when the keyboard opens and the chat gets shorter.
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [state.msgs.length, busy, contactOpen, open, view?.height]);
 
   useEffect(() => {
     if (!open) return;
-    inputRef.current?.focus();
+    // On a computer, put the cursor in the box. On a phone, wait for a tap so the keyboard
+    // doesn't cover the messages straight away.
+    if (!full) inputRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, full]);
+
+  // Full-screen chat: the page behind it stays still.
+  useEffect(() => {
+    if (!open || !full) return;
+    const html = document.documentElement;
+    const before = [html.style.overflow, document.body.style.overflow];
+    html.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = before[0];
+      document.body.style.overflow = before[1];
+    };
+  }, [open, full]);
 
   // Show the name/contact box by itself once it's needed.
   useEffect(() => {
@@ -159,7 +292,7 @@ export function ChatWidget() {
 
   // 30 seconds of silence while the chat is open: ask once, then never again.
   useEffect(() => {
-    if (!open || nudged || busy) return;
+    if (!open || nudged || busy || msgs.length < 2) return;
     lastActivity.current = Date.now();
     const timer = setInterval(() => {
       if (Date.now() - lastActivity.current < NUDGE_AFTER_MS) return;
@@ -220,21 +353,30 @@ export function ChatWidget() {
     let reply: Msg;
     let flags = { order: intent, follow_up: false, handoff: false };
     let wantContact = false;
+    let failed = false;
     try {
       const history = next
         .filter((m, i) => !(i === 0 && m.role === "assistant") && !m.local)
         .map(({ role, content: c }) => ({ role, content: c }));
       const res = await askAssistant({ data: { messages: history } });
+      failed = !!res.failed;
       reply = { role: "assistant", content: res.text, handoff: res.handoff };
       wantContact = res.contact;
       flags = { order: intent || res.order, follow_up: res.contact || res.handoff, handoff: res.handoff };
     } catch {
-      reply = { role: "assistant", content: "I am unable to answer that at the moment, let me put you on to Cathy.", handoff: true };
+      failed = true;
+      reply = { role: "assistant", content: RETRY_TEXT };
+    }
+    // A reply that doesn't come back asks the visitor to try again; only a second one in a row offers Cathy.
+    const failures = failed ? state.failures + 1 : 0;
+    if (failed && failures >= 2) {
+      reply = { role: "assistant", content: GIVE_UP_TEXT, handoff: true };
       flags = { ...flags, follow_up: true, handoff: true };
     }
     setState((s) => ({
       ...s,
       msgs: [...s.msgs, reply],
+      failures,
       orderRelevant: s.orderRelevant || flags.order,
       askContact: s.askContact || wantContact,
     }));
@@ -253,7 +395,7 @@ export function ChatWidget() {
     const name = state.name.trim();
     const contact = state.contact.trim();
     if (!name && !contact) {
-      setContactError("Add a name or a contact, or close this box.");
+      setContactError("Add a name or a contact, or tap Not now.");
       return;
     }
     setSavingContact(true);
@@ -262,6 +404,11 @@ export function ChatWidget() {
       await saveChatContact(name, contact);
       patch({ contactSaved: true });
       setContactOpen(false);
+      addLocal({
+        role: "assistant",
+        content: `Thank you${name ? `, ${name}` : ""}! Cathy will reach out to confirm. Anything else I can help with?`,
+        local: true,
+      });
     } catch {
       // Still keep it on this device; the chat goes on either way.
       setContactError("Couldn't save just now. Please try again in a moment.");
@@ -276,106 +423,67 @@ export function ChatWidget() {
     if (!askContact) addLocal(FOLLOW_UP_PROMPT, { askContact: true }, { follow_up: true });
   }
 
-  const showSuggestions = msgs.length === 1 && !busy;
-
   if (!mounted) return null;
 
+  const lastAssistant = msgs.map((m) => m.role).lastIndexOf("assistant");
   // Lift above the mobile checkout bar when the basket has items.
   const lift = count > 0 ? "bottom-24 md:bottom-5" : "bottom-4 sm:bottom-5";
+  const textSize = full ? (keyboard ? "text-[13.5px]" : "text-[15px]") : "text-sm";
+  const chip = "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-leaf-deep/25 bg-cream px-3 py-1.5 font-semibold text-leaf-deep";
 
   return (
-    <div className={`fixed left-4 z-40 sm:left-5 ${lift}`}>
+    <>
       {open && (
         <section
           role="dialog"
-          aria-label="Chat with Cathy's website assistant"
-          className="mb-3 flex h-[min(600px,calc(100dvh-8rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-leaf-deep/15 bg-cream shadow-soft"
+          aria-modal={full}
+          aria-label="Ask Cathy's assistant"
+          style={full && view ? { top: view.top, height: view.height } : undefined}
+          className={
+            full
+              ? "fixed inset-x-0 top-0 z-[80] flex h-[100dvh] w-full flex-col overflow-hidden bg-cream"
+              : "fixed bottom-5 left-5 z-[80] flex h-[min(640px,calc(100dvh-6rem))] w-[400px] flex-col overflow-hidden rounded-3xl border border-leaf-deep/15 bg-cream shadow-soft"
+          }
         >
-          <header className="flex items-center justify-between gap-3 bg-leaf-deep px-5 py-4 text-cream">
-            <div>
-              <div className="text-display text-lg leading-tight">Ask Cathy's</div>
-              <div className="text-xs text-cream/75">Usually answers in seconds</div>
+          <header
+            className={`flex shrink-0 items-center gap-3 bg-leaf-deep text-cream ${keyboard ? "px-3 py-2" : "px-4 py-3"} ${full && !keyboard ? "pt-[max(0.75rem,env(safe-area-inset-top))]" : ""}`}
+          >
+            <span className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-white ${keyboard ? "h-9 w-9" : "h-11 w-11"}`}>
+              <img src={logoAsset.url} alt="Cathy's Clean Green Classics" className="h-[85%] w-[85%] object-contain" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className={`text-display leading-tight ${keyboard ? "text-base" : "text-lg"}`}>Ask Cathy's assistant</div>
+              {!keyboard && <div className="text-xs text-cream/75">Usually answers in seconds</div>}
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close chat"
-              className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-cream/15"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brown text-white shadow-md ring-2 ring-white/70 transition hover:brightness-110 active:scale-95"
             >
-              <X className="h-5 w-5" />
+              <X className="h-6 w-6" strokeWidth={2.75} />
             </button>
           </header>
 
-          {/* Name and contact live outside the chat bubbles, and are always optional. */}
           <div
-            className={`border-b border-leaf-deep/10 px-4 py-2 text-xs ${askContact && !state.contactSaved ? "bg-[#FFF6D8]" : "bg-white"}`}
+            ref={listRef}
+            className={`min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-3 sm:px-4 ${textSize}`}
+            aria-live="polite"
           >
-            {contactOpen ? (
-              <form onSubmit={onSaveContact} className="space-y-2 py-1" aria-label="Your name and contact">
-                <p className="font-semibold text-leaf-deep">
-                  {askContact ? "So Cathy can confirm with you:" : "Your name and contact (optional)"}
-                </p>
-                <div className="flex gap-2">
-                  <input
-                    value={state.name}
-                    onChange={(e) => patch({ name: e.target.value, contactSaved: false })}
-                    maxLength={80}
-                    placeholder="Name"
-                    aria-label="Your name"
-                    autoComplete="name"
-                    className="h-9 min-w-0 flex-1 rounded-full border border-border bg-cream px-3 text-sm outline-none focus:border-leaf"
-                  />
-                  <input
-                    value={state.contact}
-                    onChange={(e) => patch({ contact: e.target.value, contactSaved: false })}
-                    maxLength={120}
-                    placeholder="WhatsApp no. or email"
-                    aria-label="Your WhatsApp number or email"
-                    autoComplete="tel"
-                    className="h-9 min-w-0 flex-[1.3] rounded-full border border-border bg-cream px-3 text-sm outline-none focus:border-leaf"
-                  />
-                </div>
-                {contactError && <p className="text-[11px] text-red-700">{contactError}</p>}
-                <div className="flex items-center justify-end gap-3">
-                  <button type="button" onClick={() => setContactOpen(false)} className="font-semibold text-muted-foreground">
-                    Not now
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={savingContact}
-                    className="rounded-full bg-leaf-deep px-4 py-1.5 font-semibold text-cream disabled:opacity-50"
-                  >
-                    {savingContact ? "Saving…" : "Save"}
-                  </button>
-                </div>
-              </form>
-            ) : state.contactSaved ? (
-              <button type="button" onClick={() => setContactOpen(true)} className="flex w-full items-center gap-2 text-leaf-deep">
-                <Check className="h-3.5 w-3.5" />
-                <span className="truncate">
-                  Chatting as {[state.name, state.contact].filter(Boolean).join(" · ")}
-                </span>
-                <Pencil className="ml-auto h-3.5 w-3.5 text-muted-foreground" />
-              </button>
-            ) : (
-              <button type="button" onClick={() => setContactOpen(true)} className="flex w-full items-center gap-2 text-muted-foreground">
-                <UserRound className="h-3.5 w-3.5" />
-                <span>{askContact ? "Add your name and contact for Cathy" : "Add your name and contact (optional)"}</span>
-              </button>
-            )}
-          </div>
-
-          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
             {msgs.map((m, i) => (
-              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex flex-col items-start gap-2"}>
+              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex flex-col items-start gap-1.5"}>
                 <div
                   className={
                     m.role === "user"
-                      ? "max-w-[85%] rounded-2xl rounded-br-md bg-leaf-deep px-4 py-2.5 text-sm text-cream"
-                      : "max-w-[90%] whitespace-pre-line rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-sm text-foreground shadow-card"
+                      ? "max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-md bg-leaf-deep px-4 py-2.5 text-cream"
+                      : "max-w-[92%] rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-foreground shadow-card"
                   }
                 >
-                  {m.role === "assistant" ? linkify(m.content) : m.content}
+                  {m.role === "assistant" ? (
+                    <OptionGroups content={m.content} live={i === lastAssistant && !busy} onSend={(t) => void send(t)} />
+                  ) : (
+                    m.content
+                  )}
                 </div>
                 {m.handoff && i === msgs.length - 1 && (
                   orderRelevant ? (
@@ -384,15 +492,15 @@ export function ChatWidget() {
                       onClick={() => onWhatsApp()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-semibold text-leaf underline underline-offset-2"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-wa px-3.5 py-1.5 text-xs font-semibold text-cream"
                     >
-                      Continue with Cathy on WhatsApp
+                      <img src={wa} alt="" className="h-3.5 w-3.5" /> Continue with Cathy on WhatsApp
                     </a>
                   ) : (
                     <button
                       type="button"
                       onClick={leaveMessageForCathy}
-                      className="text-xs font-semibold text-leaf underline underline-offset-2"
+                      className="rounded-full border border-leaf-deep/30 bg-white px-3.5 py-1.5 text-xs font-semibold text-leaf-deep"
                     >
                       Leave a message for Cathy
                     </button>
@@ -402,34 +510,85 @@ export function ChatWidget() {
             ))}
 
             {busy && (
-              <div className="flex items-center gap-1 rounded-2xl rounded-bl-md bg-white px-4 py-3 shadow-card w-fit" aria-label="Typing">
+              <div className="flex w-fit items-center gap-1 rounded-2xl rounded-bl-md bg-white px-4 py-3 shadow-card" aria-label="Typing">
                 {[0, 150, 300].map((d) => (
-                  <span
-                    key={d}
-                    className="h-2 w-2 animate-bounce rounded-full bg-leaf-soft"
-                    style={{ animationDelay: `${d}ms` }}
-                  />
+                  <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-leaf-soft" style={{ animationDelay: `${d}ms` }} />
                 ))}
               </div>
             )}
 
-            {showSuggestions && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {SUGGESTIONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => void send(s)}
-                    className="rounded-full border border-leaf-deep/20 bg-white px-3 py-1.5 text-xs font-medium text-leaf-deep transition hover:border-leaf-deep/50"
-                  >
-                    {s}
+            {/* Name and contact: a message at the bottom of the chat, always optional. */}
+            {contactOpen && (
+              <form
+                onSubmit={onSaveContact}
+                aria-label="Your name and contact"
+                className={`max-w-[92%] space-y-2 rounded-2xl rounded-bl-md border-2 p-3 shadow-card ${askContact ? "border-[#C9A23A] bg-[#FFF6D8]" : "border-leaf-deep/10 bg-white"}`}
+              >
+                <p className="font-semibold text-leaf-deep">
+                  {askContact ? "So Cathy can confirm with you, add your name and WhatsApp number or email:" : "Your name and contact (optional)"}
+                </p>
+                <input
+                  value={state.name}
+                  onChange={(e) => patch({ name: e.target.value, contactSaved: false })}
+                  maxLength={80}
+                  placeholder="Your name"
+                  aria-label="Your name"
+                  autoComplete="name"
+                  className="h-11 w-full rounded-xl border border-border bg-cream px-3 outline-none focus:border-leaf"
+                />
+                <input
+                  value={state.contact}
+                  onChange={(e) => patch({ contact: e.target.value, contactSaved: false })}
+                  maxLength={120}
+                  placeholder="WhatsApp number or email"
+                  aria-label="Your WhatsApp number or email"
+                  autoComplete="tel"
+                  className="h-11 w-full rounded-xl border border-border bg-cream px-3 outline-none focus:border-leaf"
+                />
+                {contactError && <p className="text-xs text-red-700">{contactError}</p>}
+                <div className="flex items-center justify-end gap-3 pt-1">
+                  <button type="button" onClick={() => setContactOpen(false)} className="text-sm font-semibold text-muted-foreground">
+                    Not now
                   </button>
-                ))}
-              </div>
+                  <button type="submit" disabled={savingContact} className="h-10 rounded-full bg-leaf-deep px-5 text-sm font-bold text-cream disabled:opacity-50">
+                    {savingContact ? "Saving…" : "Send to Cathy"}
+                  </button>
+                </div>
+              </form>
             )}
           </div>
 
-          <form onSubmit={onSubmit} className="border-t border-leaf-deep/10 bg-white px-3 pb-2 pt-3">
+          <form
+            onSubmit={onSubmit}
+            className={`shrink-0 border-t border-leaf-deep/10 bg-white px-3 pt-2 ${full && !keyboard ? "pb-[max(0.5rem,env(safe-area-inset-bottom))]" : "pb-2"}`}
+          >
+            {!keyboard && (
+              <div className="mb-2 flex items-center gap-2 overflow-x-auto pb-0.5 text-xs [scrollbar-width:none]">
+                <Link to="/salads" onClick={() => setOpen(false)} className={chip}>
+                  <ShoppingBasket className="h-3.5 w-3.5" /> Use the order page
+                </Link>
+                <button type="button" onClick={() => setContactOpen(true)} className={chip}>
+                  {state.contactSaved ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" /> {state.name || "Your details"} <Pencil className="h-3 w-3 text-muted-foreground" />
+                    </>
+                  ) : (
+                    <>
+                      <UserRound className="h-3.5 w-3.5" /> Add your name
+                    </>
+                  )}
+                </button>
+                <a
+                  href={orderRelevant ? waHref : "#"}
+                  onClick={onWhatsApp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wa px-3 py-1.5 font-semibold text-cream"
+                >
+                  <img src={wa} alt="" className="h-3.5 w-3.5" /> WhatsApp
+                </a>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <input
                 ref={inputRef}
@@ -439,46 +598,38 @@ export function ChatWidget() {
                   lastActivity.current = Date.now();
                 }}
                 maxLength={CHAT_LIMITS.maxCharsPerMessage}
-                placeholder="Type your question…"
-                aria-label="Your question"
-                className="h-11 flex-1 rounded-full border border-border bg-cream px-4 text-sm outline-none focus:border-leaf"
+                placeholder="Type your message…"
+                aria-label="Your message"
+                enterKeyHint="send"
+                className="h-11 min-w-0 flex-1 rounded-full border border-border bg-cream px-4 text-sm outline-none focus:border-leaf"
               />
               <button
                 type="submit"
                 disabled={busy || !input.trim()}
                 aria-label="Send"
-                className="grid h-11 w-11 place-items-center rounded-full bg-leaf-deep text-cream transition disabled:opacity-40"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-leaf-deep text-cream transition disabled:opacity-40"
               >
                 <Send className="h-4 w-4" />
               </button>
             </div>
-            <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] text-muted-foreground">
-              <span>AI assistant. Cathy confirms every order.</span>
-              <a
-                href={orderRelevant ? waHref : "#"}
-                onClick={onWhatsApp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wa px-3 py-1 font-semibold text-cream"
-              >
-                <img src={wa} alt="" className="h-3.5 w-3.5" />
-                Chat on WhatsApp
-              </a>
-            </div>
+            {!keyboard && <p className="mt-1.5 px-1 text-[11px] text-muted-foreground">AI assistant. Cathy confirms every order.</p>}
           </form>
         </section>
       )}
 
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-label={open ? "Close chat" : "Chat with us"}
-        className="inline-flex h-12 items-center gap-2 rounded-full bg-leaf-deep px-5 text-sm font-semibold text-cream shadow-soft transition hover:brightness-110"
-      >
-        {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
-        <span>{open ? "Close" : "Ask us"}</span>
-      </button>
-    </div>
+      {/* The launcher hides while the chat is open; the X closes it. */}
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-expanded={false}
+          aria-label="Chat with us"
+          className={`fixed left-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-leaf-deep px-5 text-sm font-semibold text-cream shadow-soft transition hover:brightness-110 sm:left-5 ${lift}`}
+        >
+          <MessageCircle className="h-5 w-5" />
+          <span>Ask us</span>
+        </button>
+      )}
+    </>
   );
 }

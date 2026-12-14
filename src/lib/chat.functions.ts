@@ -8,9 +8,9 @@ import { BRAIN } from "./brain-files";
  */
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
-const FALLBACK =
-  "I am unable to answer that at the moment, let me put you on to Cathy.";
-const FAIL = { text: FALLBACK, handoff: true, order: false, contact: false };
+/** When the model doesn't answer, ask the visitor to try again; the chat offers Cathy after a second miss. */
+const FALLBACK = "Sorry, I missed that one. Could you send it again, maybe in other words?";
+const FAIL = { text: FALLBACK, handoff: false, order: false, contact: false, failed: true };
 
 type AiBinding = {
   run: (
@@ -39,12 +39,12 @@ export const askAssistant = createServerFn({ method: "POST" })
 
       const result = await env.AI.run(MODEL, {
         messages: [{ role: "system", content: buildChatSystemPrompt(BRAIN, topicQuery(data.messages)) }, ...data.messages],
-        max_tokens: 400,
+        max_tokens: 550,
         temperature: 0.3,
       });
       const reply = parseReply(replyText(result));
       if (!reply.text) return FAIL;
-      return reply;
+      return { ...reply, failed: false };
     } catch (error) {
       console.error("askAssistant failed", error);
       return FAIL;

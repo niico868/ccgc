@@ -53,7 +53,8 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
     });
     toast.success(`${qty} × ${item.name} added`);
     setQty(1);
-    if (isXmas) void navigate({ to: "/basket" });
+    // A Christmas lunch goes straight to checkout, with its date already set.
+    if (isXmas) void navigate({ to: "/checkout" });
   };
 
   return (

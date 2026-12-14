@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildChatSystemPrompt, christmasSaleOpen, parseReply, sanitizeTurns } from "./chat-knowledge";
+import { buildChatSystemPrompt, christmasSaleOpen, parseReply, sanitizeTurns, splitOptions } from "./chat-knowledge";
 import { looksOrderRelevant } from "./chat-board";
 import { BRAIN } from "./brain-files";
 
@@ -36,5 +36,21 @@ describe("Christmas chatbot", () => {
     expect(looksOrderRelevant("I want 2 rum cakes")).toBe(true);
     expect(looksOrderRelevant("can I get the package delivered")).toBe(true);
     expect(looksOrderRelevant("what is sorrel?")).toBe(false);
+  });
+});
+
+describe("tap-to-choose answers", () => {
+  it("turns an [OPTIONS: ...] line into buttons under its question", () => {
+    const parts = splitOptions("Great choice!\n1. What juice would you like?\n[OPTIONS: Sorrel | Orange | Grapefruit]\n2. Delivery or pickup?\n[OPTIONS: Delivery | Pickup]");
+    const groups = parts.filter((p) => p.kind === "options");
+    expect(groups).toHaveLength(2);
+    expect(groups[0]).toMatchObject({ options: ["Sorrel", "Orange", "Grapefruit"] });
+    expect(groups[1]).toMatchObject({ options: ["Delivery", "Pickup"] });
+    expect(parts.map((p) => (p.kind === "text" ? p.text : "")).join(" ")).not.toContain("[OPTIONS");
+  });
+
+  it("leaves a reply without choices as plain text", () => {
+    const parts = splitOptions("We deliver Monday to Friday.");
+    expect(parts.every((p) => p.kind === "text")).toBe(true);
   });
 });

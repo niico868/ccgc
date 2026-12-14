@@ -45,6 +45,15 @@ export const FACTS = {
     "Order online at cathyscleangreenclassics.com (account optional) or on WhatsApp. Cathy's team reviews every order and confirms availability, delivery fee and payment.",
 } as const;
 
+export type ChristmasItem = {
+  id: string;
+  name: string;
+  price: number;
+  unit: string;
+  note: string;
+  sizes: readonly { label: string; price: number }[];
+};
+
 /**
  * Christmas 2026 menu (from Cathy's Christmas Menu card). Hard facts for the
  * /christmas landing page and the chat assistant. Change prices here only.
@@ -54,20 +63,27 @@ export const CHRISTMAS = {
   /** Last day to place a Christmas order (Trinidad time). */
   orderCutoff: "2026-12-23",
   orderCutoffLabel: "Wednesday 23 December 2026",
+  /** Shown on the Christmas page in this order. Sizes are chosen when ordering in the chat. */
   items: [
-    { id: "rum-cake-9", name: "Black Rum Cake 9\"", price: 150, unit: "each", note: "" },
-    { id: "rum-cake-12", name: "Black Rum Cake 12\"", price: 220, unit: "each", note: "" },
-    { id: "pastelles", name: "Pastelles", price: 150, unit: "per dozen", note: "" },
-    { id: "juice-2l", name: "Juices", price: 40, unit: "per 2 L", note: "sorrel, orange or grapefruit" },
-    { id: "chow-chow", name: "Chow Chow", price: 25, unit: "each", note: "" },
-  ],
+    { id: "juice-2l", name: "Juices", price: 40, unit: "per 2 L", note: "sorrel, orange or grapefruit", sizes: [] },
+    { id: "pastelles", name: "Pastelles", price: 150, unit: "per dozen", note: "beef, chicken, pork, veg or fish", sizes: [] },
+    {
+      id: "rum-cake",
+      name: "Black Rum Cake",
+      price: 150,
+      unit: "each",
+      note: "9 inch or 12 inch",
+      sizes: [{ label: "9 inch", price: 150 }, { label: "12 inch", price: 220 }],
+    },
+    { id: "chow-chow", name: "Chow Chow and Pepper", price: 25, unit: "each", note: "chow chow or pepper sauce", sizes: [] },
+  ] as readonly ChristmasItem[],
   lunches: [
     { name: "Christmas Lunch", date: "2026-12-18", day: "Friday 18 December 2026 (one day only)" },
   ],
   lunchPrice: 80,
-  lunchProteins: ["Chicken", "Fish", "Turkey", "Ham"],
+  lunchProteins: ["Turkey", "Ham"],
   lunchOrdering:
-    "Ordered on the website like any other dish: tap ORDER NOW on the Christmas page or the dish page, pick the protein and how many, and check out. Made on Friday 18 December only. The lunch sets the date. Lunch orders close at 8 AM on Friday 18 December. Salads and meals are paused that day: only the Christmas Lunch is made. Delivery needs at least 5 food items; pickup has no minimum.",
+    "Ordered on the website: tap ORDER NOW on the Christmas page, pick turkey or ham and how many, and it goes straight to checkout. Made on Friday 18 December only. The lunch sets the date. Lunch orders close at 8 AM on Friday 18 December. Salads and meals are paused that day: only the Christmas Lunch is made. Delivery needs at least 5 food items; pickup has no minimum.",
   package: {
     name: "Christmas Package",
     price: 350,
@@ -80,7 +96,11 @@ export const CHRISTMAS = {
 /** One plain-text block of the Christmas menu for the chat assistant. */
 export function christmasFactsText() {
   const items = CHRISTMAS.items
-    .map((i) => `- ${i.name}: $${i.price} TTD ${i.unit}${i.note ? ` (${i.note})` : ""}`)
+    .map((i) =>
+      i.sizes.length
+        ? `- ${i.name}: ${i.sizes.map((s) => `${s.label} $${s.price} TTD`).join(" or ")} ${i.unit}`
+        : `- ${i.name}: $${i.price} TTD ${i.unit}${i.note ? ` (${i.note})` : ""}`,
+    )
     .join("\n");
   const p = CHRISTMAS.package;
   return [

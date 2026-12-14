@@ -269,11 +269,18 @@ function Checkout() {
       <fieldset disabled={submitting} className="min-w-0"><OrderDatePicker /></fieldset>
       <p className="mt-2 text-sm text-muted-foreground">Confirm your details and we'll send you back a confirmation with your order reference. Cathy's team will then follow up to confirm the final total and next steps.</p>
 
-      <div className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${sameDay ? "border-leaf-soft/40 bg-leaf-soft/10 text-leaf-deep" : "border-brown/30 bg-brown/5 text-brown"}`}>
-        {sameDay
-          ? "Same-day orders are open until 8:00 AM Trinidad time. After that, please choose the next salad day."
-          : "Same-day ordering has closed for today. Please choose the next available salad day below."}
-      </div>
+      {/* Salad-day notes don't apply to a Christmas lunch: its date is fixed. */}
+      {christmasDate ? (
+        <div className="mt-4 rounded-2xl border border-[#C9A23A]/50 bg-[#FFF6D8] px-4 py-3 text-sm text-leaf-deep">
+          Your Christmas Lunch is made on {christmasDayLabel(christmasDate)}. Orders for it close at 8:00 AM that morning.
+        </div>
+      ) : (
+        <div className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${sameDay ? "border-leaf-soft/40 bg-leaf-soft/10 text-leaf-deep" : "border-brown/30 bg-brown/5 text-brown"}`}>
+          {sameDay
+            ? "Same-day orders are open until 8:00 AM Trinidad time. After that, please choose the next salad day."
+            : "Same-day ordering has closed for today. Please choose the next available salad day below."}
+        </div>
+      )}
 
 
       {!minMet && (
@@ -281,7 +288,7 @@ function Checkout() {
           {!foodOk && (
             <div className="flex items-center gap-2 text-coral">
               <AlertCircle className="h-4 w-4" />
-              You need at least {FOOD_MIN} food items for delivery, or choose pickup for any amount. Salads and healthy meals can be combined. You currently have {foodCount}.
+              You need at least {FOOD_MIN} food items for delivery, or choose pickup for any amount. {christmasDate ? "Christmas lunches count as food items." : "Salads and healthy meals can be combined."} You currently have {foodCount}.
             </div>
           )}
           {!drinkOk && (

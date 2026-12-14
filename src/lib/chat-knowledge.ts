@@ -150,7 +150,42 @@ export function scrubContact(text: string) {
     .trim();
 }
 
-export type ParsedReply = { text: string; handoff: boolean; order: boolean; contact: boolean };
+export type ParsedReply = { text: string; handoff: boolean; order: boolean; contact: boolean; failed?: boolean };
+
+/**
+ * Tap-to-choose answers. The assistant writes a question, then on the next line
+ * [OPTIONS: Sorrel | Orange | Grapefruit]; the chat shows each choice as a button.
+ */
+const OPTIONS_RE = /\[OPTIONS?:([^\]\n]*)\]/gi;
+const MAX_OPTIONS = 8;
+
+export type ReplyPart = { kind: "text"; text: string } | { kind: "options"; question: string; options: string[] };
+
+/** The question an options line answers: the last line of text before it, without its number. */
+function questionOf(text: string) {
+  const line = text.trim().split("\n").pop() ?? "";
+  return line
+    .replace(/^\s*(\d+[.)]|[-*•])\s*/, "")
+    .replace(/[:?]\s*$/, "")
+    .trim()
+    .slice(0, 60);
+}
+
+/** Split a reply into plain text and groups of choices, in the order they appear. */
+export function splitOptions(content: string): ReplyPart[] {
+  const parts: ReplyPart[] = [];
+  let last = 0;
+  for (const m of content.matchAll(OPTIONS_RE)) {
+    const before = content.slice(last, m.index).replace(/\s+$/, "");
+    const options = [...new Set(m[1].split("|").map((o) => o.trim().slice(0, 40)).filter(Boolean))].slice(0, MAX_OPTIONS);
+    if (before.trim()) parts.push({ kind: "text", text: before.replace(/^\s*\n/, "") });
+    if (options.length) parts.push({ kind: "options", question: questionOf(before), options });
+    last = (m.index ?? 0) + m[0].length;
+  }
+  const rest = content.slice(last).trim();
+  if (rest) parts.push({ kind: "text", text: rest });
+  return parts;
+}
 
 /** Split the model's reply into display text and flags. */
 export function parseReply(raw: string): ParsedReply {
