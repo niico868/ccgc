@@ -48,6 +48,7 @@ const ORDER_TEXT: Record<string, string> = {
   "xmas-treat-rum-cake": "I'd like to order a Black Rum Cake.",
   "xmas-treat-chow-chow": "I'd like to order Chow Chow and Pepper.",
 };
+const LUNCH_CHAT_TEXT = "I'd like to order the Christmas Lunch.";
 
 /** Two ways to order, then Cathy confirms. */
 const WAYS: { icon: typeof Globe; title: string; body: string }[] = [
@@ -145,7 +146,7 @@ function ChristmasPage() {
 
         <div className="mx-auto mt-8 max-w-md">
           {CHRISTMAS_LUNCHES.slice(0, 1).map((lunch) => (
-            <MenuCard key={lunch.id} item={lunch} />
+            <MenuCard key={lunch.id} item={lunch} chatText={LUNCH_CHAT_TEXT} />
           ))}
         </div>
       </section>

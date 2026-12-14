@@ -255,7 +255,7 @@ export function MenuCard({ item, orderOnly = false, chatText }: { item: MenuItem
             <ShoppingBasket className="h-4 w-4" /> {isXmas || isTreat ? "ORDER NOW" : "Add to Basket"}
           </button>
         </div>
-        {chatText && (!isTreat || treatsOpen()) && (
+        {chatText && (isTreat ? treatsOpen() : !(isXmas && item.date && !christmasDayOpen(item.date))) && (
           <button
             type="button"
             onClick={() => openChat({ text: chatText })}
