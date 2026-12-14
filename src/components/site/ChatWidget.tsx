@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link } from "@tanstack/react-router";
 import { Check, MessageCircle, Pencil, Send, ShoppingBasket, UserRound, X } from "lucide-react";
 import { askAssistant } from "@/lib/chat.functions";
+import { Confetti } from "./Confetti";
 import { CHAT_LIMITS, splitOptions, type ChatTurn } from "@/lib/chat-knowledge";
 import { useBasket } from "@/lib/basket";
 import { waLink } from "@/lib/whatsapp";
@@ -15,7 +16,8 @@ export function openChat(detail: { whatsapp?: boolean; text?: string } = {}) {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(OPEN_CHAT_EVENT, { detail }));
 }
 
-type Msg = ChatTurn & { handoff?: boolean; local?: boolean };
+/** confirmed marks the "order sent" card shown after an order's contact is saved. */
+type Msg = ChatTurn & { handoff?: boolean; local?: boolean; confirmed?: boolean };
 
 type ChatState = {
   msgs: Msg[];
@@ -223,6 +225,22 @@ function OptionGroups({ content, live, onSend }: { content: string; live: boolea
   );
 }
 
+/** Animated confirmation: a gold ring draws, the tick pops in, then the words rise. */
+function OrderSentCard({ text }: { text: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      <svg viewBox="0 0 52 52" className="order-sent mt-0.5 h-12 w-12 shrink-0" aria-hidden="true">
+        <circle className="order-sent-ring" cx="26" cy="26" r="23" fill="#1F5A35" stroke="#C9A23A" strokeWidth="3" />
+        <path className="order-sent-tick" d="M15 27 l7 7 l15 -16" fill="none" stroke="#FFF8EA" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <div className="order-sent-text min-w-0">
+        <div className="text-display text-lg leading-tight text-leaf-deep">Order sent!</div>
+        <p className="mt-0.5 whitespace-pre-line">{text}</p>
+      </div>
+    </div>
+  );
+}
+
 export function ChatWidget() {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -232,6 +250,7 @@ export function ChatWidget() {
   const [contactOpen, setContactOpen] = useState(false);
   const [savingContact, setSavingContact] = useState(false);
   const [contactError, setContactError] = useState("");
+  const [celebrate, setCelebrate] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const lastActivity = useRef(Date.now());
@@ -404,11 +423,22 @@ export function ChatWidget() {
       await saveChatContact(name, contact);
       patch({ contactSaved: true });
       setContactOpen(false);
-      addLocal({
-        role: "assistant",
-        content: `Thank you${name ? `, ${name}` : ""}! Cathy will reach out to confirm. Anything else I can help with?`,
-        local: true,
-      });
+      if (orderRelevant) {
+        // An order: show the animated "sent to Cathy" card, with a short confetti burst.
+        addLocal({
+          role: "assistant",
+          content: `Order sent to Cathy${name ? `, ${name}` : ""}! She will reach out on WhatsApp to confirm your order, the time and payment. Anything else I can help with?`,
+          local: true,
+          confirmed: true,
+        });
+        setCelebrate(true);
+      } else {
+        addLocal({
+          role: "assistant",
+          content: `Thank you${name ? `, ${name}` : ""}! Cathy will reach out to confirm. Anything else I can help with?`,
+          local: true,
+        });
+      }
     } catch {
       // Still keep it on this device; the chat goes on either way.
       setContactError("Couldn't save just now. Please try again in a moment.");
@@ -465,6 +495,7 @@ export function ChatWidget() {
             </button>
           </header>
 
+          {celebrate && <Confetti pieces={36} duration={3800} above />}
           <div
             ref={listRef}
             className={`min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-3 sm:px-4 ${textSize}`}
@@ -479,7 +510,9 @@ export function ChatWidget() {
                       : "max-w-[92%] rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-foreground shadow-card"
                   }
                 >
-                  {m.role === "assistant" ? (
+                  {m.confirmed ? (
+                    <OrderSentCard text={m.content} />
+                  ) : m.role === "assistant" ? (
                     <OptionGroups content={m.content} live={i === lastAssistant && !busy} onSend={(t) => void send(t)} />
                   ) : (
                     m.content

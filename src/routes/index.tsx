@@ -14,6 +14,7 @@ import { StickyNote } from "@/components/site/StickyNote";
 import { Reviews } from "@/components/site/Reviews";
 import { OrderCloseBanner } from "@/components/site/OrderCloseBanner";
 import { ChristmasPromoStrip } from "@/components/site/ChristmasPromoStrip";
+import { ChristmasDatesStrip, ChristmasHero, ChristmasTreatsBanner, SeasonsGreetings, useHolidayHome } from "@/components/site/ChristmasHome";
 
 const TITLE = "Fresh Salads, Meals & Cold-Pressed Juices in Trinidad | Cathy's Clean Green Classics";
 const DESC = "Order made-to-order salads, hearty homestyle meals and diabetic-friendly cold-pressed juices. Fresh from Trinidad and Tobago, with delivery and pickup.";
@@ -40,12 +41,15 @@ export const Route = createFileRoute("/")({
 function Home() {
   const [meals, setMeals] = useState(() => activeMeals());
   useEffect(() => { setMeals(activeMeals()); const timer = setInterval(() => setMeals(activeMeals()), 30000); return () => clearInterval(timer); }, []);
+  // Until 23 December the top of the page is Christmas; the usual hero, strips,
+  // featured meal and catering section come back by themselves after that.
+  const holiday = useHolidayHome();
   return (
     <>
       <ChristmasPromoStrip />
       <OrderCloseBanner />
 
-      <section className="relative isolate overflow-hidden">
+      {holiday ? <ChristmasHero /> : <section className="relative isolate overflow-hidden">
         <img src={hero} srcSet={`${heroSmall} 800w, ${hero} 1600w`} sizes="100vw" alt="Fresh grilled chicken salad bowl on a wooden counter" width={1600} height={835} fetchPriority="high" decoding="async" className="hero-drift absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(18,61,34,0.9)_0%,rgba(31,90,53,0.66)_45%,rgba(31,90,53,0.12)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-[linear-gradient(180deg,transparent,rgba(18,61,34,0.35))]" />
@@ -87,8 +91,9 @@ function Home() {
             </StickyNote>
           </div>
         </div>
-      </section>
+      </section>}
 
+      {holiday ? <ChristmasDatesStrip /> : <>
       <div className="border-b border-border bg-leaf-deep text-cream">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-3 text-center text-sm font-medium lg:px-8">
           <span className="inline-flex items-center gap-2"><Clock className="h-4 w-4 text-citrus" /> Cutoff 8 AM on Mon, Wed &amp; Fri. Same-day orders open until 8 AM.</span>
@@ -115,12 +120,14 @@ function Home() {
           </a>
         </div>
       </section>
+      </>}
 
       <Section className="pt-14 lg:pt-20">
-        <FeaturedThisWeek meals={meals} />
+        {holiday ? <ChristmasTreatsBanner /> : <FeaturedThisWeek meals={meals} />}
       </Section>
 
       <Section className="py-12 lg:py-16">
+        {holiday ? <SeasonsGreetings /> : (
         <div className="reveal relative mx-auto max-w-3xl overflow-hidden rounded-3xl border-2 border-leaf-deep/25 bg-white px-6 py-8 text-center shadow-[0_20px_50px_-20px_rgba(31,90,53,0.35)] lg:px-12 lg:py-10">
           <div className="absolute inset-x-0 top-0 h-1.5 bg-[linear-gradient(90deg,#1F5A35,#6FAF6B,#A7D948)]" />
           <div className="inline-flex items-center gap-2 rounded-full bg-leaf-deep px-4 py-1.5 text-xs font-bold uppercase tracking-[0.22em] text-white shadow-md">
@@ -134,6 +141,7 @@ function Home() {
             Ask about a meal plan <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
+        )}
       </Section>
 
       <Section className="py-16 lg:py-20">

@@ -277,3 +277,16 @@ body {
     font-size: 16px;
   }
 }
+
+/* Chat "order sent" card: ring draws, tick pops, text rises. */
+.order-sent-ring { stroke-dasharray: 145; stroke-dashoffset: 145; animation: order-ring 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.order-sent-tick { stroke-dasharray: 40; stroke-dashoffset: 40; animation: order-tick 0.45s 0.55s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.order-sent { animation: order-pop 0.5s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1.4) both; }
+.order-sent-text { animation: hero-in 0.5s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes order-ring { to { stroke-dashoffset: 0; } }
+@keyframes order-tick { to { stroke-dashoffset: 0; } }
+@keyframes order-pop { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .order-sent-ring, .order-sent-tick { animation: none; stroke-dashoffset: 0; }
+  .order-sent, .order-sent-text { animation: none; }
+}

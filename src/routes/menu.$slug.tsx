@@ -1,13 +1,15 @@
 import { photoSrcSet } from "@/lib/utils";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ChevronRight, Clock, MapPin, Truck } from "lucide-react";
+import { ChevronRight, Clock, Gift, MapPin, MessageCircle, Truck } from "lucide-react";
 import { Section } from "@/components/site/Section";
 import { MenuCard, DishTags } from "@/components/site/MenuCard";
 import { PhotoCarousel } from "@/components/site/PhotoCarousel";
 import { FavoriteButton } from "@/components/site/FavoriteButton";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
 import { ReviewCheckoutBar } from "@/components/site/ReviewCheckoutBar";
+import { RealPhotoTag } from "@/components/site/RealPhotoTag";
+import { openChat } from "@/components/site/ChatWidget";
 import {
   ALL_ITEMS,
   CATEGORY_INFO,
@@ -30,6 +32,8 @@ function seoTitle(item: MenuItem) {
     return `${item.name} Cold-Pressed Juice, No Added Sugar | Cathy's Clean Green Classics`;
   if (item.category === "salad")
     return `${item.name}: Fresh Salad in Trinidad | Cathy's Clean Green Classics`;
+  if (item.category === "christmas" || item.category === "treat")
+    return `${item.name}: Christmas in Trinidad | Cathy's Clean Green Classics`;
   return `${item.name}: Healthy Meal in Trinidad | Cathy's Clean Green Classics`;
 }
 
@@ -41,6 +45,8 @@ function seoDescription(item: MenuItem) {
     return `${kind}, cold-pressed with no added sugar: a diabetic-friendly ${item.fixedSize} for ${price}. ${when}`;
   }
   const first = item.description.split(/(?<=\.)\s/)[0];
+  if (item.category === "treat") return `${first} ${price}. Order until Wednesday 23 December for delivery or pickup in Trinidad.`;
+  if (item.category === "christmas") return `${first} ${price}. Friday 18 December only, delivery or pickup in Trinidad.`;
   return `${first} ${price}, choice of protein. ${when}`;
 }
 
@@ -174,10 +180,10 @@ function DishPage() {
   const item = findBySlug(slug)!;
   const cat = CATEGORY_INFO[item.category];
   const nextWeek = useNextMealWeek(item);
-  const related = ALL_ITEMS.filter((i) => i.category === item.category && i.id !== item.id).slice(
-    0,
-    3,
-  );
+  const isChristmas = item.category === "christmas" || item.category === "treat";
+  const related = ALL_ITEMS.filter((i) =>
+    (isChristmas ? i.category === "christmas" || i.category === "treat" : i.category === item.category) && i.id !== item.id,
+  ).slice(0, 3);
   const menuName =
     item.category === "meal"
       ? MENU_A_MEALS.some((m) => m.id === item.id)
@@ -215,9 +221,9 @@ function DishPage() {
       </Section>
 
       <Section className="pt-5 pb-10">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
+        <div className={`grid gap-8 lg:gap-12 ${isChristmas ? "lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"}`}>
           <div className="min-w-0">
-            <div className="img-zoom relative aspect-[4/3] overflow-hidden rounded-[26px] bg-secondary shadow-[0_18px_35px_rgba(31,90,53,0.14)]">
+            <div className={`img-zoom relative overflow-hidden rounded-[26px] bg-secondary shadow-[0_18px_35px_rgba(31,90,53,0.14)] ${isChristmas ? "aspect-square sm:aspect-[5/4]" : "aspect-[4/3]"}`}>
               {item.images && item.images.length > 1 ? (
                 <PhotoCarousel images={item.images} name={item.name} />
               ) : (
@@ -231,6 +237,7 @@ function DishPage() {
                 />
               )}
               <FavoriteButton itemId={item.id} name={item.name} className="absolute right-4 top-4 z-10" />
+              {item.realPhoto && <RealPhotoTag className="absolute bottom-4 left-4 z-10" />}
             </div>
           </div>
 
@@ -263,16 +270,61 @@ function DishPage() {
               </p>
             )}
 
-            <div className="mt-6">
-              <OrderDatePicker />
-            </div>
+            {!isChristmas && (
+              <div className="mt-6">
+                <OrderDatePicker browsing />
+              </div>
+            )}
             <div className="mt-4 rounded-[22px] border border-leaf-soft/25 bg-[linear-gradient(180deg,#FFFFFF_0%,#FFF8EA_100%)] p-5 shadow-card">
+              {isChristmas && (
+                <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Order on the site</div>
+              )}
               <MenuCard item={item} orderOnly />
             </div>
+            {item.category === "treat" && (
+              <div className="mt-4 flex flex-col items-start gap-2 rounded-[22px] border border-[#C9A23A]/50 bg-[#FFF6D8] p-5">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Or order in the chat</div>
+                <p className="text-sm text-brown">Cathy's assistant takes your order step by step with tap-to-choose answers.</p>
+                <button
+                  type="button"
+                  onClick={() => openChat({ text: `I'd like to order ${item.name}.` })}
+                  className="mt-1 inline-flex h-11 items-center gap-2 rounded-full bg-leaf-deep px-5 text-sm font-bold text-cream"
+                >
+                  <MessageCircle className="h-4 w-4" /> Order in chat
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </Section>
 
+      {isChristmas ? (
+      <Section className="pb-10">
+        <h2 className="text-display text-2xl text-leaf-deep">Good to know</h2>
+        <ul className="mt-4 grid gap-3 text-sm text-foreground/85 sm:grid-cols-3">
+          <li className="flex gap-3 rounded-2xl border border-border bg-card p-4">
+            <Gift className="mt-0.5 h-5 w-5 shrink-0 text-leaf" />
+            <span>
+              {item.category === "christmas"
+                ? "Made on Friday 18 December only. Orders close at 8 AM that morning."
+                : "Christmas treats can be ordered until Wednesday 23 December."}
+            </span>
+          </li>
+          <li className="flex gap-3 rounded-2xl border border-border bg-card p-4">
+            <Truck className="mt-0.5 h-5 w-5 shrink-0 text-leaf" />
+            <span>
+              {item.category === "christmas"
+                ? "Delivery needs at least 5 lunches. Pickup has no minimum."
+                : "No minimum for treats, for delivery or pickup."}
+            </span>
+          </li>
+          <li className="flex gap-3 rounded-2xl border border-border bg-card p-4">
+            <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-leaf" />
+            <span>Cathy confirms every Christmas order, the delivery fee and payment on WhatsApp.</span>
+          </li>
+        </ul>
+      </Section>
+      ) : (
       <Section className="pb-10">
         <h2 className="text-display text-2xl text-leaf-deep">Good to know</h2>
         <ul className="mt-4 grid gap-3 text-sm text-foreground/85 sm:grid-cols-3">
@@ -300,10 +352,11 @@ function DishPage() {
           </p>
         )}
       </Section>
+      )}
 
       <Section className="pb-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="text-display text-2xl text-leaf-deep">More {cat.label.toLowerCase()}</h2>
+          <h2 className="text-display text-2xl text-leaf-deep">{isChristmas ? "More for Christmas" : `More ${cat.label.toLowerCase()}`}</h2>
           <Link
             to={cat.path}
             className="shrink-0 text-sm font-semibold text-leaf-deep hover:underline"

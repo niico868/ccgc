@@ -9,7 +9,7 @@ export type SubmitOrderItem = {
   name: string;
   unitPrice: number;
   quantity: number;
-  category: "salad" | "meal" | "juice" | "christmas";
+  category: "salad" | "meal" | "juice" | "christmas" | "treat";
   protein?: string;
   size?: string;
   seafood?: boolean;
@@ -60,16 +60,17 @@ export const submitOrder = createServerFn({ method: "POST" })
     if (data.fulfillment !== "Delivery" && data.fulfillment !== "Pickup") throw new Error("Invalid fulfillment");
     if (data.fulfillment === "Delivery" && !data.deliveryAddress?.trim()) throw new Error("Delivery address is required");
     if (!Array.isArray(data.items) || data.items.length === 0) throw new Error("Basket is empty");
-    let food = 0, drink = 0;
+    let food = 0, drink = 0, treats = 0;
     for (const it of data.items) {
       const qty = Number(it.quantity) || 0;
       if (qty < 1) throw new Error("Invalid item quantity");
       if (it.category === "salad" || it.category === "meal" || it.category === "christmas") food += qty;
       else if (it.category === "juice") drink += qty;
+      else if (it.category === "treat") treats += qty; // Christmas treats: no delivery minimum.
     }
     if (data.fulfillment === "Delivery" && food > 0 && food < 5) throw new Error(`Food minimum not met: 5 required, ${food} provided`);
     if (data.fulfillment === "Delivery" && drink > 0 && drink < 6) throw new Error(`Drink minimum not met: 6 required, ${drink} provided`);
-    if (food === 0 && drink === 0) throw new Error("Basket has no valid items");
+    if (food === 0 && drink === 0 && treats === 0) throw new Error("Basket has no valid items");
     return data;
   })
   .handler(async ({ data }) => {

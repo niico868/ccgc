@@ -14,8 +14,9 @@ export async function withOrderTimeout<T>(promise: Promise<T>, ms = SUBMIT_TIMEO
   }
 }
 
-export function deliveryMinimumsMet(fulfillment: string, food: number, drinks: number): boolean {
-  return (food > 0 || drinks > 0) && (fulfillment === "Pickup" || ((food === 0 || food >= 5) && (drinks === 0 || drinks >= 6)));
+/** `treats` is the number of Christmas treats: they have no minimum but make a basket orderable on their own. */
+export function deliveryMinimumsMet(fulfillment: string, food: number, drinks: number, treats = 0): boolean {
+  return (food > 0 || drinks > 0 || treats > 0) && (fulfillment === "Pickup" || ((food === 0 || food >= 5) && (drinks === 0 || drinks >= 6)));
 }
 
 export function isOverduePending(order: { simple_status: string; required_fulfillment_date: string | null }, today: string): boolean {

@@ -14,7 +14,7 @@ export type OrderBanner = {
   message: string;
   /** Optional YYYY-MM-DD: after the close date the banner stays up, showing closed_message, until this day. */
   reopen_date?: string;
-  /** Shown between the close date and reopen_date. {date} = close date, {reopen} = first order day back. */
+  /** Shown between the close date and reopen_date. {date} = close date with weekday, {day} = close date without it, {reopen} = first order day back. */
   closed_message?: string;
 };
 
@@ -23,7 +23,7 @@ export const DEFAULT_ORDER_BANNER: OrderBanner = {
   close_date: "2026-12-11",
   message: "Salad and meal orders close off on {date}. Get yours in early!",
   reopen_date: "2027-01-03",
-  closed_message: "Salad and meal orders closed off on {date}. Order now for {reopen}.",
+  closed_message: "Salad and meal orders are currently closed since {day}. Order now for {reopen}.",
 };
 
 const TT_TZ = "America/Port_of_Spain";
@@ -54,6 +54,12 @@ export function formatCloseDate(iso: string): string {
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" });
 }
 
+/** "December 11": the close date without the weekday. */
+export function formatCloseDay(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric" });
+}
+
 /** Whole days from today (Trinidad) to the close date; 0 = closes today, negative = passed. */
 export function daysUntil(iso: string, now: Date = new Date()): number {
   const a = Date.parse(`${ttTodayISO(now)}T00:00:00Z`);
@@ -78,7 +84,7 @@ export function bannerText(b: OrderBanner, now: Date = new Date()): string {
   const date = formatCloseDate(b.close_date);
   if (isBannerClosed(b, now) && b.reopen_date) {
     const msg = b.closed_message ?? DEFAULT_ORDER_BANNER.closed_message!;
-    return msg.replaceAll("{date}", date).replaceAll("{reopen}", firstOrderDay(b.reopen_date));
+    return msg.replaceAll("{date}", date).replaceAll("{day}", formatCloseDay(b.close_date)).replaceAll("{reopen}", firstOrderDay(b.reopen_date));
   }
   return b.message.includes("{date}") ? b.message.replaceAll("{date}", date) : `${b.message} (${date})`;
 }

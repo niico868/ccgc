@@ -19,6 +19,7 @@ import { BulkBar } from "./BulkBar";
 import { OrderDetail, dateOnlyLabel } from "./OrderDetail";
 import {
   STATUS_LABEL,
+  christmasLabels,
   orderActions,
   reportOutcome,
   useAllOrders,
@@ -280,12 +281,14 @@ export function OrdersPage({ onOpenProfile }: { onOpenProfile: (orderId: string)
             {shown.map((o) => {
               const items = itemsByOrder[o.id] ?? [];
               const count = items.reduce((n, i) => n + Number(i.quantity), 0);
+              const xmas = christmasLabels(items);
               const isOpen = open === o.id;
               return (
                 <OrderRow
                   key={o.id}
                   order={o}
                   count={count}
+                  xmas={xmas}
                   picked={selected.has(o.id)}
                   onPick={() => toggle(o.id)}
                   isOpen={isOpen}
@@ -326,6 +329,7 @@ export function OrdersPage({ onOpenProfile }: { onOpenProfile: (orderId: string)
 function OrderRow({
   order: o,
   count,
+  xmas,
   picked,
   onPick,
   isOpen,
@@ -335,6 +339,7 @@ function OrderRow({
 }: {
   order: AdminOrder;
   count: number;
+  xmas: ("lunch" | "treats")[];
   picked: boolean;
   onPick: () => void;
   isOpen: boolean;
@@ -385,6 +390,12 @@ function OrderRow({
             {o.customer_name || "Customer"}
           </button>
           <div className="text-xs text-brown">{o.phone}</div>
+          {xmas.length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-1">
+              {xmas.includes("lunch") && <span className="rounded-full bg-[#A50F14] px-2 py-0.5 text-[11px] font-bold text-white">🎄 Christmas Lunch</span>}
+              {xmas.includes("treats") && <span className="rounded-full bg-[#F2C94C] px-2 py-0.5 text-[11px] font-bold text-[#1B1712]">🎁 Christmas treats</span>}
+            </div>
+          )}
         </td>
         <td className="pr-3 align-top whitespace-nowrap">
           {dateOnlyLabel(o.required_fulfillment_date)}

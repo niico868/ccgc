@@ -16,13 +16,17 @@ import moroccanAsset from "@/assets/moroccan-chicken-couscous.png.asset.json";
 import mexAsset from "@/assets/mediterranean-mex-bowl.png.asset.json";
 import mexSideAsset from "@/assets/mediterranean-mex-side.jpg.asset.json";
 import christmasLunchImage from "@/assets/christmas-lunch.webp";
+import christmasRumCakeImage from "@/assets/christmas-rum-cake.webp";
+import christmasPastellesImage from "@/assets/christmas-pastelles.webp";
+import christmasJuicesImage from "@/assets/christmas-juices.webp";
+import christmasChowChowImage from "@/assets/christmas-chow-chow.webp";
 
 export type Size = { label: string; price: number };
 
 export type MenuItem = {
   id: string;
   name: string;
-  category: "salad" | "meal" | "juice" | "christmas";
+  category: "salad" | "meal" | "juice" | "christmas" | "treat";
   price: number;
   /** Christmas lunches only: the one day this item is made (YYYY-MM-DD). */
   date?: string;
@@ -38,6 +42,10 @@ export type MenuItem = {
   fixedSize?: string;
   /** Short labels shown as chips on cards and dish pages (diet, prep style). */
   tags?: string[];
+  /** Christmas treats: each choice the customer makes, e.g. { label: "Filling", options: [...] }. */
+  choices?: { label: string; options: string[] }[];
+  /** True when the photos are of Cathy's own food, not stock pictures. */
+  realPhoto?: boolean;
 };
 
 /** Customer-facing price formatter. */
@@ -279,9 +287,14 @@ export const MEALS: MenuItem[] = [...MENU_A_MEALS, ...MENU_B_MEALS];
 
 /** Christmas lunch: one price, no premium-protein addition. */
 export const CHRISTMAS_LUNCH_PRICE = 80;
-export const CHRISTMAS_LUNCH_PROTEINS = ["Turkey", "Ham"];
+/** Each lunch has two picks: chicken or fish, and ham or turkey. */
+export const CHRISTMAS_LUNCH_CHOICES = [
+  { label: "Chicken or fish", options: ["Chicken", "Fish"] },
+  { label: "Ham or turkey", options: ["Ham", "Turkey"] },
+];
+export const CHRISTMAS_LUNCH_PROTEINS = CHRISTMAS_LUNCH_CHOICES.flatMap((c) => c.options);
 const CHRISTMAS_LUNCH_DESCRIPTION =
-  "A full Trini Christmas plate, packed fresh in Cathy's kitchen: your choice of turkey or ham, with a pastelle, seasoned rice, a creamy salad, fresh tomato, steamed vegetables and a pot of cranberry sauce.";
+  "A full Trini Christmas plate, packed fresh in Cathy's kitchen: chicken or fish, plus ham or turkey, with a pastelle, seasoned rice, a creamy salad, fresh tomato, steamed vegetables and a pot of cranberry sauce.";
 
 /** The Christmas lunch, made on Friday 18 December only. The item decides the date. */
 export const CHRISTMAS_LUNCHES: MenuItem[] = [
@@ -294,12 +307,82 @@ export const CHRISTMAS_LUNCHES: MenuItem[] = [
     image: christmasLunchImage,
     description: CHRISTMAS_LUNCH_DESCRIPTION,
     note: "Friday 18 December only",
-    proteinOptions: CHRISTMAS_LUNCH_PROTEINS,
+    choices: CHRISTMAS_LUNCH_CHOICES,
     tags: ["Christmas special", "Fri 18 Dec only"],
+    realPhoto: true,
   },
 ];
 
-export const ALL_ITEMS = [...SALADS, ...MEALS, ...JUICES, ...CHRISTMAS_LUNCHES];
+const JUICE_FLAVOURS = ["Sorrel", "Orange", "Grapefruit"];
+const SAUCES = ["Chow chow", "Pepper sauce"];
+
+/**
+ * Christmas treats, orderable on the site (and in the chat) until 23 December.
+ * Prices mirror CHRISTMAS in site-facts.ts; change both together.
+ */
+export const CHRISTMAS_TREATS: MenuItem[] = [
+  {
+    id: "xmas-treat-package",
+    name: "Christmas Package",
+    category: "treat",
+    price: 350,
+    image: christmasRumCakeImage,
+    images: [christmasRumCakeImage, christmasPastellesImage, christmasJuicesImage, christmasChowChowImage],
+    description: "The best value of the season: a 9 inch black rum cake, 15 pastelles, a 2 L juice, chow chow or pepper sauce, and a surprise treat. Worth $402, yours for $350.",
+    note: "Save $52",
+    choices: [{ label: "Juice", options: JUICE_FLAVOURS }, { label: "Sauce", options: SAUCES }],
+    tags: ["Christmas special", "Best value"],
+    realPhoto: true,
+  },
+  {
+    id: "xmas-treat-rum-cake",
+    name: "Black Rum Cake",
+    category: "treat",
+    price: 150,
+    image: christmasRumCakeImage,
+    description: "Cathy's Trini black rum cake, baked for Christmas. Choose 9 inch or 12 inch.",
+    sizes: [{ label: "9 inch", price: 150 }, { label: "12 inch", price: 220 }],
+    tags: ["Christmas special"],
+    realPhoto: true,
+  },
+  {
+    id: "xmas-treat-pastelles",
+    name: "Pastelles",
+    category: "treat",
+    price: 150,
+    image: christmasPastellesImage,
+    description: "A dozen pastelles, made in Cathy's kitchen. Pick your filling.",
+    note: "Sold by the dozen",
+    choices: [{ label: "Filling", options: ["Beef", "Chicken", "Pork", "Veg", "Fish"] }],
+    tags: ["Christmas special", "Per dozen"],
+    realPhoto: true,
+  },
+  {
+    id: "xmas-treat-juice",
+    name: "Christmas Juice",
+    category: "treat",
+    price: 40,
+    image: christmasJuicesImage,
+    description: "A 2 L bottle of sorrel, orange or grapefruit juice for the Christmas table.",
+    note: "2 L bottle",
+    choices: [{ label: "Flavour", options: JUICE_FLAVOURS }],
+    tags: ["Christmas special", "2 L"],
+    realPhoto: true,
+  },
+  {
+    id: "xmas-treat-chow-chow",
+    name: "Chow Chow and Pepper",
+    category: "treat",
+    price: 25,
+    image: christmasChowChowImage,
+    description: "Chow chow or pepper sauce from Cathy's kitchen, for your Christmas table.",
+    choices: [{ label: "Choose", options: SAUCES }],
+    tags: ["Christmas special"],
+    realPhoto: true,
+  },
+];
+
+export const ALL_ITEMS = [...SALADS, ...MEALS, ...JUICES, ...CHRISTMAS_LUNCHES, ...CHRISTMAS_TREATS];
 export const findItem = (id: string) => ALL_ITEMS.find((i) => i.id === id);
 
 /** URL-friendly name used for each dish page, e.g. /menu/zesty-herb-bowl. */
@@ -323,4 +406,5 @@ export const CATEGORY_INFO = {
   meal: { label: "Healthy Meals", single: "Healthy Meal", path: "/meals" as const },
   juice: { label: "Diabetic-Friendly Cold-Pressed Juices", single: "Cold-Pressed Juice", path: "/juices" as const },
   christmas: { label: "Christmas Menu", single: "Christmas Lunch", path: "/christmas" as const },
+  treat: { label: "Christmas Treats", single: "Christmas Treat", path: "/christmas" as const },
 };

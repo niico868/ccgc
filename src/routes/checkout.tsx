@@ -27,7 +27,7 @@ export const Route = createFileRoute("/checkout")({
 });
 
 function Checkout() {
-  const { attemptKey, lines, subtotal, clear, minMet, foodOk, drinkOk, foodCount, drinkCount, fulfillmentDate, fulfillment, setFulfillment, unavailableLines, christmasDate } = useBasket();
+  const { attemptKey, lines, subtotal, clear, minMet, foodOk, drinkOk, foodCount, drinkCount, fulfillmentDate, fulfillment, setFulfillment, unavailableLines, christmasDate, treatsOnly } = useBasket();
   const navigate = useNavigate();
   const runSubmit = useServerFn(submitOrder);
   const [submitting, setSubmitting] = useState(false);
@@ -139,7 +139,7 @@ function Checkout() {
     const selectedDay = saladDays.find((d) => d.value === fulfillmentDate);
     const notesCombined = [
       form.notes?.trim(),
-      selectedDay ? `Fulfillment day: ${selectedDay.label}` : christmasDate ? `Fulfillment day: ${christmasDayLabel(christmasDate)} (Christmas lunch)` : "",
+      treatsOnly ? `Christmas treats for ${christmasDayLabel(fulfillmentDate)} (Cathy confirms the time)` : selectedDay ? `Fulfillment day: ${selectedDay.label}` : christmasDate ? `Fulfillment day: ${christmasDayLabel(christmasDate)} (Christmas lunch)` : "",
       form.splitDelivery ? `Split bundle: ${form.splitNotes?.trim() || "(see notes)"}` : "",
       fulfillment === "Delivery" ? `Zone: ${form.deliveryZone}` : "",
     ].filter(Boolean).join(" · ");
@@ -273,6 +273,10 @@ function Checkout() {
       {christmasDate ? (
         <div className="mt-4 rounded-2xl border border-[#C9A23A]/50 bg-[#FFF6D8] px-4 py-3 text-sm text-leaf-deep">
           Your Christmas Lunch is made on {christmasDayLabel(christmasDate)}. Orders for it close at 8:00 AM that morning.
+        </div>
+      ) : treatsOnly ? (
+        <div className="mt-4 rounded-2xl border border-[#C9A23A]/50 bg-[#FFF6D8] px-4 py-3 text-sm text-leaf-deep">
+          Christmas treats have no minimum, for delivery or pickup. Cathy confirms your time, any delivery fee and payment on WhatsApp.
         </div>
       ) : (
         <div className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${sameDay ? "border-leaf-soft/40 bg-leaf-soft/10 text-leaf-deep" : "border-brown/30 bg-brown/5 text-brown"}`}>

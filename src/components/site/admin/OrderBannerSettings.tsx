@@ -56,7 +56,7 @@ export function OrderBannerSettings() {
           <input type="date" value={b.reopen_date ?? ""} onChange={(e) => setB({ ...b, reopen_date: e.target.value || undefined })} className="mt-1 h-12 w-full rounded-xl border-2 border-border bg-background px-3 text-base" />
         </label>
         <label className="block">
-          <span className="text-sm font-semibold text-leaf-deep">Closed message (use {"{date}"} and {"{reopen}"})</span>
+          <span className="text-sm font-semibold text-leaf-deep">Closed message (use {"{date}"}, {"{day}"} and {"{reopen}"})</span>
           <input value={b.closed_message ?? ""} maxLength={160} onChange={(e) => setB({ ...b, closed_message: e.target.value })} className="mt-1 h-12 w-full rounded-xl border-2 border-border bg-background px-3 text-base" />
         </label>
       </div>

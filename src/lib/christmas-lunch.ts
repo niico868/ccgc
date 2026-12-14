@@ -57,3 +57,41 @@ export function basketChristmasDate(lines: Line[]): { date?: string; error?: str
 export const isChristmasOnlyDate = (date: string) =>
   CHRISTMAS_LUNCHES.some((l) => l.date === date) &&
   (inSaladPause(date) || ![1, 3, 5].includes(new Date(`${date}T12:00:00Z`).getUTCDay()));
+
+/* ---------------- Christmas treats ---------------- */
+
+/** Last day treats are made and handed over. Mirrors the SQL in 20261214120000_christmas_treats.sql. */
+export const TREATS_LAST_DAY = "2026-12-23";
+
+export const isChristmasTreat = (line: { itemId?: string; id?: string; category?: string }) =>
+  line.category === "treat" || (line.itemId ?? line.id ?? "").startsWith("xmas-treat-");
+
+/**
+ * Days a treat order can be for: tomorrow up to 23 December (Trinidad time).
+ * Cathy confirms the exact time on WhatsApp.
+ */
+export function treatDays(now = new Date()): { value: string; label: string }[] {
+  const t = todayTT(now);
+  const [y, m, d] = t.iso.split("-").map(Number);
+  const out: { value: string; label: string }[] = [];
+  for (let i = 1; i < 40; i++) {
+    const day = new Date(Date.UTC(y, m - 1, d + i));
+    const value = day.toISOString().slice(0, 10);
+    if (value > TREATS_LAST_DAY) break;
+    out.push({ value, label: christmasDayLabel(value) });
+  }
+  return out;
+}
+
+export const treatsOpen = (now = new Date()) => treatDays(now).length > 0;
+
+/** Basket rule for treats. Returns an error message, or nothing when the basket is fine. */
+export function treatBasketError(lines: { itemId: string; category: string }[], date: string, now = new Date()): string | undefined {
+  if (!lines.some(isChristmasTreat)) return;
+  if (lines.some((l) => !isChristmasTreat(l) && !isChristmasLunch(l)))
+    return "Christmas treats can't share a basket with salads, meals or juices. Please place them as two orders.";
+  // With a Christmas lunch the treats come on the lunch day, which the lunch rules already check.
+  if (lines.some(isChristmasLunch)) return;
+  if (!treatDays(now).some((d) => d.value === date))
+    return "Choose a day for your Christmas treats, up to Wednesday 23 December.";
+}

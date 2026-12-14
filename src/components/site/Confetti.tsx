@@ -6,7 +6,7 @@ const COLORS = ["#2F7D32", "#A9D95A", "#F6E96B", "#E9C46A", "#FFFFFF"];
  * Subtle, one shot confetti burst. Purely decorative, respects reduced motion,
  * and removes itself from the DOM once the animation finishes.
  */
-export function Confetti({ pieces = 40, duration = 4200 }: { pieces?: number; duration?: number }) {
+export function Confetti({ pieces = 40, duration = 4200, above = false }: { pieces?: number; duration?: number; above?: boolean }) {
   const [done, setDone] = useState(false);
 
   const reduced = typeof window !== "undefined"
@@ -35,7 +35,7 @@ export function Confetti({ pieces = 40, duration = 4200 }: { pieces?: number; du
   if (done || reduced) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden>
+    <div className={`pointer-events-none fixed inset-0 overflow-hidden ${above ? "z-[90]" : "z-40"}`} aria-hidden>
       <style>{`
         @keyframes ccgc-confetti-fall {
           0%   { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 0; }

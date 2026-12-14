@@ -5,17 +5,22 @@ import { toast } from "sonner";
 import { useBasket } from "@/lib/basket";
 import type { MenuItem } from "@/lib/menu-data";
 import { dishPath, fmt, PREMIUM_PROTEINS, PREMIUM_SURCHARGE, PROTEIN_COPY, SALAD_INGREDIENTS } from "@/lib/menu-data";
-import { Minus, Plus, ShoppingBasket, ChevronDown } from "lucide-react";
+import { Minus, Plus, ShoppingBasket, ChevronDown, MessageCircle } from "lucide-react";
+import { openChat } from "./ChatWidget";
 import { PhotoCarousel } from "./PhotoCarousel";
 import { validateOrderAvailability } from "@/lib/menu-rotation";
 import { Button } from "@/components/ui/button";
 import { FavoriteButton } from "./FavoriteButton";
-import { christmasDayLabel, christmasDayOpen } from "@/lib/christmas-lunch";
+import { RealPhotoTag } from "./RealPhotoTag";
+import { basketChristmasDate, christmasDayLabel, christmasDayOpen, treatDays, treatsOpen } from "@/lib/christmas-lunch";
 
-export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnly?: boolean }) {
+/** chatText adds an "Order in chat" button beside ORDER NOW (Christmas treats). */
+export function MenuCard({ item, orderOnly = false, chatText }: { item: MenuItem; orderOnly?: boolean; chatText?: string }) {
   const { add, fulfillmentDate, lines } = useBasket();
   const navigate = useNavigate();
   const isXmas = item.category === "christmas";
+  const isTreat = item.category === "treat";
+  const [picks, setPicks] = useState<string[]>(() => item.choices?.map((c) => c.options[0]) ?? []);
   const [protein, setProtein] = useState(item.proteinOptions?.[0] ?? "");
   const [sizeIdx, setSizeIdx] = useState(0);
   const [excluded, setExcluded] = useState<string[]>([]);
@@ -32,10 +37,19 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
   const toggleExcluded = (ing: string) =>
     setExcluded((p) => (p.includes(ing) ? p.filter((x) => x !== ing) : [...p, ing]));
 
+  // Treat choices (filling, flavour, sauce) travel in the line's protein field so every order view shows them.
+  const choiceText = item.choices?.map((c, i) => (c.label === "Choose" ? picks[i] : `${c.label}: ${picks[i]}`)).join(", ");
+
   const onAdd = () => {
-    // A Christmas lunch carries its own date; check it against what's already in the basket.
-    const date = isXmas && item.date ? item.date : fulfillmentDate;
-    const check = isXmas ? [...lines, { itemId: item.id, category: item.category }] : [{ itemId: item.id, category: item.category }];
+    // A Christmas lunch carries its own date; treats go on a treat day (or the lunch day).
+    const treatDate = () => {
+      const lunch = basketChristmasDate(lines).date;
+      if (lunch) return lunch;
+      const days = treatDays();
+      return days.some((d) => d.value === fulfillmentDate) ? fulfillmentDate : days[0]?.value ?? "";
+    };
+    const date = isXmas && item.date ? item.date : isTreat ? treatDate() : fulfillmentDate;
+    const check = isXmas || isTreat ? [...lines, { itemId: item.id, category: item.category }] : [{ itemId: item.id, category: item.category }];
     try { validateOrderAvailability(check, date); }
     catch (err) { toast.error(err instanceof Error ? err.message : "Please choose a date first."); return; }
     add({
@@ -46,22 +60,22 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
       seafoodAdd,
       quantity: qty,
       category: item.category,
-      protein: protein || undefined,
+      protein: (isTreat ? choiceText : isXmas && item.choices ? picks.join(" + ") : protein) || undefined,
       size: size?.label || item.fixedSize,
       seafood,
       preferences: excluded.length ? excluded.join(", ") : undefined,
     });
     toast.success(`${qty} × ${item.name} added`);
     setQty(1);
-    // A Christmas lunch goes straight to checkout, with its date already set.
-    if (isXmas) void navigate({ to: "/checkout" });
+    // A Christmas lunch or treat goes straight to checkout.
+    if (isXmas || isTreat) void navigate({ to: "/checkout" });
   };
 
   return (
     <article className={orderOnly ? "flex flex-col" : "reveal card-lift group flex h-full flex-col overflow-hidden rounded-[26px] border border-leaf-soft/25 bg-[linear-gradient(180deg,#FFFFFF_0%,#FFF8EA_100%)] shadow-[0_18px_35px_rgba(31,90,53,0.14)]"}>
       {!orderOnly && <>
       <div className="img-zoom relative aspect-[16/10] overflow-hidden bg-secondary">
-        {item.images && item.images.length > 1 ? <PhotoCarousel images={item.images} name={item.name} /> : <img
+        {item.images && item.images.length > 1 ? <PhotoCarousel images={item.images} name={item.name} /> : <Link to={dishPath(item)} aria-label={`See ${item.name}`} className="block h-full w-full"><img
           src={item.image}
           srcSet={photoSrcSet(item.image)}
           sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
@@ -69,8 +83,9 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
           loading="lazy"
           className="h-full w-full object-cover"
           style={item.category === "juice" ? { objectPosition: "center 70%" } : undefined}
-        />}
+        /></Link>}
         <FavoriteButton itemId={item.id} name={item.name} className="absolute right-3 top-3 z-10" />
+        {item.realPhoto && <RealPhotoTag className="absolute bottom-3 left-3 z-10" />}
       </div>
       <div className="flex h-1 w-full bg-[linear-gradient(90deg,#F6E96B_0%,#A9D95A_55%,#2F7D32_100%)]" />
       </>}
@@ -87,6 +102,7 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
               {item.category === "meal" && "Mix & match, 5 item food minimum for delivery"}
               {item.category === "juice" && "Mix & match, 6 drink minimum for delivery"}
               {isXmas && item.date && christmasDayLabel(item.date)}
+              {isTreat && "Until Wed 23 Dec · no minimum"}
             </div>
           </div>
           {seafood && (
@@ -126,6 +142,27 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
             </div>
           </div>
         )}
+
+        {item.choices?.map((c, ci) => (
+          <div key={c.label}>
+            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{c.label === "Choose" ? "Choose one" : `Choose ${c.label.toLowerCase()}`}</div>
+            <div className="flex flex-wrap gap-1.5">
+              {c.options.map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  aria-pressed={picks[ci] === o}
+                  onClick={() => setPicks((p) => p.map((v, i) => (i === ci ? o : v)))}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition active:scale-95 ${
+                    picks[ci] === o ? "border-leaf-deep bg-leaf-deep text-cream" : "border-border bg-background hover:border-leaf-deep"
+                  }`}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
 
         {item.proteinOptions && (
           <div>
@@ -212,12 +249,21 @@ export function MenuCard({ item, orderOnly = false }: { item: MenuItem; orderOnl
           </div>
           <button
             onClick={onAdd}
-            disabled={isXmas && !!item.date && !christmasDayOpen(item.date)}
+            disabled={(isXmas && !!item.date && !christmasDayOpen(item.date)) || (isTreat && !treatsOpen())}
             className="btn-glow inline-flex h-11 flex-1 disabled:opacity-50 items-center justify-center gap-2 rounded-full bg-leaf-deep text-sm font-semibold text-white"
           >
-            <ShoppingBasket className="h-4 w-4" /> {isXmas ? "ORDER NOW" : "Add to Basket"}
+            <ShoppingBasket className="h-4 w-4" /> {isXmas || isTreat ? "ORDER NOW" : "Add to Basket"}
           </button>
         </div>
+        {chatText && (!isTreat || treatsOpen()) && (
+          <button
+            type="button"
+            onClick={() => openChat({ text: chatText })}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-leaf-deep/40 bg-white text-sm font-semibold text-leaf-deep transition hover:bg-leaf-soft/10"
+          >
+            <MessageCircle className="h-4 w-4" /> Or order in chat
+          </button>
+        )}
       </div>
     </article>
   );

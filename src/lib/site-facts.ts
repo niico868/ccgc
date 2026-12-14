@@ -81,9 +81,9 @@ export const CHRISTMAS = {
     { name: "Christmas Lunch", date: "2026-12-18", day: "Friday 18 December 2026 (one day only)" },
   ],
   lunchPrice: 80,
-  lunchProteins: ["Turkey", "Ham"],
+  lunchProteins: ["chicken or fish", "ham or turkey"],
   lunchOrdering:
-    "Ordered on the website: tap ORDER NOW on the Christmas page, pick turkey or ham and how many, and it goes straight to checkout. Made on Friday 18 December only. The lunch sets the date. Lunch orders close at 8 AM on Friday 18 December. Salads and meals are paused that day: only the Christmas Lunch is made. Delivery needs at least 5 food items; pickup has no minimum.",
+    "Ordered on the website: tap ORDER NOW on the Christmas page, pick chicken or fish and ham or turkey, and how many, and it goes straight to checkout. Made on Friday 18 December only. The lunch sets the date. Lunch orders close at 8 AM on Friday 18 December. Salads and meals are paused that day: only the Christmas Lunch is made. Delivery needs at least 5 food items; pickup has no minimum.",
   package: {
     name: "Christmas Package",
     price: 350,
@@ -108,7 +108,7 @@ export function christmasFactsText() {
     items,
     `- ${p.name}: $${p.price} TTD (was $${p.was}, save $${p.save}). Includes ${p.includes.join(", ")}.`,
     ``,
-    `Christmas lunches: $${CHRISTMAS.lunchPrice} TTD per lunch, same price for every protein (${CHRISTMAS.lunchProteins.join(", ")}).`,
+    `Christmas lunches: $${CHRISTMAS.lunchPrice} TTD per lunch, each lunch has two picks: ${CHRISTMAS.lunchProteins.join(", plus ")}.`,
     ...CHRISTMAS.lunches.map((l) => `- ${l.name}: ${l.day}. Order at ${SITE_URL}/christmas`),
     `- How to order a lunch: ${CHRISTMAS.lunchOrdering}`,
   ].join("\n");
