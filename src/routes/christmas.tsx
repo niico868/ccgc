@@ -87,13 +87,14 @@ function ChristmasPage() {
         <p className="text-center font-script text-5xl text-coral lg:text-6xl">Cathy's</p>
         <SectionTitle as="h1" id="treats-heading" title="Christmas Treats" />
         <div className="mx-auto mt-5 flex justify-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#C9A23A]/50 bg-white/70 px-5 py-2 text-sm font-semibold text-leaf-deep">
-            <CalendarDays className="h-4 w-4 text-[#B8860B]" />
+          <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#C9A23A]/50 bg-white/70 px-4 py-2 text-sm font-semibold text-leaf-deep sm:px-5">
+            <CalendarDays className="h-4 w-4 shrink-0 text-[#B8860B]" />
             {treatsClosed ? (
               <span>Christmas treat orders are now closed. Thank you!</span>
             ) : (
               <span>
-                Treat orders close {CHRISTMAS.orderCutoffLabel}
+                Treat orders close <span className="sm:hidden">Wed 23 Dec</span>
+                <span className="hidden sm:inline">{CHRISTMAS.orderCutoffLabel}</span>
                 {left !== null && left >= 0 && <span className={GOLD}> · {left === 0 ? "last day today" : `${left} day${left === 1 ? "" : "s"} left`}</span>}
               </span>
             )}
