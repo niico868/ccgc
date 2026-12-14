@@ -110,7 +110,7 @@ function Privacy() {
         <p className="mt-2">These providers may process data on servers outside Trinidad &amp; Tobago, including in the United States.</p>
 
         <Heading>6. How we protect it</Heading>
-        <p className="mt-2">All traffic to the site is encrypted (HTTPS). Passwords are stored only in hashed form. Database access is locked down so customers can only see their own account and orders, and only our authorised staff can see order and customer records.</p>
+        <p className="mt-2">All traffic to the site is encrypted (HTTPS). Your account data, including any Google user data, is encrypted in transit (TLS) and at rest (AES-256) by our database provider, Supabase. Passwords are stored only in hashed form. Database access is locked down so customers can only see their own account and orders, and only our authorised staff can see order and customer records.</p>
 
         <Heading>7. How long we keep it</Heading>
         <ul className="mt-2 list-disc space-y-1 pl-5">
