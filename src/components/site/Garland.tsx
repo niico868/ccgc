@@ -5,16 +5,13 @@ import { HOLIDAY } from "@/lib/holiday-assets";
  * flip turns it upside down for the bottom of a page.
  */
 export function Garland({ className = "", flip = false }: { className?: string; flip?: boolean }) {
+  // Repeats across the width at a fixed height, so the whole strand shows on any screen size.
   return (
-    <div aria-hidden="true" className={`pointer-events-none w-full overflow-hidden ${className}`}>
-      <img
-        src={HOLIDAY.garland}
-        alt=""
-        decoding="async"
-        className="h-16 w-full object-cover object-center drop-shadow-[0_6px_8px_rgba(31,90,53,0.18)] sm:h-24 lg:h-28"
-        style={flip ? { transform: "scaleY(-1)" } : undefined}
-      />
-    </div>
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none h-14 w-full bg-repeat-x bg-center drop-shadow-[0_6px_8px_rgba(31,90,53,0.18)] sm:h-20 lg:h-24 ${className}`}
+      style={{ backgroundImage: `url(${HOLIDAY.garland})`, backgroundSize: "auto 100%", ...(flip ? { transform: "scaleY(-1)" } : {}) }}
+    />
   );
 }
 
