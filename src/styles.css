@@ -89,6 +89,10 @@
 @layer base {
   * { border-color: var(--color-border); }
   html { scroll-behavior: smooth; }
+  /* Fixed page width on every page: nothing may scroll sideways. clip (not hidden) keeps sticky headers working. */
+  html, body { max-width: 100%; overflow-x: hidden; }
+  @supports (overflow: clip) { html, body { overflow-x: clip; } }
+  img, svg, video, iframe { max-width: 100%; }
   body {
     background:
       radial-gradient(circle at top left, rgba(246, 233, 107, 0.28), transparent 22%),

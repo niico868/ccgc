@@ -67,7 +67,7 @@ export const CHRISTMAS = {
   lunchPrice: 80,
   lunchProteins: ["Chicken", "Fish", "Turkey", "Ham"],
   lunchOrdering:
-    "Ordered on the website like any other dish: tap ORDER NOW on the Christmas page or the dish page, pick the protein and how many, and check out. Made on Friday 18 December only. The lunch sets the date. Lunch orders close at 8 AM on Friday 18 December. Salads and meals are paused that day: only the Christmas Lunch is made. Delivery needs at least 5 food items; pickup has no minimum.",
+    "Ordered on the website like any other dish: tap Order Christmas Lunch on the Christmas page, pick the protein on the order page and how many, and check out. Made on Friday 18 December only. The lunch sets the date. Lunch orders close at 8 AM on Friday 18 December. Salads and meals are paused that day: only the Christmas Lunch is made. Delivery needs at least 5 lunches; fewer lunches are pickup.",
   package: {
     name: "Christmas Package",
     price: 350,

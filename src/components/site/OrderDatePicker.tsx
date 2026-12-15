@@ -16,9 +16,12 @@ export function OrderDatePicker() {
           <div role="alert" className="mt-3 text-sm text-coral">{christmasConflict}</div>
         ) : (
           <>
-            <p className="mt-3 inline-flex items-center gap-2 rounded-lg border border-leaf-soft/40 bg-leaf-soft/10 px-4 py-3 text-sm font-semibold text-leaf-deep sm:ml-4">
-              <Gift className="h-4 w-4 text-coral" /> {christmasDayLabel(christmasDate!)}
-              <span className="font-normal text-brown">· set by your Christmas lunch</span>
+            <p className="mt-3 inline-flex items-center gap-3 rounded-lg border border-leaf-soft/40 bg-leaf-soft/10 px-4 py-3 text-sm font-semibold text-leaf-deep sm:ml-4">
+              <Gift className="h-5 w-5 shrink-0 text-coral" />
+              <span className="flex flex-col leading-tight">
+                <span>{christmasDayLabel(christmasDate!)}</span>
+                <span className="text-xs font-normal text-brown">Set by your Christmas lunch</span>
+              </span>
             </p>
             {!!unavailableLines.length && (
               <div role="alert" className="mt-3 text-sm text-coral">

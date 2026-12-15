@@ -78,3 +78,23 @@ const ORDER_WORDS =
 export function looksOrderRelevant(text: string) {
   return ORDER_WORDS.test(text);
 }
+
+/**
+ * Sends a Christmas treat order request to the board, tied to the visitor's
+ * chat, with their name and WhatsApp. Unlike logChat this throws, so the page
+ * can tell the visitor when the order did not go through.
+ */
+export async function sendOrderRequest(message: string, name: string, contact: string) {
+  const { id, secret } = boardId();
+  const page = typeof window !== "undefined" ? window.location.pathname : "";
+  const { error } = await db.rpc("chat_log", {
+    _conversation: id,
+    _secret: secret,
+    _page: page,
+    _messages: [{ role: "user", content: message }],
+    _flags: { order: true, follow_up: true },
+  });
+  if (error) throw new Error(error.message);
+  const res = await db.rpc("chat_set_contact", { _conversation: id, _secret: secret, _name: name, _contact: contact });
+  if (res.error) throw new Error(res.error.message);
+}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, MessageCircle, Pencil, Send, UserRound, X } from "lucide-react";
+import { Check, Maximize2, MessageCircle, Minimize2, Pencil, Send, UserRound, X } from "lucide-react";
 import { askAssistant } from "@/lib/chat.functions";
 import { CHAT_LIMITS, type ChatTurn } from "@/lib/chat-knowledge";
 import { useBasket } from "@/lib/basket";
@@ -9,7 +9,13 @@ import { logChat, looksOrderRelevant, saveChatContact } from "@/lib/chat-board";
 
 /** Fire this on window to open the chat from anywhere: { whatsapp: true } runs the "Chat on WhatsApp" flow. */
 export const OPEN_CHAT_EVENT = "ccgc:open-chat";
-export function openChat(detail: { whatsapp?: boolean; text?: string } = {}) {
+export type OpenChatDetail = {
+  whatsapp?: boolean;
+  text?: string;
+  /** A Christmas order request was just sent from the page: the chat confirms it and may offer WhatsApp. */
+  orderPlaced?: { name: string; contact: string; summary: string };
+};
+export function openChat(detail: OpenChatDetail = {}) {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(OPEN_CHAT_EVENT, { detail }));
 }
 
@@ -113,6 +119,35 @@ function linkify(text: string): ReactNode[] {
   });
 }
 
+/** Phone layout: the visible area (above the on-screen keyboard) and whether the keyboard is up. */
+function useVisibleViewport(active: boolean) {
+  const [vp, setVp] = useState<{ top: number; height: number; keyboard: boolean; phone: boolean } | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    let full = 0;
+    const update = () => {
+      const vv = window.visualViewport;
+      const height = vv ? vv.height : window.innerHeight;
+      const top = vv ? vv.offsetTop : 0;
+      // The tallest height seen is the screen without a keyboard.
+      full = Math.max(full, height, window.innerHeight * 0.5);
+      const keyboard = height < full * 0.78;
+      setVp({ top, height, keyboard, phone: window.innerWidth < 640 });
+    };
+    update();
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", update);
+    vv?.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      vv?.removeEventListener("resize", update);
+      vv?.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [active]);
+  return vp;
+}
+
 export function ChatWidget() {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -122,6 +157,8 @@ export function ChatWidget() {
   const [contactOpen, setContactOpen] = useState(false);
   const [savingContact, setSavingContact] = useState(false);
   const [contactError, setContactError] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const vp = useVisibleViewport(open);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const lastActivity = useRef(Date.now());
@@ -145,8 +182,11 @@ export function ChatWidget() {
   }, [state, busy, mounted]);
 
   useEffect(() => {
-    if (!open) return;
-    inputRef.current?.focus();
+    if (!open) {
+      setExpanded(false);
+      return;
+    }
+    if (window.innerWidth >= 640) inputRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -194,9 +234,27 @@ export function ChatWidget() {
 
   useEffect(() => {
     const onOpen = (ev: Event) => {
-      const detail = (ev as CustomEvent<{ whatsapp?: boolean; text?: string }>).detail ?? {};
+      const detail = (ev as CustomEvent<OpenChatDetail>).detail ?? {};
       setOpen(true);
-      if (detail.whatsapp) {
+      if (detail.orderPlaced) {
+        const { name, contact, summary } = detail.orderPlaced;
+        setState((s) => ({
+          ...s,
+          name,
+          contact,
+          contactSaved: true,
+          orderRelevant: true,
+          askContact: true,
+          msgs: [
+            ...s.msgs,
+            {
+              role: "assistant",
+              content: `Thank you, ${name.split(" ")[0] || "and Merry Christmas"}! Your order request is in:\n${summary}\n\nCathy will message you on WhatsApp to confirm the day, delivery and payment. Anything else I can help with?`,
+              local: true,
+            },
+          ],
+        }));
+      } else if (detail.whatsapp) {
         if (orderRelevant) window.open(waHref, "_blank", "noopener,noreferrer");
         else onWhatsApp();
       } else if (detail.text) {
@@ -278,32 +336,75 @@ export function ChatWidget() {
 
   const showSuggestions = msgs.length === 1 && !busy;
 
+  const phone = !!vp?.phone;
+  // Phones: lock the page behind the chat; X gives the site back.
+  useEffect(() => {
+    if (!open || !phone) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open, phone]);
+
   if (!mounted) return null;
 
   // Lift above the mobile checkout bar when the basket has items.
   const lift = count > 0 ? "bottom-24 md:bottom-5" : "bottom-4 sm:bottom-5";
 
+  // Phone sizes: about half the screen, the full screen when expanded, and
+  // exactly the space above the keyboard while typing.
+  let phoneStyle: React.CSSProperties | undefined;
+  const full = !!vp && (vp.keyboard || expanded);
+  if (open && phone && vp) {
+    const height = full ? vp.height : Math.round(vp.height * 0.55);
+    phoneStyle = { top: vp.top + vp.height - height, height };
+  }
+  const textSize = phone ? "text-[13px]" : "text-sm";
+
   return (
-    <div className={`fixed left-4 z-40 sm:left-5 ${lift}`}>
+    <>
+      {open && phone && <div className="fixed inset-0 z-[60] bg-black/45" aria-hidden="true" />}
+    <div className={phone && open ? "" : `fixed left-4 z-40 sm:left-5 ${lift}`}>
       {open && (
         <section
           role="dialog"
+          aria-modal={phone ? true : undefined}
           aria-label="Chat with Cathy's website assistant"
-          className="mb-3 flex h-[min(600px,calc(100dvh-8rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-leaf-deep/15 bg-cream shadow-soft"
+          style={phoneStyle}
+          className={
+            phone
+              ? `fixed inset-x-0 z-[61] flex flex-col overflow-hidden bg-cream shadow-soft ${full ? "" : "rounded-t-3xl"}`
+              : `mb-3 flex flex-col overflow-hidden rounded-3xl border border-leaf-deep/15 bg-cream shadow-soft transition-[width,height] ${
+                  expanded ? "h-[calc(100dvh-7rem)] w-[min(560px,calc(100vw-2rem))]" : "h-[min(600px,calc(100dvh-8rem))] w-[min(380px,calc(100vw-2rem))]"
+                }`
+          }
         >
-          <header className="flex items-center justify-between gap-3 bg-leaf-deep px-5 py-4 text-cream">
-            <div>
-              <div className="text-display text-lg leading-tight">Ask Cathy's</div>
-              <div className="text-xs text-cream/75">Usually answers in seconds</div>
+          <header className={`flex items-center justify-between gap-2 bg-leaf-deep text-cream ${phone ? "px-4 py-2.5" : "px-5 py-4"}`}>
+            <div className="min-w-0">
+              <div className={`text-display leading-tight ${phone ? "text-base" : "text-lg"}`}>Ask Cathy's</div>
+              <div className="text-[11px] text-cream/75">Usually answers in seconds</div>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close chat"
-              className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-cream/15"
-            >
-              <X className="h-5 w-5" />
-            </button>
+            <div className="flex items-center gap-1">
+              {!(phone && vp?.keyboard) && (
+                <button
+                  type="button"
+                  onClick={() => setExpanded((e) => !e)}
+                  aria-label={expanded ? "Make the chat smaller" : "Make the chat full screen"}
+                  className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-cream/15"
+                >
+                  {expanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close chat"
+                className="grid h-9 w-9 place-items-center rounded-full bg-cream/10 transition hover:bg-cream/20"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
           </header>
 
           {/* Name and contact live outside the chat bubbles, and are always optional. */}
@@ -365,14 +466,14 @@ export function ChatWidget() {
             )}
           </div>
 
-          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+          <div ref={listRef} className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-3 py-3" aria-live="polite">
             {msgs.map((m, i) => (
               <div key={i} className={m.role === "user" ? "flex justify-end" : "flex flex-col items-start gap-2"}>
                 <div
                   className={
                     m.role === "user"
-                      ? "max-w-[85%] rounded-2xl rounded-br-md bg-leaf-deep px-4 py-2.5 text-sm text-cream"
-                      : "max-w-[90%] whitespace-pre-line rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-sm text-foreground shadow-card"
+                      ? `max-w-[85%] rounded-2xl rounded-br-md bg-leaf-deep px-3.5 py-2 ${textSize} text-cream`
+                      : `max-w-[90%] whitespace-pre-line rounded-2xl rounded-bl-md bg-white px-3.5 py-2 ${textSize} text-foreground shadow-card`
                   }
                 >
                   {m.role === "assistant" ? linkify(m.content) : m.content}
@@ -429,7 +530,7 @@ export function ChatWidget() {
             )}
           </div>
 
-          <form onSubmit={onSubmit} className="border-t border-leaf-deep/10 bg-white px-3 pb-2 pt-3">
+          <form onSubmit={onSubmit} className="border-t border-leaf-deep/10 bg-white px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
             <div className="flex items-center gap-2">
               <input
                 ref={inputRef}
@@ -441,44 +542,50 @@ export function ChatWidget() {
                 maxLength={CHAT_LIMITS.maxCharsPerMessage}
                 placeholder="Type your question…"
                 aria-label="Your question"
-                className="h-11 flex-1 rounded-full border border-border bg-cream px-4 text-sm outline-none focus:border-leaf"
+                className="h-10 min-w-0 flex-1 rounded-full border border-border bg-cream px-4 text-base outline-none focus:border-leaf sm:h-11 sm:text-sm"
               />
               <button
                 type="submit"
                 disabled={busy || !input.trim()}
                 aria-label="Send"
-                className="grid h-11 w-11 place-items-center rounded-full bg-leaf-deep text-cream transition disabled:opacity-40"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-leaf-deep text-cream transition disabled:opacity-40 sm:h-11 sm:w-11"
               >
                 <Send className="h-4 w-4" />
               </button>
             </div>
-            <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] text-muted-foreground">
+            <div className="mt-1.5 flex items-center justify-between gap-2 px-1 text-[11px] text-muted-foreground">
               <span>AI assistant. Cathy confirms every order.</span>
-              <a
-                href={orderRelevant ? waHref : "#"}
-                onClick={onWhatsApp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wa px-3 py-1 font-semibold text-cream"
-              >
-                <img src={wa} alt="" className="h-3.5 w-3.5" />
-                Chat on WhatsApp
-              </a>
+              {/* WhatsApp only for serious, order-relevant chats. Cathy's number is never shown. */}
+              {orderRelevant && (
+                <a
+                  href={waHref}
+                  onClick={() => onWhatsApp()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wa px-3 py-1 font-semibold text-cream"
+                >
+                  <img src={wa} alt="" className="h-3.5 w-3.5" />
+                  Continue on WhatsApp
+                </a>
+              )}
             </div>
           </form>
         </section>
       )}
 
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-label={open ? "Close chat" : "Chat with us"}
-        className="inline-flex h-12 items-center gap-2 rounded-full bg-leaf-deep px-5 text-sm font-semibold text-cream shadow-soft transition hover:brightness-110"
-      >
-        {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
-        <span>{open ? "Close" : "Ask us"}</span>
-      </button>
+      {!(phone && open) && (
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-label={open ? "Close chat" : "Chat with us"}
+          className="inline-flex h-12 items-center gap-2 rounded-full bg-leaf-deep px-5 text-sm font-semibold text-cream shadow-soft transition hover:brightness-110"
+        >
+          {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
+          <span>{open ? "Close" : "Ask us"}</span>
+        </button>
+      )}
     </div>
+    </>
   );
 }
