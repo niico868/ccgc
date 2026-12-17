@@ -74,7 +74,7 @@ export function MenuCard({ item, orderOnly = false, chatText }: { item: MenuItem
     <article className={orderOnly ? "flex flex-col" : "reveal card-lift group flex h-full flex-col overflow-hidden rounded-[26px] border border-leaf-soft/25 bg-[linear-gradient(180deg,#FFFFFF_0%,#FFF8EA_100%)] shadow-[0_18px_35px_rgba(31,90,53,0.14)]"}>
       {!orderOnly && <>
       <div className="img-zoom relative aspect-[16/10] overflow-hidden bg-secondary">
-        {item.images && item.images.length > 1 ? <PhotoCarousel images={item.images} name={item.name} /> : <Link to={dishPath(item)} aria-label={`See ${item.name}`} className="block h-full w-full"><img
+        {item.images && item.images.length > 1 ? <PhotoCarousel images={item.images} name={item.name} still /> : <Link to={dishPath(item)} aria-label={`See ${item.name}`} className="block h-full w-full"><img
           src={item.image}
           srcSet={photoSrcSet(item.image)}
           sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"

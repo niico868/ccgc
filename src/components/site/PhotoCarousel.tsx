@@ -3,8 +3,9 @@ import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Button } from "@/components/ui/button";
 
-export function PhotoCarousel({ images, name }: { images: string[]; name: string }) {
-  const [ref, api] = useEmblaCarousel({ loop: true });
+/** `still`: no finger dragging, so a tap on the photo zooms it instead of sliding it; the dots change photos. */
+export function PhotoCarousel({ images, name, still = false }: { images: string[]; name: string; still?: boolean }) {
+  const [ref, api] = useEmblaCarousel({ loop: true, watchDrag: !still });
   const [selected, setSelected] = useState(0);
   const update = useCallback(() => setSelected(api?.selectedScrollSnap() ?? 0), [api]);
   useEffect(() => { if (!api) return; update(); api.on("select", update); return () => { api.off("select", update); }; }, [api, update]);
