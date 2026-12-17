@@ -62,7 +62,7 @@ export function FirstTimerCard() {
 /**
  * Three Christmas facts, in place of the salad rules, on Christmas product pages and Christmas checkout.
  * From Cathy's answers of 17 Dec 2026: pickup only in Trincity, orders close 11:59 PM the day before,
- * Cathy confirms and takes payment after the order.
+ * Christmas Lunch is paid in full (not a deposit), bank transfer recommended.
  */
 export function ChristmasFacts({ kind = "both", title = "Good to know" }: { kind?: "lunch" | "treat" | "both"; title?: string }) {
   const facts = [
@@ -76,7 +76,13 @@ export function ChristmasFacts({ kind = "both", title = "Good to know" }: { kind
             ? "Order by 11:59 PM Tuesday 22 December, for pickup up to Wednesday 23rd. No minimum."
             : "Orders close 11:59 PM the day before your pickup day. Last treat pickup is Wednesday 23 December.",
     },
-    { icon: MessageCircle, text: "Cathy confirms your order on WhatsApp. Pay by bank transfer or cash after she confirms." },
+    {
+      icon: MessageCircle,
+      text:
+        kind === "lunch"
+          ? "Cathy confirms your order on WhatsApp. Christmas Lunch is paid in full, not a deposit. Bank transfer recommended."
+          : "Cathy confirms your order and payment on WhatsApp. Bank transfer recommended.",
+    },
   ];
   return (
     <div>

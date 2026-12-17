@@ -297,7 +297,7 @@ export const CHRISTMAS_LUNCH_CHOICES = [
 ];
 export const CHRISTMAS_LUNCH_PROTEINS = CHRISTMAS_LUNCH_CHOICES.flatMap((c) => c.options);
 const CHRISTMAS_LUNCH_DESCRIPTION =
-  "A full Trini Christmas plate, packed fresh in Cathy's kitchen: chicken or fish, plus ham or turkey, with a pastelle, seasoned rice, a creamy salad, fresh tomato, steamed vegetables and a pot of cranberry sauce.";
+  "A full Trini Christmas plate: chicken or fish and a slice of ham or turkey, with corn rice, broccoli salad and fresh pigeon peas. Chow chow or cranberry pomegranate sauce; Cathy asks which on WhatsApp.";
 
 /** The Christmas lunch, made on Friday 18 December only. The item decides the date. */
 export const CHRISTMAS_LUNCHES: MenuItem[] = [
