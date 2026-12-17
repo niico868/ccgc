@@ -74,7 +74,7 @@ export function ChristmasHero() {
   }, [still]);
 
   return (
-    <section className="relative isolate overflow-hidden bg-leaf-deep">
+    <section id="christmas-hero" className="relative isolate overflow-hidden bg-leaf-deep">
       {still ? (
         <img src={HOLIDAY.promo} alt="" aria-hidden="true" fetchPriority="high" decoding="async" className="hero-drift absolute inset-0 -z-10 h-full w-full object-cover" />
       ) : (

@@ -37,11 +37,29 @@ function timeLeft(ms: number) {
   return "Less than an hour left";
 }
 
-/** Homepage: a classy info card that slides up once. Information only; the hero above holds the Order button. */
+/** True while the element with this id is on screen (true until measured, so nothing flashes in). */
+function useOnScreen(id: string, deps: unknown[]) {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const el = document.getElementById(id);
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  return visible;
+}
+
+/**
+ * Homepage: a classy info card that rises in once the hero (and its Order button) has scrolled away,
+ * so it never covers the button. Information only.
+ */
 export function HomeLastCall() {
   const last = useLastCall();
   const [closed, setClosed] = useState(false);
-  if (!last || closed) return null;
+  const heroVisible = useOnScreen("christmas-hero", [!!last]);
+  if (!last || closed || heroVisible) return null;
   return (
     <aside
       aria-label="Christmas Lunch last call"
@@ -79,14 +97,7 @@ export function HomeLastCall() {
  */
 export function ChristmasLastCall() {
   const last = useLastCall();
-  const [lunchVisible, setLunchVisible] = useState(true);
-  useEffect(() => {
-    const el = document.getElementById("lunches");
-    if (!el || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => setLunchVisible(e.isIntersecting), { threshold: 0.05 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [last?.date]);
+  const lunchVisible = useOnScreen("lunches", [last?.date]);
   if (!last || lunchVisible) return null;
   const go = () => {
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
