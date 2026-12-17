@@ -101,7 +101,7 @@ export function ChristmasHero() {
         <div className="hero-in max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#F2C94C] bg-cream px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-leaf-deep shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
             <Sparkles className="h-3.5 w-3.5 text-[#8A6508]" />{" "}
-            {lunch ? `Christmas Lunch orders close ${christmasCutoffLabel(lunch.date!)}` : "Christmas treats until Wed 23 Dec"}
+            {lunch ? `Christmas Lunch orders close ${christmasCutoffLabel(lunch.date!)}` : "Christmas treats: order by Tue 22 Dec"}
           </div>
           <p className="mt-6 font-script text-4xl text-[#F2C94C] drop-shadow-[0_2px_10px_rgba(0,0,0,0.25)] lg:text-5xl">Cathy's Clean Green Classics</p>
           <h1 className="mt-2 text-display text-[2.6rem] leading-[1.02] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.25)] lg:text-7xl">
@@ -109,7 +109,7 @@ export function ChristmasHero() {
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white lg:text-lg">
             {lunch && <span className="block">Christmas Lunch, ${CHRISTMAS_LUNCH_PRICE} a plate. Pickup {christmasDayLabel(lunch.date!)} in Trincity.</span>}
-            <span className="block">Black rum cake, pastelles, sorrel and sauces until the 23rd.</span>
+            <span className="block">Black rum cake, pastelles, sorrel and sauces: order by Tuesday 22 December.</span>
           </p>
           <div className="mt-8"><ChristmasButtons /></div>
         </div>
@@ -125,7 +125,7 @@ export function ChristmasDatesStrip() {
       <p className="mx-auto max-w-7xl px-4 py-3 text-center text-sm font-medium lg:px-8">
         <span className="text-[#F2C94C]">Christmas Lunch</span> Friday 18 December
         <span className="mx-2 text-cream/50">·</span>
-        <span className="text-[#F2C94C]">Christmas treats</span> until 23 December
+        <span className="text-[#F2C94C]">Christmas treats</span> order by 22 December
         <span className="mx-2 text-cream/50">·</span>
         Salads and meals back Monday 4 January.
       </p>
@@ -150,7 +150,7 @@ export function ChristmasTreatsBanner() {
       />
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,61,34,0.92)_0%,rgba(18,61,34,0.6)_45%,transparent_75%)]" />
       <div className="absolute inset-y-0 left-0 flex max-w-md flex-col justify-center p-6 text-white sm:p-10">
-        <div className="text-xs font-bold uppercase tracking-[0.25em] text-[#F2C94C]">Until Wednesday 23 December</div>
+        <div className="text-xs font-bold uppercase tracking-[0.25em] text-[#F2C94C]">Order by Tuesday 22 December</div>
         <h2 className="mt-2 text-display text-4xl leading-tight lg:text-6xl">Christmas Treats</h2>
         <p className="mt-3 text-sm leading-relaxed text-cream sm:text-base">
           Black rum cake, pastelles, Christmas juice, chow chow and pepper. Pickup in Trincity.

@@ -73,8 +73,8 @@ export function ChristmasFacts({ kind = "both", title = "Good to know" }: { kind
         kind === "lunch"
           ? "Christmas Lunch is for Friday 18 December. Orders close 11:59 PM Thursday 17th."
           : kind === "treat"
-            ? "Order treats until Wednesday 23 December. No minimum."
-            : "Orders close 11:59 PM the day before your pickup day. Treats until Wednesday 23 December.",
+            ? "Order by 11:59 PM Tuesday 22 December, for pickup up to Wednesday 23rd. No minimum."
+            : "Orders close 11:59 PM the day before your pickup day. Last treat pickup is Wednesday 23 December.",
     },
     { icon: MessageCircle, text: "Cathy confirms your order on WhatsApp. Pay by bank transfer or cash after she confirms." },
   ];

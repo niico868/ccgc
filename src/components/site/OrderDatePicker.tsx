@@ -21,7 +21,7 @@ export function OrderDatePicker({ browsing = false }: { browsing?: boolean } = {
           {!tdays.some((d) => d.value === fulfillmentDate) && <option value={fulfillmentDate}>Choose a day</option>}
           {tdays.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
         </select>
-        <p className="mt-2 text-xs text-brown sm:ml-4">Up to Wednesday 23 December. Cathy confirms the time on WhatsApp.</p>
+        <p className="mt-2 text-xs text-brown sm:ml-4">Pickup up to Wednesday 23 December. Orders close 11:59 PM the day before. Cathy confirms the time on WhatsApp.</p>
         {treatError && <div role="alert" className="mt-3 text-sm text-coral">{treatError}</div>}
       </div>
     );

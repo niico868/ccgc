@@ -106,5 +106,5 @@ export function treatBasketError(lines: { itemId: string; category: string }[], 
   // With a Christmas lunch the treats come on the lunch day, which the lunch rules already check.
   if (lines.some(isChristmasLunch)) return;
   if (!treatDays(now).some((d) => d.value === date))
-    return "Choose a day for your Christmas treats, up to Wednesday 23 December.";
+    return "Choose a pickup day for your Christmas treats, up to Wednesday 23 December. Orders close 11:59 PM the day before.";
 }

@@ -100,7 +100,7 @@ export function MenuCard({ item, orderOnly = false, chatText }: { item: MenuItem
               {item.category === "meal" && "Mix & match, 5 item food minimum for delivery"}
               {item.category === "juice" && "Mix & match, 6 drink minimum for delivery"}
               {isXmas && item.date && christmasDayLabel(item.date)}
-              {isTreat && "Until Wed 23 Dec · no minimum"}
+              {isTreat && "Order by Tue 22 Dec · no minimum"}
             </div>
           </div>
           {seafood && (

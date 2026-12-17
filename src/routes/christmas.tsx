@@ -82,7 +82,7 @@ function ChristmasPage() {
               <span>Christmas treat orders are now closed. Thank you!</span>
             ) : (
               <span>
-                Treat orders close <span className="sm:hidden">Wed 23 Dec</span>
+                Treat orders close <span className="sm:hidden">11:59 PM Tue 22 Dec</span>
                 <span className="hidden sm:inline">{CHRISTMAS.orderCutoffLabel}</span>
                 {left !== null && left >= 0 && <span className={GOLD}> · {left === 0 ? "last day today" : `${left} day${left === 1 ? "" : "s"} left`}</span>}
               </span>

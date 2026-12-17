@@ -44,7 +44,7 @@ function seoDescription(item: MenuItem) {
     return `${kind}, cold-pressed with no added sugar: a diabetic-friendly ${item.fixedSize} for ${price}. ${when}`;
   }
   const first = item.description.split(/(?<=\.)\s/)[0];
-  if (item.category === "treat") return `${first} ${price}. Order until Wednesday 23 December for delivery or pickup in Trinidad.`;
+  if (item.category === "treat") return `${first} ${price}. Order by Tuesday 22 December, pickup in Trincity.`;
   if (item.category === "christmas") return `${first} ${price}. Friday 18 December only, delivery or pickup in Trinidad.`;
   return `${first} ${price}, choice of protein. ${when}`;
 }

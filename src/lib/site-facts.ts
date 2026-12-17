@@ -61,8 +61,8 @@ export type ChristmasItem = {
 export const CHRISTMAS = {
   year: 2026,
   /** Last day to place a Christmas order (Trinidad time). */
-  orderCutoff: "2026-12-23",
-  orderCutoffLabel: "Wednesday 23 December 2026",
+  orderCutoff: "2026-12-22",
+  orderCutoffLabel: "11:59 PM Tuesday 22 December",
   /** Shown on the Christmas page in this order. Sizes are chosen when ordering in the chat. */
   items: [
     { id: "juice-2l", name: "Juices", price: 40, unit: "per 2 L", note: "sorrel, orange or grapefruit", sizes: [] },
