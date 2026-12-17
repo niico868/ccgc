@@ -7,7 +7,7 @@ import { FOOD_MIN, DRINK_MIN, fmt } from "@/lib/menu-data";
 import { saladDaysAhead, sameDayOpen } from "@/lib/fulfillment";
 import { toast } from "sonner";
 import { AlertCircle, Loader2 } from "lucide-react";
-import { FirstTimerCard } from "@/components/site/OrderRules";
+import { ChristmasFacts, FirstTimerCard } from "@/components/site/OrderRules";
 import { supabase } from "@/integrations/supabase/client";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
 import { CHRISTMAS_PICKUP, christmasCutoffLabel, christmasDayLabel, isChristmasOrder } from "@/lib/christmas-lunch";
@@ -419,6 +419,8 @@ function Checkout() {
               className="mt-3 w-full rounded-xl border border-border bg-background p-4 text-sm outline-none focus:border-leaf-deep" />
           </div>
 
+          {/* Notes, split delivery and repeat orders are for salad orders; Christmas orders skip them. */}
+          {!xmasPickupOnly && (
           <details open={showOptional} onToggle={(e) => setShowOptional((e.currentTarget as HTMLDetailsElement).open)} className="group rounded-2xl border border-border bg-secondary/30 p-4">
             <summary className="cursor-pointer list-none text-sm font-semibold text-leaf-deep">
               <span className="group-open:hidden">+ Add notes, drop-off details or a repeat order (optional)</span>
@@ -487,6 +489,7 @@ function Checkout() {
           </div>
             </div>
           </details>
+          )}
 
         </div>
 
@@ -539,8 +542,8 @@ function Checkout() {
         </fieldset>
       </form>
 
-      {/* Salad-day rules, delivery zones and fees don't apply to Christmas pickup orders. */}
-      {!xmasPickupOnly && <div className="mt-10"><FirstTimerCard /></div>}
+      {/* Salad-day rules, delivery zones and fees don't apply to Christmas pickup orders: show the Christmas facts instead. */}
+      <div className="mt-10">{xmasPickupOnly ? <ChristmasFacts /> : <FirstTimerCard />}</div>
     </Section>
   );
 }

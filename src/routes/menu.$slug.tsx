@@ -3,6 +3,7 @@ import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-route
 import { useEffect, useState } from "react";
 import { ChevronRight, Clock, Gift, MapPin, MessageCircle, Truck } from "lucide-react";
 import { Section } from "@/components/site/Section";
+import { ChristmasFacts } from "@/components/site/OrderRules";
 import { MenuCard, DishTags } from "@/components/site/MenuCard";
 import { PhotoCarousel } from "@/components/site/PhotoCarousel";
 import { FavoriteButton } from "@/components/site/FavoriteButton";
@@ -281,29 +282,7 @@ function DishPage() {
 
       {isChristmas ? (
       <Section className="pb-10">
-        <h2 className="text-display text-2xl text-leaf-deep">Good to know</h2>
-        <ul className="mt-4 grid gap-3 text-sm text-foreground/85 sm:grid-cols-3">
-          <li className="flex gap-3 rounded-2xl border border-border bg-card p-4">
-            <Gift className="mt-0.5 h-5 w-5 shrink-0 text-leaf" />
-            <span>
-              {item.category === "christmas"
-                ? "Made on Friday 18 December only. Orders close at 8 AM that morning."
-                : "Christmas treats can be ordered until Wednesday 23 December."}
-            </span>
-          </li>
-          <li className="flex gap-3 rounded-2xl border border-border bg-card p-4">
-            <Truck className="mt-0.5 h-5 w-5 shrink-0 text-leaf" />
-            <span>
-              {item.category === "christmas"
-                ? "Delivery needs at least 5 lunches. Pickup has no minimum."
-                : "No minimum for treats, for delivery or pickup."}
-            </span>
-          </li>
-          <li className="flex gap-3 rounded-2xl border border-border bg-card p-4">
-            <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-leaf" />
-            <span>Cathy confirms every Christmas order, the delivery fee and payment on WhatsApp.</span>
-          </li>
-        </ul>
+        <ChristmasFacts kind={item.category === "christmas" ? "lunch" : "treat"} />
       </Section>
       ) : (
       <Section className="pb-10">

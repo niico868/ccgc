@@ -1,4 +1,4 @@
-import { Clock, MapPin, Truck, CalendarDays } from "lucide-react";
+import { Clock, MapPin, Truck, CalendarDays, MessageCircle } from "lucide-react";
 
 export function OrderRules() {
   const items = [
@@ -55,6 +55,40 @@ export function FirstTimerCard() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Three Christmas facts, in place of the salad rules, on Christmas product pages and Christmas checkout.
+ * From Cathy's answers of 17 Dec 2026: pickup only in Trincity, orders close 11:59 PM the day before,
+ * Cathy confirms and takes payment after the order.
+ */
+export function ChristmasFacts({ kind = "both", title = "Good to know" }: { kind?: "lunch" | "treat" | "both"; title?: string }) {
+  const facts = [
+    { icon: MapPin, text: "Pickup in Trincity, 2 to 5 PM. No delivery for Christmas orders." },
+    {
+      icon: CalendarDays,
+      text:
+        kind === "lunch"
+          ? "Christmas Lunch is for Friday 18 December. Orders close 11:59 PM Thursday 17th."
+          : kind === "treat"
+            ? "Order treats until Wednesday 23 December. No minimum."
+            : "Orders close 11:59 PM the day before your pickup day. Treats until Wednesday 23 December.",
+    },
+    { icon: MessageCircle, text: "Cathy confirms your order on WhatsApp. Pay by bank transfer or cash after she confirms." },
+  ];
+  return (
+    <div>
+      <h2 className="text-display text-2xl text-leaf-deep">{title}</h2>
+      <ul className="mt-4 grid gap-3 text-sm text-foreground/85 sm:grid-cols-3">
+        {facts.map(({ icon: Icon, text }) => (
+          <li key={text} className="flex gap-3 rounded-2xl border border-border bg-card p-4">
+            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-leaf" />
+            <span>{text}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
