@@ -7,7 +7,6 @@ import { ttParts } from "@/lib/fulfillment";
 import { Snowfall } from "@/components/site/Snowfall";
 import { Garland, Wreath } from "@/components/site/Garland";
 import { MenuCard } from "@/components/site/MenuCard";
-import { ChristmasLastCall } from "@/components/site/LastCallWidgets";
 import { christmasCutoffLabel, christmasDayLabel, openChristmasLunches } from "@/lib/christmas-lunch";
 import logoAsset from "@/assets/ccgc-nav-logo.png.asset.json";
 
@@ -113,7 +112,6 @@ function ChristmasPage() {
     <div className="relative overflow-x-clip text-foreground">
       <Snowfall tone="light" />
       <Garland />
-      <ChristmasLastCall />
 
       {lunch ? (
         /* Lunch first while it is open: one card, tonight's deadline up top. */

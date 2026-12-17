@@ -13,7 +13,6 @@ import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { StickyNote } from "@/components/site/StickyNote";
 import { Reviews } from "@/components/site/Reviews";
 import { OrderCloseBanner } from "@/components/site/OrderCloseBanner";
-import { HomeLastCall } from "@/components/site/LastCallWidgets";
 import { ChristmasDatesStrip, ChristmasHero, ChristmasTreatsBanner, SeasonsGreetings, useHolidayHome } from "@/components/site/ChristmasHome";
 
 const TITLE = "Fresh Salads, Meals & Cold-Pressed Juices in Trinidad | Cathy's Clean Green Classics";
@@ -48,7 +47,6 @@ function Home() {
     <>
       <OrderCloseBanner />
 
-      {holiday && <HomeLastCall />}
       {holiday ? <ChristmasHero /> : <section className="relative isolate overflow-hidden">
         <img src={hero} srcSet={`${heroSmall} 800w, ${hero} 1600w`} sizes="100vw" alt="Fresh grilled chicken salad bowl on a wooden counter" width={1600} height={835} fetchPriority="high" decoding="async" className="hero-drift absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(18,61,34,0.9)_0%,rgba(31,90,53,0.66)_45%,rgba(31,90,53,0.12)_100%)]" />
