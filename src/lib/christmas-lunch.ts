@@ -3,7 +3,7 @@
  * server function and (mirrored in SQL) the database. Each Christmas lunch is
  * made on one fixed day; choosing the item sets the delivery or pickup date.
  */
-import { CUTOFF_HOUR, inSaladPause, ttParts } from "./fulfillment";
+import { inSaladPause, ttParts } from "./fulfillment";
 import { CHRISTMAS_LUNCHES, type MenuItem } from "./menu-data";
 
 type Line = { itemId: string; category: string };
@@ -25,11 +25,15 @@ const todayTT = (now: Date) => {
   return { iso: `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`, hour: p.hour };
 };
 
-/** Orders for a Christmas lunch day follow the usual rule: open until 8 AM Trinidad time that day. */
+/** Christmas orders close at 11:59 PM Trinidad time the day before the order day (Cathy, 17 Dec 2026). */
 export function christmasDayOpen(date: string, now = new Date()) {
-  const t = todayTT(now);
-  return date > t.iso || (date === t.iso && t.hour < CUTOFF_HOUR);
+  return date > todayTT(now).iso;
 }
+
+/** No delivery for Christmas orders right now: lunches and treats are pickup in Trincity only. */
+export const CHRISTMAS_PICKUP = "Trincity (2 PM to 5 PM)";
+export const isChristmasOrder = (lines: { itemId?: string; id?: string; category?: string }[]) =>
+  lines.some((l) => isChristmasLunch(l) || isChristmasTreat(l));
 
 /** Christmas lunch days still open for orders, for the date list and promo strip. */
 export function openChristmasLunches(now = new Date()) {

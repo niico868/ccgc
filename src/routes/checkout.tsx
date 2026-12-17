@@ -10,7 +10,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { FirstTimerCard } from "@/components/site/OrderRules";
 import { supabase } from "@/integrations/supabase/client";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
-import { christmasDayLabel } from "@/lib/christmas-lunch";
+import { CHRISTMAS_PICKUP, christmasDayLabel, isChristmasOrder } from "@/lib/christmas-lunch";
 import { PICKUP_LOCATIONS, validateOrderAvailability } from "@/lib/menu-rotation";
 import { submitOrder } from "@/lib/order-submit.functions";
 import { waLink, normalizePhone, PHONE_HELP, PHONE_ERROR } from "@/lib/whatsapp";
@@ -86,6 +86,14 @@ function Checkout() {
 
     })();
   }, []);
+
+  // Christmas orders are pickup only in Trincity right now.
+  const xmasPickupOnly = isChristmasOrder(lines);
+  useEffect(() => {
+    if (!xmasPickupOnly) return;
+    if (fulfillment !== "Pickup") setFulfillment("Pickup");
+    if (form.pickup !== CHRISTMAS_PICKUP) setForm((f) => ({ ...f, pickup: CHRISTMAS_PICKUP }));
+  }, [xmasPickupOnly, fulfillment, form.pickup, setFulfillment]);
 
   const normalizedPhone = normalizePhone(form.phone);
   const phoneInvalid = !normalizedPhone;
@@ -351,11 +359,15 @@ function Checkout() {
           <div>
             <div className="text-display text-lg text-leaf-deep">Pickup or delivery</div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <select value={fulfillment} onChange={(e) => setFulfillment(e.target.value as typeof fulfillment)} className={input}>
-                <option>Delivery</option>
-                <option>Pickup</option>
-              </select>
-              {fulfillment === "Pickup" ? (
+              {xmasPickupOnly ? (
+                <p className={`${input} flex items-center sm:col-span-2`}>Pickup in Trincity (Christmas orders are pickup only)</p>
+              ) : (
+                <select value={fulfillment} onChange={(e) => setFulfillment(e.target.value as typeof fulfillment)} className={input}>
+                  <option>Delivery</option>
+                  <option>Pickup</option>
+                </select>
+              )}
+              {xmasPickupOnly ? null : fulfillment === "Pickup" ? (
                 <select required aria-label="Pickup location" value={form.pickup} onChange={set("pickup")} className={`${input} sm:col-span-2`}>
                   <option value="" disabled>Choose a pickup point</option>
                   {PICKUP_LOCATIONS.map((p) => <option key={p}>{p}</option>)}
@@ -371,7 +383,11 @@ function Checkout() {
               )}
             </div>
 
+            {xmasPickupOnly ? (
+              <p className="mt-2 text-xs text-muted-foreground">No delivery for Christmas orders right now. Pickup is in Trincity, and Cathy confirms the time on WhatsApp. Orders close at 11:59 PM the day before.</p>
+            ) : (
             <p className="mt-2 text-xs text-muted-foreground">Order cutoff is 8:00 AM Trinidad time on Mon, Wed &amp; Fri. Delivery 11 AM – about 2 PM along the east west corridor. Pickup: Trincity 2–5 PM · St. Clair 11 AM–1 PM. Curepe to Arima $30. Trincity and environs $20. Minimums apply to delivery only; pickup has no minimum.</p>
+            )}
 
 
           </div>
