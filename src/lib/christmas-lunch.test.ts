@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateOrderAvailability, unavailableMeals } from "./menu-rotation";
-import { basketChristmasDate, christmasDayOpen, isChristmasOrder } from "./christmas-lunch";
+import { basketChristmasDate, christmasCutoffLabel, christmasDayOpen, isChristmasOrder } from "./christmas-lunch";
 import { christmasProduction } from "./christmas-production";
 import { saladDaysAhead } from "./fulfillment";
 
@@ -64,5 +64,15 @@ describe("salad and meal holiday break", () => {
   });
   it("before the break, 11 December was still open", () => {
     expect(saladDaysAhead(6, new Date("2026-12-10T10:00:00-04:00"))[0].value).toBe("2026-12-11");
+  });
+});
+
+describe("christmasCutoffLabel", () => {
+  it("says tonight on the last day to order, in Trinidad time", () => {
+    expect(christmasCutoffLabel("2026-12-18", new Date("2026-12-17T17:00:00-04:00"))).toBe("tonight, 11:59 PM");
+    expect(christmasCutoffLabel("2026-12-18", new Date("2026-12-17T23:59:00-04:00"))).toBe("tonight, 11:59 PM");
+  });
+  it("names the day before on earlier days", () => {
+    expect(christmasCutoffLabel("2026-12-18", new Date("2026-12-16T12:00:00-04:00"))).toBe("11:59 PM Thursday 17 December");
   });
 });

@@ -30,6 +30,15 @@ export function christmasDayOpen(date: string, now = new Date()) {
   return date > todayTT(now).iso;
 }
 
+/** When orders for a Christmas day close, in words: "tonight, 11:59 PM" on the last day, else "11:59 PM Thursday 17 December". */
+export function christmasCutoffLabel(date: string, now = new Date()) {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  const dayBefore = d.toISOString().slice(0, 10);
+  if (dayBefore === todayTT(now).iso) return "tonight, 11:59 PM";
+  return `11:59 PM ${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}`;
+}
+
 /** No delivery for Christmas orders right now: lunches and treats are pickup in Trincity only. */
 export const CHRISTMAS_PICKUP = "Trincity (2 PM to 5 PM)";
 export const isChristmasOrder = (lines: { itemId?: string; id?: string; category?: string }[]) =>

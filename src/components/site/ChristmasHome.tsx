@@ -3,8 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { Gift, Sparkles, UtensilsCrossed } from "lucide-react";
 import { HOLIDAY, HOLIDAY_HOME_UNTIL } from "@/lib/holiday-assets";
 import { ttParts } from "@/lib/fulfillment";
-import { waLink } from "@/lib/whatsapp";
-import { WhatsAppButton } from "./WhatsAppButton";
+import { christmasCutoffLabel, christmasDayLabel, openChristmasLunches } from "@/lib/christmas-lunch";
+import { CHRISTMAS_LUNCH_PRICE } from "@/lib/menu-data";
 import { Wreath } from "./Garland";
 
 /** True until the end of 23 December in Trinidad time. Server render assumes true, like the promo strip. */
@@ -18,24 +18,28 @@ export function useHolidayHome() {
   return on;
 }
 
+/** One main button: tonight's Christmas Lunch while it is open, then the treats. A quiet text link covers the other. */
 function ChristmasButtons({ light = false }: { light?: boolean }) {
+  const lunchOpen = openChristmasLunches().length > 0;
   return (
-    <div className={`flex flex-wrap items-center gap-3 ${light ? "justify-center" : ""}`}>
+    <div className={`flex flex-wrap items-center gap-x-5 gap-y-3 ${light ? "justify-center" : ""}`}>
       <Link
         to="/christmas"
-        hash="lunches"
+        hash={lunchOpen ? "lunches" : "treats"}
         className="btn-glow inline-flex h-12 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#D9343A,#A50F14)] px-7 text-sm font-bold text-white"
       >
-        <UtensilsCrossed className="h-4 w-4" /> Christmas Lunch
+        {lunchOpen ? <UtensilsCrossed className="h-4 w-4" /> : <Gift className="h-4 w-4" />}
+        {lunchOpen ? "Order Christmas Lunch" : "Order Christmas treats"}
       </Link>
-      <Link
-        to="/christmas"
-        hash="treats"
-        className="btn-glow btn-glow-light inline-flex h-12 items-center gap-2 rounded-full border border-[#F2C94C] bg-cream px-7 text-sm font-bold text-leaf-deep"
-      >
-        <Gift className="h-4 w-4 text-[#B8860B]" /> Christmas Treats
-      </Link>
-      <WhatsAppButton className="btn-glow" href={waLink("Hi Cathy! I'd like to ask about your Christmas menu.")}>WhatsApp</WhatsAppButton>
+      {lunchOpen && (
+        <Link
+          to="/christmas"
+          hash="treats"
+          className={`inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4 ${light ? "text-leaf-deep" : "text-white"}`}
+        >
+          See rum cake, pastelles and treats
+        </Link>
+      )}
     </div>
   );
 }
@@ -50,6 +54,7 @@ const LOOP_FADE_S = 0.9;
  * People who ask for less motion get the still promo photo instead.
  */
 export function ChristmasHero() {
+  const lunch = openChristmasLunches()[0];
   const video = useRef<HTMLVideoElement>(null);
   const [still, setStill] = useState(!HOLIDAY.video);
   const [fade, setFade] = useState(false);
@@ -95,15 +100,16 @@ export function ChristmasHero() {
       <div className="mx-auto max-w-7xl px-4 pb-24 pt-24 text-white lg:px-8 lg:pb-32 lg:pt-36">
         <div className="hero-in max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#F2C94C] bg-cream px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-leaf-deep shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
-            <Sparkles className="h-3.5 w-3.5 text-[#B8860B]" /> Christmas Lunch Fri 18 Dec · Treats until 23 Dec
+            <Sparkles className="h-3.5 w-3.5 text-[#8A6508]" />{" "}
+            {lunch ? `Christmas Lunch orders close ${christmasCutoffLabel(lunch.date!)}` : "Christmas treats until Wed 23 Dec"}
           </div>
           <p className="mt-6 font-script text-4xl text-[#F2C94C] drop-shadow-[0_2px_10px_rgba(0,0,0,0.25)] lg:text-5xl">Cathy's Clean Green Classics</p>
           <h1 className="mt-2 text-display text-[2.6rem] leading-[1.02] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.25)] lg:text-7xl">
             A taste of Christmas, <span className="italic text-[#F2C94C]">made with love.</span>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white lg:text-lg">
+            {lunch && <span className="block">Christmas Lunch, ${CHRISTMAS_LUNCH_PRICE} a plate. Pickup {christmasDayLabel(lunch.date!)} in Trincity.</span>}
             <span className="block">Black rum cake, pastelles, sorrel and sauces until the 23rd.</span>
-            <span className="block">Christmas Lunch on Friday the 18th. Made fresh in Cathy's kitchen.</span>
           </p>
           <div className="mt-8"><ChristmasButtons /></div>
         </div>
@@ -147,7 +153,7 @@ export function ChristmasTreatsBanner() {
         <div className="text-xs font-bold uppercase tracking-[0.25em] text-[#F2C94C]">Until Wednesday 23 December</div>
         <h2 className="mt-2 text-display text-4xl leading-tight lg:text-6xl">Christmas Treats</h2>
         <p className="mt-3 text-sm leading-relaxed text-cream sm:text-base">
-          Black rum cake, pastelles, Christmas juice, chow chow and pepper. Order on the site or in the chat.
+          Black rum cake, pastelles, Christmas juice, chow chow and pepper. Pickup in Trincity.
         </p>
         <span className="mt-5 inline-flex h-11 w-fit items-center gap-2 rounded-full bg-[linear-gradient(135deg,#D9343A,#A50F14)] px-6 text-sm font-bold text-white">
           <Gift className="h-4 w-4" /> See the treats

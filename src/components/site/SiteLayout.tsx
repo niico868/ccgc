@@ -17,9 +17,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const hideFooter = pathname === "/contact";
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const hideChat = pathname.startsWith("/admin");
-  const hideSignupBand = pathname === "/auth" || pathname === "/account" || signedIn;
+  const hideSignupBand = pathname === "/auth" || pathname === "/account" || pathname === "/christmas" || signedIn;
   // Google OAuth verification: the home page and legal pages must be readable without a sign-in prompt covering them.
-  const hidePromoPopup = ["/", "/privacy", "/terms", "/auth"].includes(pathname);
+  // Never cover the order path: Christmas, menu items, basket and checkout stay clear of the sign-up popup.
+  const hidePromoPopup =
+    ["/", "/privacy", "/terms", "/auth", "/christmas", "/basket", "/checkout"].includes(pathname) || pathname.startsWith("/menu/");
 
   useScrollReveal(pathname);
 

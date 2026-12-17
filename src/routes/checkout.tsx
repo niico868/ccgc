@@ -10,7 +10,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { FirstTimerCard } from "@/components/site/OrderRules";
 import { supabase } from "@/integrations/supabase/client";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
-import { CHRISTMAS_PICKUP, christmasDayLabel, isChristmasOrder } from "@/lib/christmas-lunch";
+import { CHRISTMAS_PICKUP, christmasCutoffLabel, christmasDayLabel, isChristmasOrder } from "@/lib/christmas-lunch";
 import { PICKUP_LOCATIONS, validateOrderAvailability } from "@/lib/menu-rotation";
 import { submitOrder } from "@/lib/order-submit.functions";
 import { waLink, normalizePhone, PHONE_HELP, PHONE_ERROR } from "@/lib/whatsapp";
@@ -280,11 +280,11 @@ function Checkout() {
       {/* Salad-day notes don't apply to a Christmas lunch: its date is fixed. */}
       {christmasDate ? (
         <div className="mt-4 rounded-2xl border border-[#C9A23A]/50 bg-[#FFF6D8] px-4 py-3 text-sm text-leaf-deep">
-          Your Christmas Lunch is made on {christmasDayLabel(christmasDate)}. Orders for it close at 8:00 AM that morning.
+          Your Christmas Lunch is for pickup in Trincity on {christmasDayLabel(christmasDate)}, 2 to 5 PM. Orders close {christmasCutoffLabel(christmasDate)}.
         </div>
       ) : treatsOnly ? (
         <div className="mt-4 rounded-2xl border border-[#C9A23A]/50 bg-[#FFF6D8] px-4 py-3 text-sm text-leaf-deep">
-          Christmas treats have no minimum, for delivery or pickup. Cathy confirms your time, any delivery fee and payment on WhatsApp.
+          Christmas treats have no minimum. Pickup is in Trincity, and Cathy confirms your time and payment on WhatsApp.
         </div>
       ) : (
         <div className={`mt-4 rounded-2xl border px-4 py-3 text-sm ${sameDay ? "border-leaf-soft/40 bg-leaf-soft/10 text-leaf-deep" : "border-brown/30 bg-brown/5 text-brown"}`}>
@@ -510,7 +510,7 @@ function Checkout() {
           </ul>
           <div className="border-t border-border pt-3 text-sm">
             <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{fmt(subtotal)}</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">Delivery</span><span>{fulfillment === "Delivery" ? fmt(deliveryFee) : "included at pickup"}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Delivery</span><span>{fulfillment === "Delivery" ? fmt(deliveryFee) : "None (pickup)"}</span></div>
             <div className="mt-2 flex justify-between text-base font-bold text-leaf-deep"><span>Total</span><span>{fmt(total)}</span></div>
           </div>
           {submitError && (
@@ -539,7 +539,8 @@ function Checkout() {
         </fieldset>
       </form>
 
-      <div className="mt-10"><FirstTimerCard /></div>
+      {/* Salad-day rules, delivery zones and fees don't apply to Christmas pickup orders. */}
+      {!xmasPickupOnly && <div className="mt-10"><FirstTimerCard /></div>}
     </Section>
   );
 }

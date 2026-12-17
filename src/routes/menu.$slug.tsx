@@ -8,7 +8,6 @@ import { PhotoCarousel } from "@/components/site/PhotoCarousel";
 import { FavoriteButton } from "@/components/site/FavoriteButton";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
 import { ReviewCheckoutBar } from "@/components/site/ReviewCheckoutBar";
-import { openChat } from "@/components/site/ChatWidget";
 import {
   ALL_ITEMS,
   CATEGORY_INFO,
@@ -274,24 +273,8 @@ function DishPage() {
               </div>
             )}
             <div className="mt-4 rounded-[22px] border border-leaf-soft/25 bg-[linear-gradient(180deg,#FFFFFF_0%,#FFF8EA_100%)] p-5 shadow-card">
-              {isChristmas && (
-                <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Order on the site</div>
-              )}
               <MenuCard item={item} orderOnly />
             </div>
-            {item.category === "treat" && (
-              <div className="mt-4 flex flex-col items-start gap-2 rounded-[22px] border border-[#C9A23A]/50 bg-[#FFF6D8] p-5">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Or order in the chat</div>
-                <p className="text-sm text-brown">Cathy's assistant takes your order step by step with tap-to-choose answers.</p>
-                <button
-                  type="button"
-                  onClick={() => openChat({ text: `I'd like to order ${item.name}.` })}
-                  className="mt-1 inline-flex h-11 items-center gap-2 rounded-full bg-leaf-deep px-5 text-sm font-bold text-cream"
-                >
-                  <MessageCircle className="h-4 w-4" /> Chat
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </Section>

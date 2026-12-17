@@ -87,7 +87,7 @@ export function Reviews() {
               </div>
             </div>
             <blockquote className="mt-3 text-sm leading-relaxed text-foreground/90">&ldquo;{r.body}&rdquo;</blockquote>
-            <figcaption className="mt-4 text-xs font-semibold uppercase tracking-wider text-brown">{r.author_name}</figcaption>
+            <figcaption className="mt-4 text-xs font-semibold uppercase tracking-wider text-brown">{publicName(r.author_name)}</figcaption>
           </figure>
         ))}
       </div>
@@ -175,4 +175,11 @@ export function Reviews() {
       </div>
     </>
   );
+}
+
+/** Never show an email address or phone number as a reviewer's name on the public site. */
+function publicName(name: string) {
+  const n = (name ?? "").trim();
+  if (!n || n.includes("@") || /\d{5,}/.test(n)) return "Cathy's customer";
+  return n;
 }
