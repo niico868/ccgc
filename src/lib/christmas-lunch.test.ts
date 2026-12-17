@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateOrderAvailability, unavailableMeals } from "./menu-rotation";
-import { basketChristmasDate, christmasDayOpen } from "./christmas-lunch";
+import { basketChristmasDate, christmasDayOpen, isChristmasOrder } from "./christmas-lunch";
 import { christmasProduction } from "./christmas-production";
 import { saladDaysAhead } from "./fulfillment";
 
@@ -26,9 +26,15 @@ describe("Christmas lunch ordering", () => {
     expect(unavailableMeals([lunch18, salad], "2026-12-18")).toEqual([salad]);
   });
 
-  it("closes at 8 AM on the day", () => {
-    expect(christmasDayOpen("2026-12-18", new Date("2026-12-18T07:59:00-04:00"))).toBe(true);
-    expect(christmasDayOpen("2026-12-18", new Date("2026-12-18T08:00:00-04:00"))).toBe(false);
+  it("closes at 11:59 PM the day before", () => {
+    expect(christmasDayOpen("2026-12-18", new Date("2026-12-17T23:59:00-04:00"))).toBe(true);
+    expect(christmasDayOpen("2026-12-18", new Date("2026-12-18T00:00:00-04:00"))).toBe(false);
+  });
+
+  it("makes Christmas orders pickup only", () => {
+    expect(isChristmasOrder([{ itemId: "xmas-lunch-2026-12-18", category: "christmas" }])).toBe(true);
+    expect(isChristmasOrder([{ itemId: "x", category: "treat" }])).toBe(true);
+    expect(isChristmasOrder([{ itemId: "x", category: "salad" }])).toBe(false);
   });
 });
 

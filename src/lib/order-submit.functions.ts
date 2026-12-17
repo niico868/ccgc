@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { validateOrderAvailability, PICKUP_LOCATIONS } from "./menu-rotation";
 import { normalizePhone } from "./whatsapp";
+import { CHRISTMAS_PICKUP, isChristmasOrder } from "./christmas-lunch";
 
 export type SubmitOrderItem = {
   itemId: string;
@@ -71,6 +72,10 @@ export const submitOrder = createServerFn({ method: "POST" })
     if (data.fulfillment === "Delivery" && food > 0 && food < 5) throw new Error(`Food minimum not met: 5 required, ${food} provided`);
     if (data.fulfillment === "Delivery" && drink > 0 && drink < 6) throw new Error(`Drink minimum not met: 6 required, ${drink} provided`);
     if (food === 0 && drink === 0 && treats === 0) throw new Error("Basket has no valid items");
+    if (isChristmasOrder(data.items)) {
+      if (data.fulfillment !== "Pickup") throw new Error("Christmas orders are pickup only in Trincity right now.");
+      if (data.pickupLocation !== CHRISTMAS_PICKUP) throw new Error("Christmas orders are picked up in Trincity.");
+    }
     return data;
   })
   .handler(async ({ data }) => {

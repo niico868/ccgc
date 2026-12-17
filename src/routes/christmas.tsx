@@ -121,7 +121,7 @@ function ChristmasPage() {
       {/* Lunch: one card */}
       <section id="lunches" className="relative scroll-mt-24 border-t border-[#C9A23A]/30 px-4 py-10 lg:py-14" aria-labelledby="lunches-heading">
         <SectionTitle id="lunches-heading" title="Christmas Lunch">
-          <p>Orders close on the 18th.</p>
+          <p>Friday 18 December. Orders close 11:59 PM Thursday 17th. Pickup in Trincity.</p>
         </SectionTitle>
 
         <div className="mx-auto mt-8 max-w-md">
@@ -153,7 +153,7 @@ function ChristmasPage() {
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-leaf-deep text-cream"><PhoneCall className="h-5 w-5" /></div>
           <div>
             <h3 className="text-lg font-semibold text-leaf-deep">Then Cathy confirms</h3>
-            <p className="mt-1 text-sm text-brown">Cathy reaches out on WhatsApp to confirm your order, the time for delivery or pickup, and payment.</p>
+            <p className="mt-1 text-sm text-brown">Cathy reaches out on WhatsApp to confirm your order, the pickup time in Trincity, and payment. No delivery for Christmas orders right now.</p>
           </div>
         </div>
         <p className="mt-8 flex items-center justify-center gap-2 text-center text-sm text-brown">
