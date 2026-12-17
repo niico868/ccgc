@@ -22,7 +22,8 @@ When Cathy confirms one, replace the TO CONFIRM line with the real answer and re
 - The lunch sets the date by itself.
 - On Friday 18 December only the Christmas Lunch is made, no salads or meals.
 - Christmas orders are pickup only (see Pickup, delivery and payment).
-- What's on the plate besides the protein: TO CONFIRM (the photo shows a pastelle, rice, a creamy salad, tomato, vegetables and cranberry sauce, but Cathy hasn't confirmed the sides). Don't list the sides as fact.
+- On the plate: a serving of chicken or fish, a slice of ham or turkey, corn rice, broccoli salad, fresh pigeon peas, and chow chow or cranberry pomegranate sauce (the customer picks the sauce).
+- Christmas orders are paid in full in advance. Bank transfer is recommended.
 
 # Holiday break for salads and meals
 - The last salad and healthy meal delivery day was Friday 11 December. Salads, meals and juices are on a holiday break after that.
@@ -54,17 +55,17 @@ When Cathy confirms one, replace the TO CONFIRM line with the real answer and re
 - The surprise treat is a surprise: don't guess what it is.
 
 # Items
-- Black rum cake comes in 9 inch and 12 inch, with the prices in the facts. It keeps for several months. It contains rum (alcohol).
+- Black rum cake comes in 9 inch and 12 inch, with the prices in the facts. A cake serves about 9 people. It keeps for several months. It contains rum (alcohol).
 - Pastelles are sold by the dozen only: no half dozens or singles. Fillings: beef, chicken, pork, veg and fish. The package has 15.
-- Pastelles come chilled, not frozen.
-- Juices come in 2 L bottles: sorrel, orange or grapefruit.
+- Pastelles come frozen.
+- Juices come in 2 L bottles: sorrel, orange or grapefruit. The sorrel is sweetened and is not diabetic-friendly.
 - Chow chow and pepper: chow chow or pepper sauce, $25 TTD each.
 - Chow chow is not spicy. It's mixed vegetables such as cauliflower, pumpkin and carrots.
 
 # Pickup, delivery and payment
 - No delivery is available right now. All Christmas orders are pickup in Trincity. Cathy confirms the pickup time.
 - Last order time: 11:59 PM the day before the order day.
-- Payment: bank transfer, or cash on collection. Cathy confirms the payment details on WhatsApp.
+- Payment: paid in full in advance, bank transfer recommended. Cathy confirms the payment details on WhatsApp.
 - There is no limit on how many items someone can order.
 - Orders can be for someone else or a gift (the buyer collects it). There is no gift wrapping and no gift message.
 
@@ -73,9 +74,6 @@ When Cathy confirms one, replace the TO CONFIRM line with the real answer and re
 
 # Not confirmed yet (TO CONFIRM)
 If asked about any of these, say you don't have that detail yet and Cathy can confirm it, then offer [OPTIONS: Ask Cathy | Keep going]. Keep helping with the rest of the order.
-- The Christmas Lunch sides (what's on the plate besides the meat).
-- Whether there's a deposit, and any payment deadline.
 - How long pastelles keep. Whether fillings can be mixed in one dozen.
-- How many a 9 inch or 12 inch rum cake serves.
-- Juice sweetness (sugar) and ingredients.
+- Sweetness of the orange and grapefruit juices.
 - Pepper sauce heat level, and jar sizes.
