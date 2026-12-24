@@ -1,11 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { Sparkles, ArrowRight } from "lucide-react";
+import { Garland } from "./Garland";
 import { StickyNote } from "./StickyNote";
 
 export function SignupCtaBand() {
   return (
     <section className="relative overflow-hidden px-4 py-10 lg:px-8 lg:py-14">
-      <div className="mx-auto grid max-w-7xl gap-6 rounded-[30px] border border-white/50 bg-[linear-gradient(135deg,rgba(255,255,255,0.86)_0%,rgba(234,247,220,0.92)_42%,rgba(183,232,91,0.9)_100%)] p-6 shadow-[0_20px_44px_rgba(31,90,53,0.12)] backdrop-blur md:grid-cols-[1.3fr_0.7fr] md:items-center lg:p-8">
+      <Garland size="card" className="absolute inset-x-8 top-4 z-10 lg:inset-x-16 lg:top-8" />
+      <div className="mx-auto grid max-w-7xl gap-6 rounded-[30px] border border-white/50 bg-[linear-gradient(135deg,rgba(255,255,255,0.86)_0%,rgba(234,247,220,0.92)_42%,rgba(183,232,91,0.9)_100%)] p-6 pt-10 shadow-[0_20px_44px_rgba(31,90,53,0.12)] backdrop-blur md:grid-cols-[1.3fr_0.7fr] md:items-center lg:p-8 lg:pt-12">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-leaf-deep shadow-sm">
             <Sparkles className="h-3.5 w-3.5 text-coral" /> Account perks

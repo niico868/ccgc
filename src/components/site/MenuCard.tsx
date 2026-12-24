@@ -7,6 +7,7 @@ import type { MenuItem } from "@/lib/menu-data";
 import { dishPath, fmt, PREMIUM_PROTEINS, PREMIUM_SURCHARGE, PROTEIN_COPY, SALAD_INGREDIENTS } from "@/lib/menu-data";
 import { Minus, Plus, ShoppingBasket, ChevronDown, MessageCircle } from "lucide-react";
 import { openChat } from "./ChatWidget";
+import { LightString } from "./HolidayDecor";
 import { PhotoCarousel } from "./PhotoCarousel";
 import { validateOrderAvailability } from "@/lib/menu-rotation";
 import { Button } from "@/components/ui/button";
@@ -74,6 +75,7 @@ export function MenuCard({ item, orderOnly = false, chatText }: { item: MenuItem
     <article className={orderOnly ? "flex flex-col" : "reveal card-lift group flex h-full flex-col overflow-hidden rounded-[26px] border border-leaf-soft/25 bg-[linear-gradient(180deg,#FFFFFF_0%,#FFF8EA_100%)] shadow-[0_18px_35px_rgba(31,90,53,0.14)]"}>
       {!orderOnly && <>
       <div className="img-zoom relative aspect-[16/10] overflow-hidden bg-secondary">
+        <LightString className="absolute inset-x-0 top-0 z-[5]" />
         {item.images && item.images.length > 1 ? <PhotoCarousel images={item.images} name={item.name} still /> : <Link to={dishPath(item)} aria-label={`See ${item.name}`} className="block h-full w-full"><img
           src={item.image}
           srcSet={photoSrcSet(item.image)}

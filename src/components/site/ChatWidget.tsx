@@ -34,22 +34,22 @@ type ChatState = {
   contactSaved: boolean;
 };
 
-const STORAGE_KEY = "ccgc-chat-v3";
+const STORAGE_KEY = "ccgc-chat-v4";
 const GREETING: Msg = {
   role: "assistant",
   content:
-    "Good day! I'm Cathy's assistant. I can take your Christmas treat order right here, or answer questions about the menu, prices and delivery. What would you like to do?\n[OPTIONS: Order Christmas treats | Christmas Lunch | See the menu | Delivery and pickup]",
+    "Good day! I'm Cathy's assistant. I can answer questions about the menu, prices, and delivery or pickup. What would you like to know?\n[OPTIONS: See the menu | Next order day | Prices | Delivery and pickup]",
 };
 /** One follow-up after 30 seconds of silence, never more. */
 const NUDGE_AFTER_MS = 30_000;
 const NUDGE: Msg = {
   role: "assistant",
-  content: "Still there? Tap one of these or type your question.\n[OPTIONS: Christmas menu | Christmas Package | Last day to order | Delivery]",
+  content: "Still there? Tap one of these or type your question.\n[OPTIONS: See the menu | Next order day | Prices | Delivery and pickup]",
   local: true,
 };
 const WA_GATE: Msg = {
   role: "assistant",
-  content: "Happy to get you to Cathy! What would you like to order, or what can I help you with first?\n[OPTIONS: Christmas Package | Christmas treats | Christmas Lunch | Something else]",
+  content: "Happy to get you to Cathy! What would you like to order, or what can I help you with first?\n[OPTIONS: Salads | Healthy meals | Juices | Something else]",
   local: true,
 };
 const FOLLOW_UP_PROMPT: Msg = {

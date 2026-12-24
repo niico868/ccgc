@@ -4,6 +4,7 @@ import { ArrowRight, Flame } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { dishPath, fmt, SALADS, JUICES, type MenuItem } from "@/lib/menu-data";
 import { photoSrcSet } from "@/lib/utils";
+import { LightString } from "./HolidayDecor";
 import { FavoriteButton } from "./FavoriteButton";
 
 /**
@@ -32,13 +33,14 @@ export function FeaturedThisWeek({ meals }: { meals: MenuItem[] }) {
 
   return (
     <div className="reveal group relative mx-auto grid max-w-5xl overflow-hidden rounded-[28px] border border-leaf-deep/15 bg-white shadow-[0_24px_60px_-20px_rgba(31,90,53,0.35)] md:grid-cols-[1.1fr_1fr]">
+      <LightString className="absolute inset-x-0 top-0 z-[5]" />
       <div className="img-zoom relative aspect-[16/11] md:aspect-auto md:min-h-[22rem]">
         <img src={item.image} srcSet={photoSrcSet(item.image)} sizes="(min-width: 768px) 520px, 100vw" alt={item.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(20,50,30,0.45)_100%)]" />
-        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#E76F51,#D84A2B)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white shadow-lg">
+        <span className="absolute left-4 top-10 inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#E76F51,#D84A2B)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white shadow-lg">
           <Flame className="h-3.5 w-3.5" /> {isTop ? "Most ordered this week" : "Featured this week"}
         </span>
-        <FavoriteButton itemId={item.id} name={item.name} className="absolute right-4 top-4" />
+        <FavoriteButton itemId={item.id} name={item.name} className="absolute right-4 top-10" />
       </div>
       <div className="flex flex-col justify-center gap-4 p-7 lg:p-10">
         <div className="text-xs font-bold uppercase tracking-[0.22em] text-leaf-deep">This week's offer</div>

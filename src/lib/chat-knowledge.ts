@@ -104,9 +104,11 @@ export function topicQuery(turns: ChatTurn[]) {
 }
 
 export function buildChatSystemPrompt(brain: BrainFile[], query: string, now = new Date()) {
-  const files = selectBrainFiles(brain, query);
+  const season = christmasSeason(now);
   const xmas = brain.find((f) => f.name === "christmas");
-  if (xmas && christmasSeason(now) && !files.includes(xmas)) files.push(xmas);
+  // Once the season is over the Christmas topic stays out, even when someone asks about it.
+  const files = selectBrainFiles(brain, query).filter((f) => season || f !== xmas);
+  if (xmas && season && !files.includes(xmas)) files.push(xmas);
   const core = files.filter((f) => f.always);
   const topics = files.filter((f) => !f.always);
   return [
@@ -114,7 +116,9 @@ export function buildChatSystemPrompt(brain: BrainFile[], query: string, now = n
     `RIGHT NOW: ${nowLine(now)}.`,
     `# Key facts\n${factsBlock()}`,
     `# Menu\n${menuBlock(now)}`,
-    `# Christmas menu\n${christmasFactsText()}${christmasSaleOpen(now) ? "" : "\nChristmas TREAT orders are now CLOSED (lunches follow their own dates)."}`,
+    season
+      ? `# Christmas menu\n${christmasFactsText()}${christmasSaleOpen(now) ? "" : "\nChristmas TREAT orders are now CLOSED (lunches follow their own dates)."}`
+      : `# Christmas menu\nThe Christmas ${CHRISTMAS.year} menu (lunch, rum cake, pastelles, sorrel, chow chow, package) is finished and can no longer be ordered. There is no Christmas page. If asked, say so kindly and offer salads, meals and juices. For a Christmas order already placed, hand over to Cathy.`,
     ...topics.map((f) => `# ${f.title}\n${f.body.replace(/^#/gm, "##")}`),
   ].join("\n\n");
 }

@@ -14,6 +14,7 @@ const EXCLUDED = new Set([
   "/admin-seo",
   "/order-confirmation",
   "/reset-password",
+  "/christmas", // retired: redirects home
 ]);
 
 // Metadata overrides per path (priority + changefreq). Anything not listed
@@ -27,7 +28,6 @@ const META: Record<string, { changefreq: string; priority: string }> = {
   "/faq": { changefreq: "monthly", priority: "0.6" },
   "/contact": { changefreq: "monthly", priority: "0.6" },
   "/about": { changefreq: "monthly", priority: "0.7" },
-  "/christmas": { changefreq: "weekly", priority: "0.9" },
 };
 
 // Glob every route file. Vite resolves this at build time on both client and

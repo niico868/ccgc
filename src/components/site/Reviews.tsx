@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Heart, MessageSquareHeart, Quote, Star } from "lucide-react";
 import { toast } from "sonner";
+import { Garland } from "./Garland";
 import { supabase } from "@/integrations/supabase/client";
 
 type Review = {
@@ -92,7 +93,9 @@ export function Reviews() {
         ))}
       </div>
 
-      <div id={REVIEW_ANCHOR} className="reveal relative mx-auto mt-12 max-w-3xl scroll-mt-28 overflow-hidden rounded-[30px] border-2 border-leaf-deep/20 bg-white shadow-[0_28px_60px_-24px_rgba(31,90,53,0.45)]">
+      <div className="reveal relative mx-auto mt-16 max-w-3xl">
+      <Garland size="card" className="absolute inset-x-6 -top-6 z-10" />
+      <div id={REVIEW_ANCHOR} className="relative scroll-mt-28 overflow-hidden rounded-[30px] border-2 border-leaf-deep/20 bg-white shadow-[0_28px_60px_-24px_rgba(31,90,53,0.45)]">
         <div className="absolute inset-x-0 top-0 h-1.5 bg-[linear-gradient(90deg,#E9C94C,#6FAF6B,#1F5A35)]" />
         <div className="grid md:grid-cols-[0.9fr_1.1fr]">
           <div className="flex flex-col justify-center gap-3 bg-[linear-gradient(160deg,#1F5A35,#123d22)] px-7 py-8 text-white">
@@ -172,6 +175,7 @@ export function Reviews() {
             )}
           </div>
         </div>
+      </div>
       </div>
     </>
   );

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { LightString } from "@/components/site/HolidayDecor";
 import { Section } from "@/components/site/Section";
 import { Clock, Instagram, Mail, MapPin, MessageCircle, Phone, Truck } from "lucide-react";
 import { waLink } from "@/lib/whatsapp";
@@ -80,7 +81,8 @@ function Contact() {
 
       <Section className="pb-16">
         <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-          <div className="rounded-3xl border border-border bg-card p-7 shadow-card lg:p-8">
+          <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-7 pt-10 shadow-card lg:p-8 lg:pt-11">
+            <LightString className="absolute inset-x-0 top-0 z-[5]" />
             <div className="text-display text-xl font-extrabold">Leave Us a Message</div>
             <p className="mt-1 text-sm text-muted-foreground">
               Use this form to share your thoughts, feedback, questions, or any note you would like us to receive. For faster order-related communication, please message us directly on WhatsApp.
@@ -104,7 +106,8 @@ function Contact() {
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
+            <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 pt-10 shadow-card">
+              <LightString className="absolute inset-x-0 top-0 z-[5]" />
               <div className="text-display text-base font-extrabold uppercase tracking-wider text-leaf-deep">Reach out</div>
               <ul className="mt-3 space-y-2 text-sm">
                 <li className="flex items-center gap-3"><Phone className="h-4 w-4 text-leaf" /> +1 868-488-4248</li>
@@ -112,7 +115,8 @@ function Contact() {
                 <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-leaf" /> dfinetimerestaurant@gmail.com</li>
               </ul>
             </div>
-            <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
+            <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 pt-10 shadow-card">
+              <LightString className="absolute inset-x-0 top-0 z-[5]" />
               <div className="text-display text-base font-extrabold uppercase tracking-wider text-leaf-deep">Pickup &amp; delivery</div>
               <ul className="mt-3 space-y-2 text-sm text-brown">
                 <li className="flex items-start gap-3"><Clock className="mt-0.5 h-4 w-4 text-leaf" /> <span><b className="text-leaf-deep">Cutoff:</b> 8:00 AM Trinidad time on Mon, Wed &amp; Fri. Same-day orders open until 8 AM.</span></li>

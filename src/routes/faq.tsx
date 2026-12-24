@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Wreath } from "@/components/site/Garland";
+import { LightString } from "@/components/site/HolidayDecor";
 import { Section } from "@/components/site/Section";
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger,
@@ -42,12 +44,14 @@ export const Route = createFileRoute("/faq")({
 function FAQ() {
   return (
     <>
-      <Section className="pt-14 lg:pt-20 pb-6">
+      <Section className="relative pt-14 lg:pt-20 pb-6">
+        <Wreath className="absolute right-4 top-6 hidden w-32 md:block lg:right-8 lg:w-40" />
         <div className="text-xs font-semibold uppercase tracking-[0.22em] text-leaf">FAQ</div>
         <h1 className="mt-2 text-display text-4xl font-bold lg:text-5xl">Good questions, clear answers.</h1>
       </Section>
       <Section className="pb-20">
-        <Accordion type="single" collapsible className="mx-auto max-w-2xl rounded-2xl border border-border bg-card px-6">
+        <Accordion type="single" collapsible className="relative mx-auto max-w-2xl overflow-hidden rounded-2xl border border-border bg-card px-6 pt-8">
+          <LightString className="absolute inset-x-0 top-0 z-[5]" />
           {QA.map((qa, i) => (
             <AccordionItem key={i} value={`q${i}`}>
               <AccordionTrigger className="text-left text-base font-semibold">{qa.q}</AccordionTrigger>

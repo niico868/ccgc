@@ -1,19 +1,14 @@
-/**
- * Christmas visuals made with Higgsfield from Cathy's real product photos,
- * compressed and stored in /public/holiday so they load fast on phones.
- */
+import { ttTodayISO } from "./order-banner";
+
+/** Christmas decorations, made with Higgsfield and stored in /public/holiday. */
 export const HOLIDAY = {
-  /** Wide promo photo of the treats; also the hero video's poster. */
-  promo: "/holiday/treats-promo.webp",
-  /** Treats banner, deep green with the products on the right and room for text on the left. */
-  banner: "/holiday/treats-banner.webp",
-  /** Garland on a transparent background, cropped to the greenery. */
+  /** Garland on a transparent background, cropped to the greenery. Its ends meet, so it repeats. */
   garland: "/holiday/garland.webp",
   /** Round wreath on a transparent background. */
   wreath: "/holiday/wreath.webp",
-  /** Slow looping hero video of the treats (no sound). */
-  video: "/holiday/treats-hero.mp4",
 };
 
-/** Last day the Christmas homepage shows (treat orders close on the 23rd). */
-export const HOLIDAY_HOME_UNTIL = "2026-12-23";
+/** Last day the decorations are up across the site (Trinidad time). They come down by themselves after it. */
+export const DECOR_UNTIL = "2027-01-06";
+
+export const decorUp = (now = new Date()) => ttTodayISO(now) <= DECOR_UNTIL;

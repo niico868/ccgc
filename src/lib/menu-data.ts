@@ -385,7 +385,8 @@ export const CHRISTMAS_TREATS: MenuItem[] = [
   },
 ];
 
-export const ALL_ITEMS = [...SALADS, ...MEALS, ...JUICES, ...CHRISTMAS_LUNCHES, ...CHRISTMAS_TREATS];
+/** Every dish with its own page. The Christmas menu is retired, so its items are left out. */
+export const ALL_ITEMS: MenuItem[] = [...SALADS, ...MEALS, ...JUICES];
 export const findItem = (id: string) => ALL_ITEMS.find((i) => i.id === id);
 
 /** URL-friendly name used for each dish page, e.g. /menu/zesty-herb-bowl. */
@@ -394,6 +395,9 @@ export const dishSlug = (item: Pick<MenuItem, "name">) =>
     .replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const dishPath = (item: Pick<MenuItem, "name">) => `/menu/${dishSlug(item)}`;
 export const findBySlug = (slug: string) => ALL_ITEMS.find((i) => dishSlug(i) === slug);
+/** Pages of the retired Christmas menu; old links to them go to the home page. */
+export const isRetiredChristmasSlug = (slug: string) =>
+  [...CHRISTMAS_LUNCHES, ...CHRISTMAS_TREATS].some((i) => dishSlug(i) === slug);
 
 /** Old dish-page addresses (from before a rename) mapped to the dish id, so old links redirect. */
 export const LEGACY_DISH_SLUGS: Record<string, string> = {
@@ -408,6 +412,6 @@ export const CATEGORY_INFO = {
   salad: { label: "Custom Salads", single: "Salad", path: "/salads" as const },
   meal: { label: "Healthy Meals", single: "Healthy Meal", path: "/meals" as const },
   juice: { label: "Diabetic-Friendly Cold-Pressed Juices", single: "Cold-Pressed Juice", path: "/juices" as const },
-  christmas: { label: "Christmas Menu", single: "Christmas Lunch", path: "/christmas" as const },
-  treat: { label: "Christmas Treats", single: "Christmas Treat", path: "/christmas" as const },
+  christmas: { label: "Christmas Menu", single: "Christmas Lunch", path: "/" as const },
+  treat: { label: "Christmas Treats", single: "Christmas Treat", path: "/" as const },
 };

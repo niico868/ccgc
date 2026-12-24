@@ -1,10 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { Instagram, Mail, Phone } from "lucide-react";
+import { decorUp } from "@/lib/holiday-assets";
+import { Garland } from "./Garland";
 import logoAsset from "@/assets/ccgc-nav-logo.png.asset.json";
 
 export function Footer() {
   return (
-    <footer className="relative mt-16 overflow-hidden border-t border-white/10 bg-leaf-deep text-cream">
+    <div className="relative mt-16">
+    <Garland className="absolute inset-x-0 top-0 z-10 -translate-y-1/2" />
+    <footer className="relative overflow-hidden border-t border-white/10 bg-leaf-deep text-cream">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(167,217,72,0.28),transparent_35%),radial-gradient(circle_at_bottom_left,rgba(246,233,107,0.16),transparent_30%)]" />
       <img
         src={logoAsset.url}
@@ -12,7 +16,7 @@ export function Footer() {
         aria-hidden
         className="pointer-events-none absolute -right-10 top-0 h-72 w-auto opacity-[0.07]"
       />
-      <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-3 lg:px-8">
+      <div className={`relative mx-auto grid max-w-7xl gap-8 px-4 pb-12 sm:grid-cols-3 lg:px-8 ${decorUp() ? "pt-16 lg:pt-20" : "pt-12"}`}>
         <div>
           <div className="space-y-1 text-2xl leading-tight text-white">
             <div>Cathy's Clean Green Classics</div>
@@ -52,5 +56,6 @@ export function Footer() {
         <Link to="/terms" className="underline hover:text-white">Terms &amp; Conditions</Link>
       </div>
     </footer>
+    </div>
   );
 }

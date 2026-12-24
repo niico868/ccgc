@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateOrderAvailability, unavailableMeals } from "./menu-rotation";
 import { basketChristmasDate, christmasCutoffLabel, christmasDayOpen, isChristmasOrder } from "./christmas-lunch";
-import { christmasProduction } from "./christmas-production";
 import { saladDaysAhead } from "./fulfillment";
 
 const NOW = new Date("2026-12-13T10:00:00-04:00"); // Sunday 13 Dec, Trinidad
@@ -35,20 +34,6 @@ describe("Christmas lunch ordering", () => {
     expect(isChristmasOrder([{ itemId: "xmas-lunch-2026-12-18", category: "christmas" }])).toBe(true);
     expect(isChristmasOrder([{ itemId: "x", category: "treat" }])).toBe(true);
     expect(isChristmasOrder([{ itemId: "x", category: "salad" }])).toBe(false);
-  });
-});
-
-describe("Christmas production", () => {
-  it("adds up proteins by day and combined, without cancelled orders", () => {
-    const { days, combined } = christmasProduction([
-      { id: "1", required_fulfillment_date: "2026-12-18", simple_status: "pending", items: [{ ...lunch18, protein: "Chicken + Turkey", quantity: 5 }, { ...salad, quantity: 2 }] },
-      { id: "2", required_fulfillment_date: "2026-12-18", simple_status: "done", items: [{ ...lunch18, protein: "Fish + Ham", quantity: 2 }, { ...lunch18, protein: "Chicken + Turkey", quantity: 1 }] },
-      { id: "3", required_fulfillment_date: "2026-12-18", simple_status: "cancelled", items: [{ ...lunch18, protein: "Fish", quantity: 9 }] },
-    ]);
-    expect(days).toHaveLength(1);
-    expect(days[0]).toMatchObject({ total: 8, orders: 2 });
-    expect(days[0].byProtein).toEqual({ Chicken: 6, Fish: 2, Ham: 2, Turkey: 6 });
-    expect(combined).toMatchObject({ total: 8, orders: 2 });
   });
 });
 

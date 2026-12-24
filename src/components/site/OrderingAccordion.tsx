@@ -1,4 +1,5 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Baubles } from "./HolidayDecor";
 import { OrderRules } from "./OrderRules";
 
 export function OrderingAccordion() {
@@ -18,7 +19,8 @@ export function OrderingAccordion() {
 
 export function CompactPageHeader({ eyebrow, title, intro }: { eyebrow: string; title: string; intro?: string }) {
   return (
-    <div className="border-b border-border/60 bg-secondary/40">
+    <div className="relative border-b border-border/60 bg-secondary/40">
+      <Baubles className="absolute -top-5 right-8 hidden md:flex lg:right-16" />
       <div className="mx-auto max-w-7xl px-4 py-7 lg:px-8 lg:py-9">
         <div className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-leaf">{eyebrow}</div>
         <h1 className="mt-1.5 text-display text-2xl font-extrabold leading-tight text-leaf-deep lg:text-3xl">{title}</h1>

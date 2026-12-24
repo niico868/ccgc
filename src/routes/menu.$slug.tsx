@@ -1,11 +1,11 @@
 import { photoSrcSet } from "@/lib/utils";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ChevronRight, Clock, Gift, MapPin, MessageCircle, Truck } from "lucide-react";
+import { ChevronRight, Clock, MapPin, Truck } from "lucide-react";
 import { Section } from "@/components/site/Section";
-import { ChristmasFacts } from "@/components/site/OrderRules";
 import { MenuCard, DishTags } from "@/components/site/MenuCard";
 import { PhotoCarousel } from "@/components/site/PhotoCarousel";
+import { LightString } from "@/components/site/HolidayDecor";
 import { FavoriteButton } from "@/components/site/FavoriteButton";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
 import { ReviewCheckoutBar } from "@/components/site/ReviewCheckoutBar";
@@ -18,6 +18,7 @@ import {
   dishSlug,
   findBySlug,
   findByLegacySlug,
+  isRetiredChristmasSlug,
   fmt,
   type MenuItem,
 } from "@/lib/menu-data";
@@ -31,8 +32,6 @@ function seoTitle(item: MenuItem) {
     return `${item.name} Cold-Pressed Juice, No Added Sugar | Cathy's Clean Green Classics`;
   if (item.category === "salad")
     return `${item.name}: Fresh Salad in Trinidad | Cathy's Clean Green Classics`;
-  if (item.category === "christmas" || item.category === "treat")
-    return `${item.name}: Christmas in Trinidad | Cathy's Clean Green Classics`;
   return `${item.name}: Healthy Meal in Trinidad | Cathy's Clean Green Classics`;
 }
 
@@ -44,8 +43,6 @@ function seoDescription(item: MenuItem) {
     return `${kind}, cold-pressed with no added sugar: a diabetic-friendly ${item.fixedSize} for ${price}. ${when}`;
   }
   const first = item.description.split(/(?<=\.)\s/)[0];
-  if (item.category === "treat") return `${first} ${price}. Order by Tuesday 22 December, pickup in Trincity.`;
-  if (item.category === "christmas") return `${first} ${price}. Friday 18 December only, delivery or pickup in Trinidad.`;
   return `${first} ${price}, choice of protein. ${when}`;
 }
 
@@ -59,6 +56,7 @@ export const Route = createFileRoute("/menu/$slug")({
   loader: ({ params }) => {
     const item = findBySlug(params.slug);
     if (!item) {
+      if (isRetiredChristmasSlug(params.slug)) throw redirect({ to: "/", statusCode: 302 });
       const renamed = findByLegacySlug(params.slug);
       if (renamed) throw redirect({ to: "/menu/$slug", params: { slug: dishSlug(renamed) }, statusCode: 301 });
       throw notFound();
@@ -179,10 +177,7 @@ function DishPage() {
   const item = findBySlug(slug)!;
   const cat = CATEGORY_INFO[item.category];
   const nextWeek = useNextMealWeek(item);
-  const isChristmas = item.category === "christmas" || item.category === "treat";
-  const related = ALL_ITEMS.filter((i) =>
-    (isChristmas ? i.category === "christmas" || i.category === "treat" : i.category === item.category) && i.id !== item.id,
-  ).slice(0, 3);
+  const related = ALL_ITEMS.filter((i) => i.category === item.category && i.id !== item.id).slice(0, 3);
   const menuName =
     item.category === "meal"
       ? MENU_A_MEALS.some((m) => m.id === item.id)
@@ -220,9 +215,10 @@ function DishPage() {
       </Section>
 
       <Section className="pt-5 pb-10">
-        <div className={`grid gap-8 lg:gap-12 ${isChristmas ? "lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"}`}>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
           <div className="min-w-0">
-            <div className={`img-zoom relative overflow-hidden rounded-[26px] bg-secondary shadow-[0_18px_35px_rgba(31,90,53,0.14)] ${isChristmas ? "aspect-square sm:aspect-[5/4]" : "aspect-[4/3]"}`}>
+            <div className="img-zoom relative aspect-[4/3] overflow-hidden rounded-[26px] bg-secondary shadow-[0_18px_35px_rgba(31,90,53,0.14)]">
+              <LightString className="absolute inset-x-0 top-0 z-[5]" />
               {item.images && item.images.length > 1 ? (
                 <PhotoCarousel images={item.images} name={item.name} />
               ) : (
@@ -268,11 +264,9 @@ function DishPage() {
               </p>
             )}
 
-            {!isChristmas && (
-              <div className="mt-6">
-                <OrderDatePicker browsing />
-              </div>
-            )}
+            <div className="mt-6">
+              <OrderDatePicker browsing />
+            </div>
             <div className="mt-4 rounded-[22px] border border-leaf-soft/25 bg-[linear-gradient(180deg,#FFFFFF_0%,#FFF8EA_100%)] p-5 shadow-card">
               <MenuCard item={item} orderOnly />
             </div>
@@ -280,11 +274,6 @@ function DishPage() {
         </div>
       </Section>
 
-      {isChristmas ? (
-      <Section className="pb-10">
-        <ChristmasFacts kind={item.category === "christmas" ? "lunch" : "treat"} />
-      </Section>
-      ) : (
       <Section className="pb-10">
         <h2 className="text-display text-2xl text-leaf-deep">Good to know</h2>
         <ul className="mt-4 grid gap-3 text-sm text-foreground/85 sm:grid-cols-3">
@@ -312,11 +301,10 @@ function DishPage() {
           </p>
         )}
       </Section>
-      )}
 
       <Section className="pb-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="text-display text-2xl text-leaf-deep">{isChristmas ? "More for Christmas" : `More ${cat.label.toLowerCase()}`}</h2>
+          <h2 className="text-display text-2xl text-leaf-deep">{`More ${cat.label.toLowerCase()}`}</h2>
           <Link
             to={cat.path}
             className="shrink-0 text-sm font-semibold text-leaf-deep hover:underline"

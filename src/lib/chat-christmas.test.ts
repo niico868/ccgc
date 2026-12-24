@@ -32,6 +32,13 @@ describe("Christmas chatbot", () => {
     expect(prompt).toContain("Holiday break");
   });
 
+  it("stops selling the Christmas menu once the season is over", () => {
+    const prompt = buildChatSystemPrompt(BRAIN, "can I order Christmas rum cake?", new Date("2026-12-24T12:00:00-04:00"));
+    expect(prompt).toContain("There is no Christmas page");
+    expect(prompt).not.toContain("How Christmas treat orders work");
+    expect(prompt).not.toContain("/christmas");
+  });
+
   it("spots order intent", () => {
     expect(looksOrderRelevant("I want 2 rum cakes")).toBe(true);
     expect(looksOrderRelevant("can I get the package delivered")).toBe(true);

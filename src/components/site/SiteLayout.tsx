@@ -9,6 +9,9 @@ import { SignupCtaBand } from "./SignupCtaBand";
 import { ChatWidget } from "./ChatWidget";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { decorUp } from "@/lib/holiday-assets";
+import { Garland } from "./Garland";
+import { Snowfall } from "./Snowfall";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
@@ -17,11 +20,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const hideFooter = pathname === "/contact";
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const hideChat = pathname.startsWith("/admin");
-  const hideSignupBand = pathname === "/auth" || pathname === "/account" || pathname === "/christmas" || signedIn;
+  const hideSignupBand = pathname === "/auth" || pathname === "/account" || signedIn;
   // Google OAuth verification: the home page and legal pages must be readable without a sign-in prompt covering them.
-  // Never cover the order path: Christmas, menu items, basket and checkout stay clear of the sign-up popup.
+  // Never cover the order path: menu items, basket and checkout stay clear of the sign-up popup.
   const hidePromoPopup =
-    ["/", "/privacy", "/terms", "/auth", "/christmas", "/basket", "/checkout"].includes(pathname) || pathname.startsWith("/menu/");
+    ["/", "/privacy", "/terms", "/auth", "/basket", "/checkout"].includes(pathname) || pathname.startsWith("/menu/");
 
   useScrollReveal(pathname);
 
@@ -35,6 +38,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {/* The admin page has its own slim bar: no basket, account or site menu there. */}
       {!isAdmin && <Header />}
+      {/* Christmas: ten seconds of snow on arrival, and a garland under the site bar. The home page hangs its own over the hero photo. */}
+      {!isAdmin && decorUp() && <Snowfall tone="light" />}
+      {!isAdmin && pathname !== "/" && <Garland />}
       <main className="flex-1">{children}</main>
       {!hideSignupBand && <SignupCtaBand />}
       {!hideFooter && <Footer />}
