@@ -236,8 +236,9 @@ function LoyaltyPage() {
         />
         <div className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-20">
           <h2 className="text-balance text-center text-display text-[2.6rem] leading-[1.05] lg:text-6xl">
-            Our top three right now
+            What our top three could look like
           </h2>
+          <p className="mt-5 text-center text-lg">Example names and points.</p>
           <Leaderboard />
         </div>
       </CurvedSection>
@@ -324,8 +325,7 @@ function PointsCard({ signedIn, me }: { signedIn: boolean; me: GreenPoints | nul
         </a>
       ) : (
         <div className="mt-5">
-          <p className="mb-3 text-lg font-semibold text-leaf-deep">Sign in to see your points</p>
-          <SignIn />
+          <SignIn label="See your points" />
         </div>
       )}
     </div>

@@ -14,6 +14,9 @@ export function pointsFor(foodQty: number, drinkQty: number): number {
 /** Points shown without a trailing ".0" (for example 10 and 15.5). */
 export const fmtPoints = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
+/** A whole number with commas, for example 1,140. */
+export const num = (n: number) => n.toLocaleString("en-TT");
+
 /** Points on an account: every order that was not cancelled, plus any our team added by hand. */
 export const pointsBalance = (
   orders: { status: string; loyalty_points: number | null }[],

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CurvedSection } from "@/components/site/CurvedEdge";
 import { Calculator, FOCUS, Heading, Ornament } from "@/components/site/loyalty/parts";
-import { fmtPoints, pointsFor, pointsValue, REDEEM_FROM } from "@/lib/loyalty";
+import { fmtPoints, num, pointsFor, pointsValue, REDEEM_FROM } from "@/lib/loyalty";
 
 const TITLE = "How Green Points Add Up | Cathy's Clean Green Classics";
 const DESC =
@@ -33,7 +33,6 @@ const YEARS = [
   { who: "The office that eats together", order: "10 meals", food: 10, times: 50 },
 ];
 
-const num = (n: number) => n.toLocaleString("en-TT");
 const BUTTON = `btn-glow inline-flex h-12 items-center rounded-full px-8 text-base font-semibold ${FOCUS}`;
 
 function HowPointsAddUp() {
