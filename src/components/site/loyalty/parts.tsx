@@ -1,7 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { CurvedSection } from "@/components/site/CurvedEdge";
-import { fmtPoints, pointsFor } from "@/lib/loyalty";
+import { fmtPoints, pointsFor, pointsValue } from "@/lib/loyalty";
 
 /** Pieces shared by the Green Points pages. */
 
@@ -65,8 +65,8 @@ export function Calculator({ yearly = false }: { yearly?: boolean }) {
           </div>
           <p className="mt-3 text-lg">
             {yearly
-              ? `points in a year. That's ${fmtPoints(points)} from each order.`
-              : `points for this order. Place it four times and you'd have ${fmtPoints(points * 4)}.`}
+              ? `points in a year. That's ${pointsValue(points * times)} back.`
+              : `points for this order. That's ${pointsValue(points)} off when you use them.`}
           </p>
         </div>
       </div>

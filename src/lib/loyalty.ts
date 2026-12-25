@@ -25,3 +25,13 @@ export const pointsBalance = (
 
 /** When points can first be used, as the owner announced it. */
 export const REDEEM_FROM = "the final weekend of March 2027";
+
+/** Dollars off for one point, set by the owner on 2026-12-25. */
+export const POINT_VALUE = 1;
+
+/** What points are worth in dollars, for example $775 and $15.50. */
+export const pointsValue = (points: number) => {
+  const dollars = points * POINT_VALUE;
+  const cents = Number.isInteger(dollars) ? 0 : 2;
+  return "$" + dollars.toLocaleString("en-TT", { minimumFractionDigits: cents, maximumFractionDigits: cents });
+};

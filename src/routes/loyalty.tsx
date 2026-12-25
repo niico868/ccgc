@@ -102,7 +102,7 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Can I swap points for cash?",
-    a: "The short answer is no. Your points are there to treat you. Use a smaller amount for a discount on your next salads, or save up more for complimentary items, like a meal or a meal prep on us. We'll post the full list here before the launch.",
+    a: "The short answer is no. Your points are there to treat you, and each one takes $1 off your food. Use a smaller amount for a discount on your next salads, or save up more for complimentary items, like a meal or a meal prep on us. We'll post the full list here before the launch.",
   },
 ];
 
@@ -206,8 +206,9 @@ function LoyaltyPage() {
           <div className="min-w-0">
             <Heading>What can you get for them?</Heading>
             <p className="mt-7 max-w-lg text-lg leading-relaxed">
-              Discounts on your next salads, or complimentary items when you save up a little more.
-              We'll post the full list right here before the launch.
+              Each point takes $1 off. Use them for discounts on your next salads, or complimentary
+              items when you save up a little more. We'll post the full list right here before the
+              launch.
             </p>
             <Link
               to="/salads"
