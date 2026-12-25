@@ -1,9 +1,9 @@
 import { ttTodayISO } from "./order-banner";
 
-/** Christmas decorations, made with Higgsfield and stored in /public/holiday. */
+/** Christmas decorations, stored in /public/holiday. */
 export const HOLIDAY = {
-  /** Garland on a transparent background, cropped to the greenery. Its ends meet, so it repeats. */
-  garland: "/holiday/garland.webp",
+  /** Garland drawn by scripts/build-garlands.mjs. Its ends meet, so it repeats. */
+  garland: "/holiday/garland/tile.svg",
   /** Round wreath on a transparent background. */
   wreath: "/holiday/wreath.webp",
 };

@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Wreath } from "@/components/site/Garland";
-import { LightString } from "@/components/site/HolidayDecor";
 import { Section } from "@/components/site/Section";
 import hero from "@/assets/hero-salad.webp";
 import { SALAD_FEATURE_IMAGE, MEAL_FEATURE_IMAGE } from "@/lib/menu-data";
@@ -49,7 +48,6 @@ function Gallery() {
           {IMAGES.map((img, i) => (
             <figure key={i} className="group overflow-hidden rounded-2xl border border-border bg-card shadow-card">
               <div className="relative aspect-square overflow-hidden">
-                <LightString className="absolute inset-x-0 top-0 z-[5]" />
                 <img src={img.src} alt={img.caption} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
               </div>
               <figcaption className="px-4 py-3 text-xs text-muted-foreground">{img.caption}</figcaption>

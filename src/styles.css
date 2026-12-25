@@ -53,6 +53,12 @@
 
 :root {
   --radius: 1rem;
+  /* Curved section edges: depth of the curve, and how far the garland on it rises above. Match GARLAND_SIZES. */
+  --edge: 16.042vw;
+  --nav-edge: 7.083vw;
+  --garland-rise: 8.75vw;
+  /* Room the page leaves under the menu bar for its curve and garland. */
+  --nav-room: calc(var(--nav-edge) + 1.5rem);
   --cream: #FFF8EA;
   --leaf-deep: #1F5A35;
   --leaf: #1F5A35;
@@ -348,6 +354,10 @@ body {
 .texture-paper { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .29 0 0 0 0 .17 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(circle at 12% 0%, rgba(233, 201, 76, 0.22), transparent 38%), radial-gradient(circle at 92% 100%, rgba(167, 217, 72, 0.2), transparent 40%), var(--cream); }
 .texture-leaf { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='%231F5A35' stroke-opacity='.08' stroke-width='1.3'%3E%3Cpath d='M30 78C28 48 48 28 78 26C80 56 60 76 30 78ZM30 78L64 42M120 156C100 142 96 116 112 96C132 110 136 136 120 156ZM120 156L114 112'/%3E%3C/svg%3E"), radial-gradient(circle at 85% 8%, rgba(246, 233, 107, 0.5), transparent 36%), linear-gradient(165deg, #F3FBE7 0%, #D8EDB9 55%, #B9DC8C 100%); }
 .texture-gold { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .29 0 0 0 0 .17 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(circle at 74% 48%, rgba(255, 253, 242, 0.95), transparent 42%), linear-gradient(118deg, #F7E3A1 0%, #FFF4D0 34%, #EFD27C 68%, #F9E9B4 100%); }
+
+@media (min-width: 640px) {
+  :root { --edge: 6.944vw; --nav-edge: 3.194vw; --garland-rise: 3.194vw; --nav-room: calc(var(--nav-edge) + 2.5vw); }
+}
 
 /* Thin gold line set just inside a card's edge. */
 .gold-frame::after {

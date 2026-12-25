@@ -13,3 +13,15 @@ export function pointsFor(foodQty: number, drinkQty: number): number {
 
 /** Points shown without a trailing ".0" (for example 10 and 15.5). */
 export const fmtPoints = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+/** Points on an account: every order that was not cancelled, plus any our team added by hand. */
+export const pointsBalance = (
+  orders: { status: string; loyalty_points: number | null }[],
+  added = 0,
+) =>
+  orders
+    .filter((o) => o.status !== "cancelled")
+    .reduce((sum, o) => sum + Number(o.loyalty_points ?? 0), added);
+
+/** When points can first be used, as the owner announced it. */
+export const REDEEM_FROM = "the final weekend of March 2027";

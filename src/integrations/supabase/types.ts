@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      loyalty_claims: {
+        Row: {
+          id: string
+          user_id: string
+          order_date: string
+          items: string
+          contact: string | null
+          status: string
+          reply: string | null
+          points_awarded: number
+          linked_order_id: string | null
+          created_at: string
+          answered_at: string | null
+        }
+        Insert: { user_id: string; order_date: string; items: string }
+        Update: { status?: string }
+        Relationships: []
+      }
       checkout_attempts: {
         Row: {
           attempt_key: string
@@ -419,6 +437,36 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      submit_loyalty_claim: {
+        Args: { _order_date: string; _items: string; _contact?: string }
+        Returns: string
+      }
+      loyalty_leaderboard: {
+        Args: never
+        Returns: { place: number; name: string; points: number }[]
+      }
+      admin_loyalty_claims: {
+        Args: never
+        Returns: {
+          id: string
+          order_date: string
+          items: string
+          contact: string | null
+          status: string
+          reply: string | null
+          points_awarded: number
+          linked_order_id: string | null
+          created_at: string
+          answered_at: string | null
+          customer_name: string | null
+          email: string | null
+          phone: string | null
+        }[]
+      }
+      admin_answer_loyalty_claim: {
+        Args: { _claim_id: string; _status: string; _reply?: string; _order_id?: string; _points?: number }
+        Returns: undefined
+      }
       submit_review: {
         Args: { _name: string; _rating: number; _body: string; _website?: string }
         Returns: string

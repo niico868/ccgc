@@ -28,6 +28,7 @@ const META: Record<string, { changefreq: string; priority: string }> = {
   "/faq": { changefreq: "monthly", priority: "0.6" },
   "/contact": { changefreq: "monthly", priority: "0.6" },
   "/loyalty": { changefreq: "weekly", priority: "0.7" },
+  "/loyalty/how-points-add-up": { changefreq: "monthly", priority: "0.6" },
   "/about": { changefreq: "monthly", priority: "0.7" },
 };
 
@@ -46,7 +47,7 @@ function fileToPath(file: string): string | null {
   const segments = p.split(/[/.]/);
   if (segments.some((s) => s.startsWith("$") || s.startsWith("_"))) return null;
   // flat dot convention -> slashes; trailing /index means folder index
-  const url = "/" + p.replace(/\./g, "/").replace(/\/index$/, "");
+  const url = "/" + p.replace(/\./g, "/").replace(/_(?=\/)/g, "").replace(/\/index$/, "");
   return url === "/" ? "/" : url;
 }
 

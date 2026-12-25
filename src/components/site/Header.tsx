@@ -1,3 +1,5 @@
+import { EdgeGarland } from "./CurvedEdge";
+import { curveClip } from "@/lib/garland-curves";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Menu, ShoppingBasket, X, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -70,7 +72,7 @@ export function Header() {
   };
 
   return (
-    <header className={`sticky top-0 z-40 border-b border-white/50 bg-white/78 backdrop-blur-xl ${hideOnScrollClass(hidden)}`}>
+    <header className={`sticky top-0 z-40 bg-card ${hideOnScrollClass(hidden)}`}>
       <div className="mx-auto flex h-24 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-3" onClick={() => setOpen(false)}>
           <div className="relative flex items-center justify-center rounded-[28px] bg-[radial-gradient(circle_at_center,rgba(246,233,107,0.55)_0%,rgba(183,232,91,0.2)_45%,transparent_75%)] px-1 py-0.5">
@@ -151,7 +153,7 @@ export function Header() {
       </div>
 
       {open && (
-        <div className="border-t border-border bg-white/92 xl:hidden">
+        <div className="border-t border-border bg-card xl:hidden">
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-1 px-4 py-3">
             {NAV.map((n) => (
               <Link
@@ -167,6 +169,11 @@ export function Header() {
           </div>
         </div>
       )}
+      {/* The bar ends in a curve with a garland along it, hanging over the top of the page. */}
+      <div className="pointer-events-none absolute inset-x-0 top-[calc(100%-1px)]">
+        <div className="h-(--nav-edge) bg-card" style={{ clipPath: curveClip("nav", "bottom") }} />
+        <div className="absolute inset-x-0 top-0"><EdgeGarland curve="nav" eager /></div>
+      </div>
     </header>
   );
 }

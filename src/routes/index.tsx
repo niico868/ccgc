@@ -13,7 +13,8 @@ import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { StickyNote } from "@/components/site/StickyNote";
 import { Reviews } from "@/components/site/Reviews";
 import { OrderCloseBanner } from "@/components/site/OrderCloseBanner";
-import { Garland, Wreath } from "@/components/site/Garland";
+import { CurvedSection } from "@/components/site/CurvedEdge";
+import { Wreath } from "@/components/site/Garland";
 import { Baubles } from "@/components/site/HolidayDecor";
 
 const TITLE = "Fresh Salads, Meals & Cold-Pressed Juices in Trinidad | Cathy's Clean Green Classics";
@@ -43,20 +44,19 @@ function Home() {
   useEffect(() => { setMeals(activeMeals()); const timer = setInterval(() => setMeals(activeMeals()), 30000); return () => clearInterval(timer); }, []);
   return (
     <>
-      <OrderCloseBanner />
-      <Link to="/loyalty" className="block bg-citrus px-4 py-3 text-center text-base font-semibold text-charcoal-green underline-offset-4 hover:underline focus-visible:underline">
-        Big news: loyalty rewards arrive in 2027
+      <Link to="/loyalty" className="block bg-citrus px-4 pb-4 pt-[calc(var(--nav-room)+0.75rem)] text-center text-base font-semibold text-charcoal-green underline-offset-4 hover:underline focus-visible:underline">
+        Big news: use your Green Points from the final weekend of March 2027
       </Link>
+      <OrderCloseBanner />
 
       <section className="relative isolate overflow-hidden">
-        <Garland className="absolute inset-x-0 top-0" />
         <Baubles className="absolute right-[12%] top-14 hidden lg:flex" />
         <img src={hero} srcSet={`${heroSmall} 800w, ${hero} 1600w`} sizes="100vw" alt="Fresh grilled chicken salad bowl on a wooden counter" width={1600} height={835} fetchPriority="high" decoding="async" className="hero-drift absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(18,61,34,0.9)_0%,rgba(31,90,53,0.66)_45%,rgba(31,90,53,0.12)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-[linear-gradient(180deg,transparent,rgba(18,61,34,0.35))]" />
         <div className="absolute left-[8%] top-[12%] -z-10 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(246,233,107,0.4)_0%,rgba(169,217,90,0.14)_58%,transparent_76%)] blur-2xl" />
 
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-24 pt-24 text-white lg:grid-cols-[1.15fr_0.85fr] lg:pb-32 lg:pt-36 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-[calc(var(--edge)+4rem)] pt-16 text-white lg:grid-cols-[1.15fr_0.85fr] lg:pb-[calc(var(--edge)+6rem)] lg:pt-24 lg:px-8">
           <div className="hero-in max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-white bg-white px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-leaf-deep shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
               <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6FAF6B] opacity-75 motion-reduce:hidden" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#2F8C57]" /></span>
@@ -94,15 +94,15 @@ function Home() {
         </div>
       </section>
 
-      <div className="border-b border-border bg-leaf-deep text-cream">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-3 text-center text-sm font-medium lg:px-8">
+      <CurvedSection curve="swags" className="bg-leaf-deep pb-(--edge) text-cream">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 pb-6 pt-10 text-center text-sm font-medium lg:px-8">
           <span className="inline-flex items-center gap-2"><Clock className="h-4 w-4 text-citrus" /> Cutoff 8 AM on Mon, Wed &amp; Fri. Same-day orders open until 8 AM.</span>
           <span className="hidden h-1 w-1 rounded-full bg-cream/40 sm:inline-block" />
           <span className="inline-flex items-center gap-2"><Truck className="h-4 w-4 text-citrus" /> Delivery 11 AM – about 2 PM. Pickup: Trincity 2–5 PM · St. Clair 11 AM–1 PM.</span>
         </div>
-      </div>
+      </CurvedSection>
 
-      <section aria-label="How ordering works" className="border-b border-border bg-white">
+      <CurvedSection curve="valley" garland={false} aria-label="How ordering works" className="bg-white pb-(--edge)">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 lg:grid-cols-4 lg:px-8">
           {[
             { icon: Salad, title: "Pick your bowls", text: "Salads, meals & cold-pressed juices" },
@@ -119,9 +119,10 @@ function Home() {
             <span><span className="block text-sm font-semibold text-leaf-deep underline-offset-2 group-hover:underline">About this site</span><span className="block text-xs leading-snug text-brown">What we do &amp; how we use your data</span></span>
           </a>
         </div>
-      </section>
+      </CurvedSection>
 
-      <Section className="pt-14 lg:pt-20">
+      <CurvedSection curve="rise" className="texture-paper pb-(--edge)">
+      <Section className="pt-14 lg:pt-16">
         <FeaturedThisWeek meals={meals} />
       </Section>
 
@@ -140,8 +141,10 @@ function Home() {
           </Link>
         </div>
       </Section>
+      </CurvedSection>
 
-      <Section className="py-16 lg:py-20">
+      <CurvedSection curve="sweep" className="texture-leaf pb-(--edge)">
+      <Section className="py-14 lg:py-16">
         <div className="reveal mb-10 text-center">
           <Wreath className="mx-auto mb-4 w-24 lg:w-28" />
           <div className="text-xs font-bold uppercase tracking-[0.22em] text-leaf-deep">On the menu</div>
@@ -154,8 +157,10 @@ function Home() {
           <HomeMenuSlideshow title="Diabetic-Friendly Juices" to="/juices" items={JUICES} />
         </div>
       </Section>
+      </CurvedSection>
 
-      <Section className="pb-16 lg:pb-20">
+      <CurvedSection curve="drape" className="texture-paper pb-(--edge)">
+      <Section className="py-14 lg:py-16">
         <div className="reveal mb-8 text-center">
           <div className="text-xs font-bold uppercase tracking-[0.22em] text-leaf-deep">Loved by regulars</div>
           <h2 className="mt-2 text-display text-3xl text-leaf-deep lg:text-4xl">What our community is saying</h2>
@@ -165,8 +170,10 @@ function Home() {
         </div>
         <Reviews />
       </Section>
+      </CurvedSection>
 
-      <Section className="pb-16 lg:pb-20">
+      <CurvedSection curve="valley" flip className="bg-background pb-(--edge)">
+      <Section className="py-14 lg:py-16">
         <div id="about-this-website" className="mx-auto scroll-mt-28 max-w-4xl rounded-3xl border border-leaf-deep/15 bg-white px-6 py-8 shadow-[0_20px_50px_-28px_rgba(31,90,53,0.35)] lg:px-10 lg:py-10">
           <div className="text-xs font-bold uppercase tracking-[0.22em] text-leaf-deep">About this website</div>
           <h2 className="mt-2 text-display text-3xl text-[#123d22] lg:text-4xl">What Cathy's Clean Green Classics does</h2>
@@ -196,6 +203,7 @@ function Home() {
           </div>
         </div>
       </Section>
+      </CurvedSection>
     </>
   );
 }

@@ -1,20 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Minus, Plus } from "lucide-react";
-import { useState, type ReactNode } from "react";
-import { Garland } from "@/components/site/Garland";
-import { LightString } from "@/components/site/HolidayDecor";
+import type { ReactNode } from "react";
+import { CurvedSection } from "@/components/site/CurvedEdge";
+import { Leaderboard } from "@/components/site/loyalty/Leaderboard";
+import { MissingOrder } from "@/components/site/loyalty/MissingOrder";
+import { Calculator, FOCUS, Heading, Ornament } from "@/components/site/loyalty/parts";
+import { SignIn } from "@/components/site/loyalty/SignIn";
+import { useGreenPoints, type GreenPoints } from "@/components/site/loyalty/useGreenPoints";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { waLink } from "@/lib/whatsapp";
-import { fmtPoints, pointsFor, POINTS_PER_DRINK_BATCH, POINTS_PER_FOOD_BATCH } from "@/lib/loyalty";
+import {
+  fmtPoints,
+  POINTS_PER_DRINK_BATCH,
+  POINTS_PER_FOOD_BATCH,
+  REDEEM_FROM,
+} from "@/lib/loyalty";
 
 const TITLE = "Green Points: Rewards in 2027 | Cathy's Clean Green Classics";
 const DESC =
-  "Your Green Points become redeemable in 2027. See how salads, meals and cold-pressed juices earn points, and work out what your order adds up to.";
+  "Use your Green Points from the final weekend of March 2027. See how salads, meals and cold-pressed juices earn points, and work out what your order adds up to.";
 const URL = "https://cathyscleangreenclassics.com/loyalty";
 const OG_IMAGE = "https://cathyscleangreenclassics.com/og/loyalty.jpg";
 
@@ -38,8 +45,6 @@ export const Route = createFileRoute("/loyalty")({
   }),
   component: LoyaltyPage,
 });
-
-const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-4";
 
 const EARN = [
   {
@@ -65,11 +70,12 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
     q: "How do I see how many points I have?",
     a: (
       <>
-        Sign in with Google or your email, then open{" "}
+        Sign in on this page and your card fills in with your total. For the points from each order,
+        open{" "}
         <Link to="/account" className={LINK}>
           My Account
         </Link>
-        . Your total is there, with the points from each order.
+        .
       </>
     ),
   },
@@ -77,36 +83,31 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
     q: "What if I ordered without signing in?",
     a: (
       <>
-        Those orders don't show on your account.{" "}
-        <a
-          href={waLink(
-            "Hi! I ordered without signing in and I'd like to ask about my Green Points.",
-          )}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={LINK}
-        >
-          Message us on WhatsApp
-        </a>{" "}
-        with the name and number you used, and we'll check for you.
+        That's no problem at all, those points can still be yours. Sign in, then{" "}
+        <a href="#missing-order" className={LINK}>
+          send us the date and what you ordered
+        </a>
+        . Our team will check it and get back to you within 48 hours, with your points updated or a
+        note asking you to look at the date again.
       </>
     ),
   },
   {
     q: "When can I use my points?",
-    a: "We plan to start rewarding points in 2027. The date and the rewards list will be posted on this page.",
+    a: `We launch on ${REDEEM_FROM}. From then on, you can redeem your points. Everything you earn before that weekend counts.`,
   },
   {
     q: "Why did 7 salads earn the same as 5?",
-    a: "Points are counted on full sets in each order: 5 salads or meals, or 6 juices or shots. Add 3 more to those 7 and you'd earn 20.",
+    a: "Points are counted in sets of 5 salads or meals, so 5 brings you 10 points and the next 10 arrive when you reach 10. With 7 in your order you're already on your way: 3 more and you'd have 20. Juices and shots work the same way, in sets of 6.",
   },
   {
     q: "Can I swap points for cash?",
-    a: "No, points have no cash value. Cancelled orders don't earn points either.",
+    a: "The short answer is no. Your points are there to treat you. Use a smaller amount for a discount on your next salads, or save up more for complimentary items, like a meal or a meal prep on us. We'll post the full list here before the launch.",
   },
 ];
 
 function LoyaltyPage() {
+  const { signedIn, me, reload } = useGreenPoints();
   return (
     <>
       {/* Same look as the season's greetings graphic: green satin, garland and gold foil lettering. */}
@@ -115,8 +116,7 @@ function LoyaltyPage() {
           aria-hidden
           className="absolute inset-0 -z-10 bg-[url(/holiday/green-satin.webp)] bg-cover bg-center"
         />
-        <Garland className="absolute inset-x-0 top-0 lg:h-28" />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:px-8 lg:pb-20 lg:pt-32">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-[calc(var(--edge)+3.5rem)] pt-[calc(var(--nav-room)+1.5rem)] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:px-8 lg:pt-[calc(var(--nav-room)+2.5rem)]">
           <div className="hero-in min-w-0 text-center">
             <h1>
               <span className="foil-text -my-4 block font-script text-[5.6rem] leading-none sm:text-[8rem] lg:text-[10rem]">
@@ -128,41 +128,44 @@ function LoyaltyPage() {
             </h1>
             <Ornament className="mt-6 justify-center" />
             <p className="mx-auto mt-5 max-w-md text-balance text-lg leading-relaxed">
-              Your Green Points are already adding up with every order.
+              Start using your Green Points from {REDEEM_FROM}. They're already adding up with every
+              order.
             </p>
-            <a
-              href="#how-points-work"
+            <Link
+              to="/loyalty/how-points-add-up"
               className={`btn-glow btn-glow-warm mt-6 inline-flex h-12 items-center rounded-full bg-citrus px-8 text-base font-semibold text-charcoal-green ${FOCUS} focus-visible:outline-cream`}
             >
               See how points add up
-            </a>
+            </Link>
           </div>
-          <PointsCard />
+          <PointsCard signedIn={signedIn} me={me} />
         </div>
       </section>
 
-      <section className="texture-paper py-14 lg:py-24">
-        <div className="mx-auto max-w-3xl px-4 lg:px-8">
-          <div className="gold-frame relative rounded-3xl bg-card px-6 py-12 text-center shadow-soft sm:px-14 lg:py-16">
-            <h2 className="text-balance text-display text-4xl leading-tight text-leaf-deep lg:text-6xl">
-              You asked about your points
-            </h2>
-            <Ornament className="mt-6 justify-center" />
-            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed">
-              Quite a few of you have been asking, and we were so excited to hear it. Doing this
-              properly took some figuring out and preparation, but your points have stayed on our
-              minds.
-            </p>
-            <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed">
-              We plan to start rewarding them in 2027. This page shows you how points work, how to
-              add yours up and where to see your balance.
-            </p>
+      <CurvedSection curve="drape" className="texture-paper pb-(--edge)">
+        <div className="py-14 lg:py-20">
+          <div className="mx-auto max-w-3xl px-4 lg:px-8">
+            <div className="gold-frame relative rounded-3xl bg-card px-6 py-12 text-center shadow-soft sm:px-14 lg:py-16">
+              <h2 className="text-balance text-display text-4xl leading-tight text-leaf-deep lg:text-6xl">
+                You asked about your points
+              </h2>
+              <Ornament className="mt-6 justify-center" />
+              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed">
+                Quite a few of you have been asking, and we were so excited to hear it. Doing this
+                properly took some figuring out and preparation, but your points have stayed on our
+                minds.
+              </p>
+              <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed">
+                The launch is {REDEEM_FROM}. This page shows you how points work, how to add yours
+                up and where to see your balance.
+              </p>
+            </div>
           </div>
         </div>
-      </section>
+      </CurvedSection>
 
-      <section id="how-points-work" className="texture-leaf scroll-mt-24 py-16 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 lg:px-8">
+      <CurvedSection id="how-points-work" curve="sweep" className="texture-leaf pb-(--edge)">
+        <div className="mx-auto max-w-7xl px-4 py-14 lg:px-8 lg:py-20">
           <Heading>How points add up</Heading>
           <div className="mt-10 grid gap-7 md:grid-cols-2 lg:gap-10">
             {EARN.map((e) => (
@@ -170,7 +173,6 @@ function LoyaltyPage() {
                 key={e.every}
                 className="card-lift relative min-w-0 overflow-hidden rounded-3xl border border-citrus/60 bg-white shadow-soft"
               >
-                <LightString className="absolute inset-x-0 top-0 z-[5]" />
                 <img
                   src={e.image}
                   alt={e.alt}
@@ -195,17 +197,17 @@ function LoyaltyPage() {
             ))}
           </div>
         </div>
-      </section>
+      </CurvedSection>
 
       <Calculator />
 
-      <section className="texture-gold overflow-hidden py-16 lg:py-20">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 md:grid-cols-2 lg:gap-16 lg:px-8">
+      <CurvedSection curve="rise" className="texture-gold overflow-hidden pb-(--edge)">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 md:grid-cols-2 lg:gap-16 lg:px-8 lg:py-20">
           <div className="min-w-0">
             <Heading>What can you get for them?</Heading>
             <p className="mt-7 max-w-lg text-lg leading-relaxed">
-              We're finishing the rewards list now, and it will be posted right here. Until then,
-              sign in before you order so your points land on your account.
+              Discounts on your next salads, or complimentary items when you save up a little more.
+              We'll post the full list right here before the launch.
             </p>
             <Link
               to="/salads"
@@ -224,10 +226,41 @@ function LoyaltyPage() {
             className="mx-auto w-full min-w-0 max-w-md drop-shadow-[0_24px_30px_rgba(107,74,43,0.28)] lg:max-w-xl"
           />
         </div>
-      </section>
+      </CurvedSection>
 
-      <section className="texture-paper -mb-16 pb-28 pt-16 lg:pt-24">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:px-8">
+      <CurvedSection curve="valley" className="bg-leaf-deep text-cream">
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-[url(/holiday/green-satin.webp)] bg-cover bg-center"
+        />
+        <div className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-20">
+          <h2 className="text-balance text-center text-display text-[2.6rem] leading-[1.05] lg:text-6xl">
+            Our top three right now
+          </h2>
+          <Leaderboard />
+        </div>
+      </CurvedSection>
+
+      <CurvedSection id="missing-order" curve="sweep" flip className="texture-paper pb-(--edge)">
+        <div className="mx-auto max-w-7xl px-4 py-14 lg:px-8 lg:py-20">
+          <Heading>Missing an order?</Heading>
+          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-20">
+            <MissingOrder signedIn={signedIn} claims={me?.claims ?? []} onSent={reload} />
+            <aside className="gold-frame relative self-start rounded-3xl bg-card p-9 shadow-soft">
+              <p className="text-display text-3xl leading-tight text-leaf-deep">
+                We'll reply within 48 hours
+              </p>
+              <p className="mt-4 text-lg leading-relaxed">
+                Our team looks up your order, then either updates your points or asks you to check
+                the details again. The answer shows on this page.
+              </p>
+            </aside>
+          </div>
+        </div>
+      </CurvedSection>
+
+      <CurvedSection curve="rise" flip className="texture-leaf pb-[calc(var(--edge)+4rem)]">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-14 lg:pt-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:px-8">
           <Heading>Questions about your points</Heading>
           <Accordion
             type="single"
@@ -247,137 +280,53 @@ function LoyaltyPage() {
             ))}
           </Accordion>
         </div>
-      </section>
+      </CurvedSection>
+      {/* Runs the last section on behind the curve of the footer. */}
+      <div aria-hidden className="-mb-[calc(var(--edge)+4rem)]" />
     </>
   );
 }
 
-/** Gold line and diamond, as on the season's greetings graphic. */
-function Ornament({ className = "" }: { className?: string }) {
-  return (
-    <div aria-hidden className={`flex items-center gap-4 ${className}`}>
-      <i className="h-px w-20 bg-linear-to-r from-transparent to-citrus" />
-      <b className="h-3 w-3 rotate-45 bg-citrus" />
-      <i className="h-px w-20 bg-linear-to-l from-transparent to-citrus" />
-    </div>
-  );
-}
-
-function Heading({ children }: { children: string }) {
-  return (
-    <div className="min-w-0">
-      <h2 className="text-display text-[2.6rem] leading-[1.05] text-leaf-deep lg:text-6xl">
-        {children}
-      </h2>
-      <div aria-hidden className="mt-5 flex items-center gap-4">
-        <b className="h-3 w-3 rotate-45 bg-citrus" />
-        <i className="h-px w-32 bg-linear-to-r from-citrus to-transparent" />
-      </div>
-    </div>
-  );
-}
-
-/** The loyalty card with its details left blank. Balances live on the account page for now. */
-function PointsCard() {
+/** The loyalty card. Its details stay as dashes until the customer signs in. */
+function PointsCard({ signedIn, me }: { signedIn: boolean; me: GreenPoints | null }) {
+  const rows: [string, string | null, string][] = [
+    ["Name", me ? me.name || "You" : null, "– – – – – –"],
+    ["Points so far", me && fmtPoints(me.points), "– – –"],
+    ["Orders", me && String(me.orders), "– –"],
+  ];
   return (
     <div className="gold-frame relative mx-auto w-full min-w-0 max-w-md rounded-3xl bg-linear-to-br from-card via-cream to-secondary p-7 text-charcoal-green shadow-[0_30px_60px_-20px_rgba(6,26,14,0.7)] sm:p-9">
       <div className="text-display text-4xl text-leaf-deep">Green Points</div>
       <dl className="mt-5 text-lg">
-        {[
-          ["Name", "– – – – – –"],
-          ["Points so far", "– – –"],
-          ["Orders", "– –"],
-        ].map(([label, blank]) => (
+        {rows.map(([label, value, blank]) => (
           <div key={label} className="flex items-baseline justify-between gap-4 py-3">
-            <dt>{label}</dt>
-            <dd className="text-2xl text-leaf-deep/60">
-              <span aria-hidden>{blank}</span>
-              <span className="sr-only">Shown on your account page</span>
+            <dt className="shrink-0">{label}</dt>
+            <dd
+              className={`min-w-0 break-words text-right text-2xl ${value ? "font-semibold text-leaf-deep" : "text-leaf-deep/60"}`}
+            >
+              {value ?? (
+                <>
+                  <span aria-hidden>{blank}</span>
+                  <span className="sr-only">Shown when you sign in</span>
+                </>
+              )}
             </dd>
           </div>
         ))}
       </dl>
-      <Link
-        to="/account"
-        className={`gold-ink mt-5 inline-block text-xl font-bold ${FOCUS} focus-visible:outline-leaf-deep`}
-      >
-        Sign in to see your points
-      </Link>
-    </div>
-  );
-}
-
-function Calculator() {
-  const [food, setFood] = useState(5);
-  const [drink, setDrink] = useState(6);
-  const points = pointsFor(food, drink);
-  return (
-    <section className="relative isolate overflow-hidden bg-leaf-deep text-cream">
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 -scale-x-100 bg-[url(/holiday/green-satin.webp)] bg-cover bg-center"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_72%_50%,color-mix(in_oklab,var(--citrus)_26%,transparent),transparent_40%)]"
-      />
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 lg:grid-cols-2 lg:px-8 lg:py-20">
-        <div className="min-w-0">
-          <h2 className="text-display text-[2.6rem] leading-[1.05] lg:text-6xl">
-            Work out your order
-          </h2>
-          <div className="mt-7 max-w-md space-y-4">
-            <Stepper label="Salads and meals" value={food} onChange={setFood} />
-            <Stepper label="Juices and shots" value={drink} onChange={setDrink} />
-          </div>
-        </div>
-        <div className="min-w-0" aria-live="polite">
-          <div className="foil-text -mx-2 -mb-3 -mt-6 lg:-mb-6 text-display text-8xl leading-none lg:text-[11rem]">
-            {fmtPoints(points)}
-          </div>
-          <p className="mt-3 text-lg">
-            points for this order. Place it four times and you'd have {fmtPoints(points * 4)}.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Stepper({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (n: number) => void;
-}) {
-  const button = `inline-flex h-11 w-11 items-center justify-center rounded-full bg-cream text-leaf-deep hover:bg-citrus active:scale-95 disabled:opacity-40 ${FOCUS} focus-visible:outline-cream`;
-  return (
-    <div className="flex items-center justify-between gap-4 border-b border-cream/25 pb-4">
-      <span className="text-lg">{label}</span>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          className={button}
-          aria-label={`Fewer ${label.toLowerCase()}`}
-          disabled={value <= 0}
-          onClick={() => onChange(value - 1)}
+      {signedIn ? (
+        <a
+          href="#missing-order"
+          className={`gold-ink mt-5 inline-block text-xl font-bold ${FOCUS} focus-visible:outline-leaf-deep`}
         >
-          <Minus className="h-5 w-5" />
-        </button>
-        <span className="w-10 text-center text-2xl font-semibold tabular-nums">{value}</span>
-        <button
-          type="button"
-          className={button}
-          aria-label={`More ${label.toLowerCase()}`}
-          disabled={value >= 60}
-          onClick={() => onChange(value + 1)}
-        >
-          <Plus className="h-5 w-5" />
-        </button>
-      </div>
+          Missing an order? Tell us
+        </a>
+      ) : (
+        <div className="mt-5">
+          <p className="mb-3 text-lg font-semibold text-leaf-deep">Sign in to see your points</p>
+          <SignIn />
+        </div>
+      )}
     </div>
   );
 }

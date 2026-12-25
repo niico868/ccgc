@@ -5,7 +5,6 @@ import { ChevronRight, Clock, MapPin, Truck } from "lucide-react";
 import { Section } from "@/components/site/Section";
 import { MenuCard, DishTags } from "@/components/site/MenuCard";
 import { PhotoCarousel } from "@/components/site/PhotoCarousel";
-import { LightString } from "@/components/site/HolidayDecor";
 import { FavoriteButton } from "@/components/site/FavoriteButton";
 import { OrderDatePicker } from "@/components/site/OrderDatePicker";
 import { ReviewCheckoutBar } from "@/components/site/ReviewCheckoutBar";
@@ -218,7 +217,6 @@ function DishPage() {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
           <div className="min-w-0">
             <div className="img-zoom relative aspect-[4/3] overflow-hidden rounded-[26px] bg-secondary shadow-[0_18px_35px_rgba(31,90,53,0.14)]">
-              <LightString className="absolute inset-x-0 top-0 z-[5]" />
               {item.images && item.images.length > 1 ? (
                 <PhotoCarousel images={item.images} name={item.name} />
               ) : (

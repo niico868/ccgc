@@ -14,6 +14,7 @@ import {
   Phone, MessageCircle, Copy, Mail, ChevronDown, ChevronUp, RefreshCw,
   Search, LogOut, ClipboardList, CheckSquare, CalendarDays, Inbox, Settings as SettingsIcon,
   Download, Trash2, BarChart3, Users, Star, ListChecks, Menu, X,
+  Gift,
 } from "lucide-react";
 import { ordersToCsv, downloadCsv } from "@/lib/orders-csv";
 import { AdminUpdateBanner } from "@/components/site/AdminUpdateBanner";
@@ -25,6 +26,7 @@ import { CustomersView } from "@/components/site/admin/CustomersView";
 import { CustomerProfile, type ProfileTarget } from "@/components/site/admin/CustomerProfile";
 import { OrdersPage } from "@/components/site/admin/OrdersPage";
 import { EmailAutomations } from "@/components/site/admin/EmailAutomations";
+import { LoyaltyClaimsAdmin } from "@/components/site/admin/LoyaltyClaimsAdmin";
 import { ReviewsAdmin } from "@/components/site/admin/ReviewsAdmin";
 import { ChatBoard } from "@/components/site/admin/ChatBoard";
 import { OrderBannerSettings } from "@/components/site/admin/OrderBannerSettings";
@@ -82,9 +84,9 @@ type Order = {
   created_at: string;
 };
 
-const MORE_LABEL: Record<string, string> = { orders: "Orders", unfinished: "Unfinished", completed: "Completed", customers: "Customers", emails: "Emails", reviews: "Reviews", chats: "Chats", messages: "Messages", settings: "Settings" };
+const MORE_LABEL: Record<string, string> = { orders: "Orders", unfinished: "Unfinished", completed: "Completed", customers: "Customers", emails: "Emails", reviews: "Reviews", points: "Points requests", chats: "Chats", messages: "Messages", settings: "Settings" };
 
-type Tab = "dashboard" | "orders" | "customers" | "emails" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished" | "reviews" | "chats";
+type Tab = "dashboard" | "orders" | "customers" | "emails" | "all" | "monday" | "wednesday" | "friday" | "completed" | "messages" | "settings" | "unfinished" | "reviews" | "points" | "chats";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -122,9 +124,14 @@ function AdminPage() {
     if (!isAdmin) return;
     void Promise.resolve(supabase.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")).then(({ count }) => setPendingReviews(count ?? 0));
   }, [isAdmin]);
+  const [pendingClaims, setPendingClaims] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    void Promise.resolve(supabase.from("loyalty_claims").select("id", { count: "exact", head: true }).eq("status", "pending")).then(({ count }) => setPendingClaims(count ?? 0));
+  }, [isAdmin]);
   const moreActive = !profile && !(["dashboard", "all", "monday", "wednesday", "friday"] as Tab[]).includes(tab);
   const unfinishedCount = attempts.filter((a) => (a.stage === "failed" || a.stage === "submit_clicked") && !a.contacted_at).length;
-  const menuBadge = unfinishedCount + pendingReviews;
+  const menuBadge = unfinishedCount + pendingReviews + pendingClaims;
 
   useEffect(() => {
     (async () => {
@@ -199,6 +206,7 @@ function AdminPage() {
               <NavBtn small active={tab === "customers"} onClick={() => go("customers")} icon={<Users className="h-4 w-4" />} label="Customers" />
               <NavBtn small active={tab === "emails"} onClick={() => go("emails")} icon={<Mail className="h-4 w-4" />} label="Emails" />
               <NavBtn small active={tab === "reviews"} onClick={() => go("reviews")} icon={<Star className="h-4 w-4" />} label="Reviews" count={pendingReviews} />
+              <NavBtn small active={tab === "points"} onClick={() => go("points")} icon={<Gift className="h-4 w-4" />} label="Points requests" count={pendingClaims} />
               <NavBtn small active={tab === "chats"} onClick={() => go("chats")} icon={<MessageCircle className="h-4 w-4" />} label="Chats" />
               <NavBtn small active={tab === "messages"} onClick={() => go("messages")} icon={<Inbox className="h-4 w-4" />} label="Messages" />
               <NavBtn small active={tab === "settings"} onClick={() => go("settings")} icon={<SettingsIcon className="h-4 w-4" />} label="Settings" />
@@ -216,7 +224,7 @@ function AdminPage() {
       <main className="mx-auto max-w-6xl px-4 py-6">
         <AdminUpdateBanner />
         {!profile && (["dashboard", "all", "monday", "wednesday", "friday", "completed"] as Tab[]).includes(tab) && <DailyQuoteBanner />}
-        {profile ? <CustomerProfile target={profile} attempts={attempts} onBack={() => setProfile(null)} /> : tab === "orders" ? <OrdersPage onOpenProfile={(orderId) => setProfile({ orderId })} /> : tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} onOpenProfile={(key) => setProfile({ key })} /> : tab === "emails" ? <EmailAutomations adminEmail={userEmail} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "reviews" ? <ReviewsAdmin onPendingCount={setPendingReviews} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : tab === "chats" ? <ChatBoard /> : <OrdersView mode={tab} />}
+        {profile ? <CustomerProfile target={profile} attempts={attempts} onBack={() => setProfile(null)} /> : tab === "orders" ? <OrdersPage onOpenProfile={(orderId) => setProfile({ orderId })} /> : tab === "dashboard" ? <BusinessDashboard attempts={attempts} onOpenSegment={openSegment} /> : tab === "customers" ? <CustomersView attempts={attempts} segment={segment} onSegment={setSegment} onOpenProfile={(key) => setProfile({ key })} /> : tab === "emails" ? <EmailAutomations adminEmail={userEmail} /> : tab === "unfinished" ? <UnfinishedOrders attempts={attempts} refresh={loadAttempts} loading={attemptsLoading} /> : tab === "reviews" ? <ReviewsAdmin onPendingCount={setPendingReviews} /> : tab === "points" ? <LoyaltyClaimsAdmin onPendingCount={setPendingClaims} /> : tab === "settings" ? <SettingsView email={userEmail} /> : tab === "messages" ? <MessagesView /> : tab === "chats" ? <ChatBoard /> : <OrdersView mode={tab} />}
       </main>
     </div>
   );

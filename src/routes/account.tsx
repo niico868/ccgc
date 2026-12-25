@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Section } from "@/components/site/Section";
 import { fmt } from "@/lib/menu-data";
 import { supabase } from "@/integrations/supabase/client";
-import { fmtPoints } from "@/lib/loyalty";
+import { fmtPoints, pointsBalance } from "@/lib/loyalty";
 import { Sparkles, Gift } from "lucide-react";
 import { privatePageHead } from "@/lib/private-page-head";
 
@@ -27,20 +27,24 @@ function AccountPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [codes, setCodes] = useState<Discount[]>([]);
+  const [addedPoints, setAddedPoints] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate({ to: "/auth", search: { mode: "signin" } }); return; }
-      const [{ data: p }, { data: o }, { data: c }] = await Promise.all([
+      const [{ data: p }, { data: o }, { data: c }, { data: claims }] = await Promise.all([
         supabase.from("profiles").select("first_name,last_name,email,phone").eq("id", user.id).maybeSingle(),
         supabase.from("orders").select("id,order_ref,total,status,created_at,items,fulfillment,pickup_location,delivery_address,discount_code,discount_amount,loyalty_points").order("created_at", { ascending: false }),
         supabase.from("discount_codes").select("id,code,percent,created_at,redeemed_at").order("created_at", { ascending: false }),
+        // Points our team added for orders placed without signing in.
+        supabase.from("loyalty_claims").select("points_awarded").eq("user_id", user.id).eq("status", "approved"),
       ]);
       setProfile(p as Profile | null);
       setOrders((o ?? []) as Order[]);
       setCodes((c ?? []) as Discount[]);
+      setAddedPoints((claims ?? []).reduce((n, r) => n + Number(r.points_awarded), 0));
       setLoading(false);
     })();
   }, [navigate]);
@@ -63,7 +67,7 @@ function AccountPage() {
         </div>
       </div>
 
-      <LoyaltyCard orders={orders} />
+      <LoyaltyCard orders={orders} added={addedPoints} />
 
       <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
         <div className="text-display text-lg text-leaf-deep">Order history</div>
@@ -117,10 +121,8 @@ function AccountPage() {
 }
 
 /** Encouraging loyalty summary: points earned so far and progress to the next reward. */
-function LoyaltyCard({ orders }: { orders: Order[] }) {
-  const points = orders
-    .filter((o) => o.status !== "cancelled")
-    .reduce((sum, o) => sum + Number(o.loyalty_points ?? 0), 0);
+function LoyaltyCard({ orders, added }: { orders: Order[]; added: number }) {
+  const points = pointsBalance(orders, added);
   const NEXT_TIER = 100;
   const progress = Math.min(100, (points / NEXT_TIER) * 100);
   const toGo = Math.max(0, NEXT_TIER - points);
@@ -164,7 +166,7 @@ function LoyaltyCard({ orders }: { orders: Order[] }) {
       </div>
 
       <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-leaf-deep/10 px-3 py-1.5 text-xs font-semibold text-leaf-deep">
-        <Gift className="h-4 w-4" aria-hidden /> Rewards coming soon. Your points are already banking.
+        <Gift className="h-4 w-4" aria-hidden /> Use your points from the final weekend of March 2027.
       </div>
     </div>
   );
