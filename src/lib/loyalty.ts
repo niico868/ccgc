@@ -38,3 +38,14 @@ export const pointsValue = (points: number) => {
   const cents = Number.isInteger(dollars) ? 0 : 2;
   return "$" + dollars.toLocaleString("en-TT", { minimumFractionDigits: cents, maximumFractionDigits: cents });
 };
+
+/** How many salads and meals, and juices and shots, an order holds. These are the items that earn points. */
+export function countItems(items: unknown): { food: number; drink: number } {
+  const count = { food: 0, drink: 0 };
+  for (const it of (Array.isArray(items) ? items : []) as { category?: string; quantity?: number }[]) {
+    const qty = Number(it?.quantity) || 0;
+    if (it?.category === "salad" || it?.category === "meal") count.food += qty;
+    else if (it?.category === "juice") count.drink += qty;
+  }
+  return count;
+}

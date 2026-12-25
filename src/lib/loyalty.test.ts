@@ -1,10 +1,21 @@
 import { expect, it } from "vitest";
-import { pointsBalance, pointsFor, pointsValue } from "./loyalty";
+import { countItems, pointsBalance, pointsFor, pointsValue } from "./loyalty";
 
 it("counts full sets only", () => {
   expect(pointsFor(5, 0)).toBe(10);
   expect(pointsFor(7, 0)).toBe(10);
   expect(pointsFor(5, 6)).toBe(15.5);
+});
+
+it("counts only the items that earn points", () => {
+  const items = [
+    { category: "salad", quantity: 3 },
+    { category: "meal", quantity: 2 },
+    { category: "juice", quantity: 6 },
+    { category: "treat", quantity: 4 },
+  ];
+  expect(countItems(items)).toEqual({ food: 5, drink: 6 });
+  expect(countItems(null)).toEqual({ food: 0, drink: 0 });
 });
 
 it("shows what points are worth", () => {

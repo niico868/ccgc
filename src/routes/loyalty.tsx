@@ -4,6 +4,7 @@ import { CurvedSection } from "@/components/site/CurvedEdge";
 import { Leaderboard } from "@/components/site/loyalty/Leaderboard";
 import { MissingOrder } from "@/components/site/loyalty/MissingOrder";
 import { Calculator, FOCUS, Heading, Ornament } from "@/components/site/loyalty/parts";
+import { OrdersCheck } from "@/components/site/loyalty/OrdersCheck";
 import { SignIn } from "@/components/site/loyalty/SignIn";
 import { useGreenPoints, type GreenPoints } from "@/components/site/loyalty/useGreenPoints";
 import {
@@ -199,7 +200,7 @@ function LoyaltyPage() {
         </div>
       </CurvedSection>
 
-      <Calculator />
+      <Calculator>{me && me.points > 0 && <OrdersCheck me={me} />}</Calculator>
 
       <CurvedSection curve="rise" className="texture-gold overflow-hidden pb-(--edge)">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 md:grid-cols-2 lg:gap-16 lg:px-8 lg:py-20">
@@ -294,8 +295,10 @@ function PointsCard({ signedIn, me }: { signedIn: boolean; me: GreenPoints | nul
   const rows: [string, string | null, string][] = [
     ["Name", me ? me.name || "You" : null, "– – – – – –"],
     ["Points so far", me && fmtPoints(me.points), "– – –"],
-    ["Orders", me && String(me.orders), "– –"],
+    ["Salads and meals ordered", me && String(me.food), "– –"],
   ];
+  // Juices earn points too, so show them to anyone whose total includes some.
+  if (me && me.drink > 0) rows.push(["Juices and shots ordered", String(me.drink), ""]);
   return (
     <div className="gold-frame relative mx-auto w-full min-w-0 max-w-md rounded-3xl bg-linear-to-br from-card via-cream to-secondary p-7 text-charcoal-green shadow-[0_30px_60px_-20px_rgba(6,26,14,0.7)] sm:p-9">
       <div className="text-display text-4xl text-leaf-deep">Green Points</div>
