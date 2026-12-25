@@ -44,6 +44,9 @@ function Home() {
   return (
     <>
       <OrderCloseBanner />
+      <Link to="/loyalty" className="block bg-citrus px-4 py-3 text-center text-base font-semibold text-charcoal-green underline-offset-4 hover:underline focus-visible:underline">
+        Big news: loyalty rewards arrive in 2027
+      </Link>
 
       <section className="relative isolate overflow-hidden">
         <Garland className="absolute inset-x-0 top-0" />

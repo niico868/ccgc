@@ -27,6 +27,7 @@ const META: Record<string, { changefreq: string; priority: string }> = {
   "/gallery": { changefreq: "monthly", priority: "0.6" },
   "/faq": { changefreq: "monthly", priority: "0.6" },
   "/contact": { changefreq: "monthly", priority: "0.6" },
+  "/loyalty": { changefreq: "weekly", priority: "0.7" },
   "/about": { changefreq: "monthly", priority: "0.7" },
 };
 

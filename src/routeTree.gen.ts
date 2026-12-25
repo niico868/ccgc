@@ -24,6 +24,7 @@ import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as JuicesRouteImport } from './routes/juices'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as LoyaltyRouteImport } from './routes/loyalty'
 import { Route as MealsRouteImport } from './routes/meals'
 import { Route as OrderConfirmationRouteImport } from './routes/order-confirmation'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -109,6 +110,11 @@ const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
   path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoyaltyRoute = LoyaltyRouteImport.update({
+  id: '/loyalty',
+  path: '/loyalty',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MealsRoute = MealsRouteImport.update({
   id: '/meals',
   path: '/meals',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/juices': typeof JuicesRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/loyalty': typeof LoyaltyRoute
   '/meals': typeof MealsRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/privacy': typeof PrivacyRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/juices': typeof JuicesRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/loyalty': typeof LoyaltyRoute
   '/meals': typeof MealsRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/privacy': typeof PrivacyRoute
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/juices': typeof JuicesRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/loyalty': typeof LoyaltyRoute
   '/meals': typeof MealsRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/privacy': typeof PrivacyRoute
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/juices'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/loyalty'
     | '/meals'
     | '/order-confirmation'
     | '/privacy'
@@ -278,6 +288,7 @@ export interface FileRouteTypes {
     | '/juices'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/loyalty'
     | '/meals'
     | '/order-confirmation'
     | '/privacy'
@@ -304,6 +315,7 @@ export interface FileRouteTypes {
     | '/juices'
     | '/llms-full.txt'
     | '/llms.txt'
+    | '/loyalty'
     | '/meals'
     | '/order-confirmation'
     | '/privacy'
@@ -331,6 +343,7 @@ export interface RootRouteChildren {
   JuicesRoute: typeof JuicesRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
+  LoyaltyRoute: typeof LoyaltyRoute
   MealsRoute: typeof MealsRoute
   OrderConfirmationRoute: typeof OrderConfirmationRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -449,6 +462,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/loyalty': {
+      id: '/loyalty'
+      path: '/loyalty'
+      fullPath: '/loyalty'
+      preLoaderRoute: typeof LoyaltyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/meals': {
       id: '/meals'
       path: '/meals'
@@ -531,6 +551,7 @@ const rootRouteChildren: RootRouteChildren = {
   JuicesRoute: JuicesRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
+  LoyaltyRoute: LoyaltyRoute,
   MealsRoute: MealsRoute,
   OrderConfirmationRoute: OrderConfirmationRoute,
   PrivacyRoute: PrivacyRoute,

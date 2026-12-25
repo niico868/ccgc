@@ -20,11 +20,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const hideFooter = pathname === "/contact";
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const hideChat = pathname.startsWith("/admin");
-  const hideSignupBand = pathname === "/auth" || pathname === "/account" || signedIn;
+  const hideSignupBand = pathname === "/auth" || pathname === "/account" || pathname === "/loyalty" || signedIn;
   // Google OAuth verification: the home page and legal pages must be readable without a sign-in prompt covering them.
   // Never cover the order path: menu items, basket and checkout stay clear of the sign-up popup.
   const hidePromoPopup =
-    ["/", "/privacy", "/terms", "/auth", "/basket", "/checkout"].includes(pathname) || pathname.startsWith("/menu/");
+    ["/", "/loyalty", "/privacy", "/terms", "/auth", "/basket", "/checkout"].includes(pathname) || pathname.startsWith("/menu/");
 
   useScrollReveal(pathname);
 
@@ -38,9 +38,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {/* The admin page has its own slim bar: no basket, account or site menu there. */}
       {!isAdmin && <Header />}
-      {/* Christmas: ten seconds of snow on arrival, and a garland under the site bar. The home page hangs its own over the hero photo. */}
+      {/* Christmas: ten seconds of snow on arrival, and a garland under the site bar. The home and Green Points pages hang their own over the hero. */}
       {!isAdmin && decorUp() && <Snowfall tone="light" />}
-      {!isAdmin && pathname !== "/" && <Garland />}
+      {!isAdmin && pathname !== "/" && pathname !== "/loyalty" && <Garland />}
       <main className="flex-1">{children}</main>
       {!hideSignupBand && <SignupCtaBand />}
       {!hideFooter && <Footer />}

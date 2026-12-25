@@ -19,6 +19,7 @@ const NAV = [
   { to: "/salads", label: "Salads" },
   { to: "/meals", label: "Healthy Meals" },
   { to: "/juices", label: "Juices" },
+  { to: "/loyalty", label: "Green Points" },
   { to: "/gallery", label: "Gallery" },
   { to: "/faq", label: "FAQ" },
   { to: "/contact", label: "Contact" },

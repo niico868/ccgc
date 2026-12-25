@@ -328,3 +328,18 @@ body {
   /* Touch: a slight, smooth zoom while a photo is pressed (hover already zooms on desktop). */
   .img-zoom:active img { transform: scale(1.05); }
 }
+
+/* Gold foil lettering. The padding keeps script swashes from being cut off at the edge of the line box. */
+.foil-text {
+  padding: 0.22em 0.08em;
+  background:
+    linear-gradient(112deg, rgba(255, 248, 215, 0) 38%, rgba(255, 248, 215, 0.85) 47%, rgba(255, 248, 215, 0) 57%),
+    linear-gradient(180deg, #FBE9A8 0%, #EBCB55 42%, #C59A22 78%, #E2BE4A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 14px rgba(6, 26, 14, 0.45));
+}
+@media (forced-colors: active) {
+  .foil-text { background: none; color: CanvasText; }
+}
